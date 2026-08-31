@@ -119,7 +119,7 @@
                 <label class="block text-sm font-medium text-gray-700 mb-1">
                     Cela @unless(isset($recluso))<span class="text-red-500">*</span>@endunless
                 </label>
-                <select name="cela_id" @unless(isset($recluso)) required @endunless
+                <select name="cela_id"
                         class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
                     <option value="">{{ isset($recluso) ? 'Sem cela (libertado / não internado)' : 'Selecione a cela' }}</option>
                     @foreach ($blocos as $bloco)
