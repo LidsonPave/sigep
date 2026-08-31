@@ -7,61 +7,55 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="h-full font-sans antialiased text-gray-800">
-    <div class="min-h-screen flex">
-        <div class="hidden lg:flex lg:w-1/2 bg-navy-900 text-white flex-col justify-center px-16">
-            <div class="h-14 w-14 rounded-md bg-brand-600 flex items-center justify-center text-xl font-semibold mb-6">SG</div>
-            <h1 class="text-3xl font-semibold mb-2">SIGEP</h1>
-            <p class="text-gray-300 text-sm">Sistema de Gestão Penal</p>
-            <p class="text-gray-500 text-xs mt-10">&copy; {{ date('Y') }} SIGEP &middot; Todos os direitos reservados.</p>
-        </div>
+    <div class="min-h-screen bg-gray-50 lg:flex">
 
-        <div class="flex-1 flex flex-col justify-center px-6 py-12 sm:px-12 lg:px-20">
-            <div class="w-full max-w-sm mx-auto">
-                <div class="flex lg:hidden items-center gap-3 mb-8">
-                    <div class="h-10 w-10 rounded-md bg-navy-900 flex items-center justify-center text-white font-semibold text-sm">SG</div>
+        {{-- MOBILE / TABLET (abaixo de lg): banner navy + cartao --}}
+        <div class="lg:hidden">
+            <div class="bg-navy-900 text-white px-6 pt-12 pb-20 relative overflow-hidden">
+                <div class="relative z-10 flex items-center gap-3">
+                    <div class="h-11 w-11 rounded-lg bg-brand-600 flex items-center justify-center">
+                        <i data-lucide="shield" class="h-6 w-6 text-white"></i>
+                    </div>
                     <div>
-                        <p class="text-navy-900 font-semibold leading-tight">SIGEP</p>
-                        <p class="text-xs text-gray-500 leading-tight">Sistema de Gestão Penal</p>
+                        <p class="text-lg font-semibold leading-tight">SIGEP</p>
+                        <p class="text-xs text-gray-400 leading-tight">Sistema de Gestão Penal</p>
                     </div>
                 </div>
+                <div class="absolute -right-6 -bottom-10 h-32 w-32 rounded-full bg-white/5"></div>
+                <div class="absolute -right-2 -bottom-16 h-28 w-28 rounded-full bg-white/5"></div>
+            </div>
 
-                <h2 class="text-xl font-semibold text-gray-800 mb-1">Entrar</h2>
-                <p class="text-sm text-gray-500 mb-6">Faça login para acessar o sistema</p>
+            <div class="px-5 -mt-10 pb-10">
+                <div class="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 max-w-sm mx-auto">
+                    @include('auth.partials.login-form')
+                </div>
+            </div>
+        </div>
 
-                @if ($errors->any())
-                    <div class="mb-4 rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
-                        {{ $errors->first() }}
-                    </div>
-                @endif
+        {{-- DESKTOP (lg+): duas colunas --}}
+        <div class="hidden lg:flex lg:w-1/2 bg-navy-900 text-white flex-col justify-center px-16 relative overflow-hidden">
+            <div class="relative z-10">
+                <div class="h-14 w-14 rounded-lg bg-brand-600 flex items-center justify-center mb-6">
+                    <i data-lucide="shield" class="h-7 w-7 text-white"></i>
+                </div>
+                <h1 class="text-3xl font-semibold mb-2">SIGEP</h1>
+                <p class="text-gray-300 text-sm">Sistema de Gestão Penal</p>
+                <p class="text-gray-500 text-xs mt-10">&copy; {{ date('Y') }} SIGEP &middot; Todos os direitos reservados.</p>
+            </div>
+            <div class="absolute -right-16 -bottom-24 h-72 w-72 rounded-full bg-white/5"></div>
+            <div class="absolute -right-4 -bottom-40 h-56 w-56 rounded-full bg-white/5"></div>
+        </div>
 
-                <form method="POST" action="{{ route('login.attempt') }}" class="space-y-4">
-                    @csrf
-                    <div>
-                        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">E-mail</label>
-                        <input type="email" name="email" id="email" value="{{ old('email') }}" required autofocus
-                               class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
-                    </div>
-
-                    <div>
-                        <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Palavra-passe</label>
-                        <input type="password" name="password" id="password" required
-                               class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
-                    </div>
-
-                    <div class="flex items-center justify-between text-sm">
-                        <label class="flex items-center gap-2 text-gray-600">
-                            <input type="checkbox" name="remember" class="rounded border-gray-300 text-brand-600 focus:ring-brand-500">
-                            Lembrar-me
-                        </label>
-                    </div>
-
-                    <button type="submit"
-                            class="w-full bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium py-2.5 rounded-md transition-colors">
-                        Entrar
-                    </button>
-                </form>
+        <div class="hidden lg:flex lg:w-1/2 flex-col justify-center px-20">
+            <div class="w-full max-w-sm mx-auto">
+                @include('auth.partials.login-form')
             </div>
         </div>
     </div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        if (window.lucide) { lucide.createIcons(); }
+    </script>
 </body>
 </html>
