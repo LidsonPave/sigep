@@ -1,0 +1,60 @@
+<aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-navy-900 text-gray-200 flex flex-col transform -translate-x-full transition-transform duration-200 ease-in-out lg:static lg:translate-x-0 lg:flex-shrink-0">
+    <div class="h-16 flex items-center gap-3 px-5 border-b border-white/10">
+        <div class="h-9 w-9 rounded-md bg-brand-600 flex items-center justify-center text-white font-semibold text-sm">SG</div>
+        <div>
+            <p class="text-white font-medium leading-tight text-sm">SIGEP</p>
+            <p class="text-[11px] text-gray-400 leading-tight">Sistema de Gestão Penal</p>
+        </div>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto py-4 px-2 space-y-1 text-sm">
+        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-3 py-2 rounded-md {{ request()->routeIs('dashboard') ? 'bg-navy-700 text-white' : 'text-gray-300 hover:bg-white/5 hover:text-white' }}">
+            <i data-lucide="layout-dashboard" class="h-[18px] w-[18px] shrink-0"></i>
+            <span>Dashboard</span>
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-gray-300 hover:bg-white/5 hover:text-white">
+            <i data-lucide="users" class="h-[18px] w-[18px] shrink-0"></i>
+            <span>Reclusos</span>
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-gray-300 hover:bg-white/5 hover:text-white">
+            <i data-lucide="scale" class="h-[18px] w-[18px] shrink-0"></i>
+            <span>Processos Judiciais</span>
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-gray-300 hover:bg-white/5 hover:text-white">
+            <i data-lucide="timer" class="h-[18px] w-[18px] shrink-0"></i>
+            <span>Prisão Preventiva</span>
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-gray-300 hover:bg-white/5 hover:text-white">
+            <i data-lucide="bell-ring" class="h-[18px] w-[18px] shrink-0"></i>
+            <span>Alertas</span>
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-gray-300 hover:bg-white/5 hover:text-white">
+            <i data-lucide="bed" class="h-[18px] w-[18px] shrink-0"></i>
+            <span>Celas</span>
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-gray-300 hover:bg-white/5 hover:text-white">
+            <i data-lucide="users-round" class="h-[18px] w-[18px] shrink-0"></i>
+            <span>Visitas</span>
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-gray-300 hover:bg-white/5 hover:text-white">
+            <i data-lucide="arrow-left-right" class="h-[18px] w-[18px] shrink-0"></i>
+            <span>Movimentações</span>
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-gray-300 hover:bg-white/5 hover:text-white">
+            <i data-lucide="chart-no-axes-column" class="h-[18px] w-[18px] shrink-0"></i>
+            <span>Relatórios</span>
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-gray-300 hover:bg-white/5 hover:text-white">
+            <i data-lucide="user-cog" class="h-[18px] w-[18px] shrink-0"></i>
+            <span>Utilizadores</span>
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-gray-300 hover:bg-white/5 hover:text-white">
+            <i data-lucide="clipboard-list" class="h-[18px] w-[18px] shrink-0"></i>
+            <span>Auditoria</span>
+        </a>
+    </nav>
+
+    <div class="px-4 py-3 border-t border-white/10 text-[11px] text-gray-500">
+        SIGEP v1.0 &middot; Ambiente de desenvolvimento
+    </div>
+</aside>
