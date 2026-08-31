@@ -9,11 +9,11 @@
 <body class="h-full font-sans antialiased text-gray-800">
     <div class="min-h-screen bg-gray-50 lg:flex">
 
-        {{-- MOBILE / TABLET (abaixo de lg): banner navy + cartao --}}
-        <div class="lg:hidden">
-            <div class="bg-navy-900 text-white px-6 pt-12 pb-20 relative overflow-hidden">
+        {{-- MOBILE / TABLET (abaixo de lg): banner navy + cartao centrado no espaco restante --}}
+        <div class="flex flex-col min-h-screen lg:hidden">
+            <div class="bg-gradient-to-br from-navy-900 to-navy-950 text-white px-6 pt-10 pb-16 relative overflow-hidden shrink-0">
                 <div class="relative z-10 flex items-center gap-3">
-                    <div class="h-11 w-11 rounded-lg bg-brand-600 flex items-center justify-center">
+                    <div class="h-11 w-11 rounded-xl bg-brand-600 flex items-center justify-center shadow-lg shadow-brand-900/30">
                         <i data-lucide="shield" class="h-6 w-6 text-white"></i>
                     </div>
                     <div>
@@ -22,20 +22,20 @@
                     </div>
                 </div>
                 <div class="absolute -right-6 -bottom-10 h-32 w-32 rounded-full bg-white/5"></div>
-                <div class="absolute -right-2 -bottom-16 h-28 w-28 rounded-full bg-white/5"></div>
+                <div class="absolute right-10 -bottom-16 h-24 w-24 rounded-full bg-white/5"></div>
             </div>
 
-            <div class="px-5 -mt-10 pb-10">
-                <div class="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 max-w-sm mx-auto">
+            <div class="flex-1 flex items-center justify-center px-5 -mt-10 pb-10">
+                <div class="bg-white rounded-2xl shadow-xl shadow-gray-900/5 border border-gray-100 p-6 sm:p-8 w-full max-w-sm">
                     @include('auth.partials.login-form')
                 </div>
             </div>
         </div>
 
         {{-- DESKTOP (lg+): duas colunas --}}
-        <div class="hidden lg:flex lg:w-1/2 bg-navy-900 text-white flex-col justify-center px-16 relative overflow-hidden">
+        <div class="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-navy-900 to-navy-950 text-white flex-col justify-center px-16 relative overflow-hidden">
             <div class="relative z-10">
-                <div class="h-14 w-14 rounded-lg bg-brand-600 flex items-center justify-center mb-6">
+                <div class="h-14 w-14 rounded-xl bg-brand-600 flex items-center justify-center mb-6 shadow-lg shadow-brand-900/30">
                     <i data-lucide="shield" class="h-7 w-7 text-white"></i>
                 </div>
                 <h1 class="text-3xl font-semibold mb-2">SIGEP</h1>
