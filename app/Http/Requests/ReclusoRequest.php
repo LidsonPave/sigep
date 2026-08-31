@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\SituacaoJuridica;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class ReclusoRequest extends FormRequest
 {
@@ -16,6 +17,7 @@ class ReclusoRequest extends FormRequest
     public function rules(): array
     {
         $reclusoId = $this->route('recluso')?->id;
+        $isCreate = $this->isMethod('post');
 
         return [
             'nome_completo' => ['required', 'string', 'max:150'],
@@ -28,24 +30,36 @@ class ReclusoRequest extends FormRequest
             'contacto' => ['nullable', 'string', 'max:30'],
             'fotografia' => ['nullable', 'image', 'max:2048'],
             // situacao_juridica_id: obrigatorio so na criacao (Decisao B); no update nao se altera aqui.
-            'situacao_juridica_id' => [$this->isMethod('post') ? 'required' : 'nullable', 'exists:situacoes_juridicas,id'],
-            'cela_id' => ['nullable', 'exists:celas,id'],
+            'situacao_juridica_id' => [$isCreate ? 'required' : 'nullable', 'exists:situacoes_juridicas,id'],
+            // cela_id: obrigatoria no cadastro (Preventivo/Condenado implicam sempre internamento);
+            // opcional na edicao (recluso ja libertado via processo pode nao ter cela).
+            'cela_id' => [$isCreate ? 'required' : 'nullable', 'exists:celas,id'],
             'data_entrada' => ['required', 'date', 'before_or_equal:today'],
             'observacoes' => ['nullable', 'string'],
         ];
     }
 
-    public function withValidator($validator): void
+    public function withValidator(Validator $validator): void
     {
-        $validator->after(function ($validator) {
-            // Decisao A: cela obrigatoria se a situacao juridica implicar internamento.
-            $situacaoId = $this->input('situacao_juridica_id');
+        $validator->after(function (Validator $validator) {
+            if (! $this->isMethod('post')) {
+                return;
+            }
 
-            if ($this->isMethod('post') && $situacaoId) {
-                $situacao = SituacaoJuridica::find($situacaoId);
-                if ($situacao && $situacao->nome !== 'Libertado' && ! $this->input('cela_id')) {
-                    $validator->errors()->add('cela_id', 'A cela é obrigatória para reclusos internados (situação diferente de Libertado).');
-                }
+            $situacaoId = $this->input('situacao_juridica_id');
+            if (! $situacaoId) {
+                return;
+            }
+
+            $situacao = SituacaoJuridica::find($situacaoId);
+
+            // Um novo recluso nunca pode ser cadastrado diretamente como Libertado.
+            // Essa situacao so e atingida por alteracao posterior via processo judicial.
+            if ($situacao && $situacao->nome === 'Libertado') {
+                $validator->errors()->add(
+                    'situacao_juridica_id',
+                    'Um novo recluso não pode ser cadastrado como Libertado. Selecione Preventivo ou Condenado; a libertação é registada posteriormente através do processo judicial.'
+                );
             }
         });
     }
@@ -55,6 +69,7 @@ class ReclusoRequest extends FormRequest
         return [
             'bi.unique' => 'Já existe um recluso registado com este número de BI.',
             'data_nascimento.before' => 'A data de nascimento deve ser anterior a hoje.',
+            'cela_id.required' => 'A cela é obrigatória no cadastro (o recluso entra sob custódia).',
         ];
     }
 }

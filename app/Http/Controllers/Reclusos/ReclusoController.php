@@ -44,7 +44,9 @@ class ReclusoController extends Controller
     {
         $this->authorize('create', Recluso::class);
 
-        $situacoes = SituacaoJuridica::orderBy('nome')->get();
+        // Um novo recluso nunca entra como "Libertado" (Decisao B, refinada):
+        // so Preventivo/Condenado sao situacoes validas no cadastro inicial.
+        $situacoes = SituacaoJuridica::where('nome', '!=', 'Libertado')->orderBy('nome')->get();
         $blocos = Bloco::with(['celas' => fn ($q) => $q->orderBy('numero')])->orderBy('nome')->get();
 
         return view('reclusos.create', compact('situacoes', 'blocos'));

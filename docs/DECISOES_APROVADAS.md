@@ -20,3 +20,7 @@ A execução da eliminação lógica será restrita ao perfil Administrador via 
 1. Prazo legal da prisão preventiva.
 2. Forma exata de contagem do prazo.
 3. Limiar de dias para estado "Próximo do Vencimento".
+
+## Refinamento da Decisão B — situações válidas no cadastro inicial
+O cadastro de um novo recluso representa sempre um evento de entrada sob custódia. Por isso, a situação jurídica inicial (definida no ato de cadastro, conforme Decisão B) só pode ser `Preventivo` ou `Condenado` — nunca `Libertado`. A situação `Libertado` só é atingível posteriormente, através da alteração do processo judicial (RG06), no fluxo que encerra a prisão preventiva, liberta a cela, e regista histórico/movimentação de saída — a implementar no módulo Processos Judiciais.
+Consequência: `cela_id` passa a ser obrigatória no momento do cadastro (ambas as situações válidas implicam internamento), mantendo-se opcional apenas na edição, para acomodar reclusos já libertados através do fluxo acima.
