@@ -1,0 +1,154 @@
+<?php
+
+namespace App\Http\Controllers\Reclusos;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\ReclusoRequest;
+use App\Models\Bloco;
+use App\Models\Movimentacao;
+use App\Models\Recluso;
+use App\Models\SituacaoJuridica;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
+
+class ReclusoController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $this->authorize('viewAny', Recluso::class);
+
+        $query = Recluso::with(['situacaoJuridica', 'cela.bloco']);
+
+        if ($busca = $request->input('q')) {
+            $query->where(function ($q) use ($busca) {
+                $q->where('nome_completo', 'like', "%{$busca}%")
+                  ->orWhere('bi', 'like', "%{$busca}%");
+            });
+        }
+
+        if ($situacaoId = $request->input('situacao_juridica_id')) {
+            $query->where('situacao_juridica_id', $situacaoId);
+        }
+
+        $reclusos = $query->orderBy('nome_completo')->paginate(15)->withQueryString();
+        $situacoes = SituacaoJuridica::orderBy('nome')->get();
+
+        return view('reclusos.index', compact('reclusos', 'situacoes'));
+    }
+
+    public function create(): View
+    {
+        $this->authorize('create', Recluso::class);
+
+        $situacoes = SituacaoJuridica::orderBy('nome')->get();
+        $blocos = Bloco::with(['celas' => fn ($q) => $q->orderBy('numero')])->orderBy('nome')->get();
+
+        return view('reclusos.create', compact('situacoes', 'blocos'));
+    }
+
+    public function store(ReclusoRequest $request): RedirectResponse
+    {
+        $this->authorize('create', Recluso::class);
+
+        $dados = $request->validated();
+
+        if ($request->hasFile('fotografia')) {
+            $dados['fotografia'] = $request->file('fotografia')->store('reclusos', 'public');
+        }
+
+        $recluso = DB::transaction(function () use ($dados) {
+            $recluso = Recluso::create($dados);
+
+            Movimentacao::create([
+                'recluso_id' => $recluso->id,
+                'user_id' => Auth::id(),
+                'tipo' => 'Entrada',
+                'descricao' => 'Entrada no sistema (cadastro inicial)',
+                'destino' => $recluso->cela_id ? $recluso->cela?->numero : null,
+                'data_movimentacao' => now(),
+            ]);
+
+            return $recluso;
+        });
+
+        return redirect()->route('reclusos.show', $recluso)
+            ->with('success', 'Recluso cadastrado com sucesso.');
+    }
+
+    public function show(Recluso $recluso): View
+    {
+        $this->authorize('view', $recluso);
+
+        $recluso->load([
+            'situacaoJuridica',
+            'cela.bloco',
+            'processosJudiciais.crime',
+            'processosJudiciais.situacaoJuridica',
+            'historicoSituacoes.situacaoAnterior',
+            'historicoSituacoes.situacaoNova',
+            'movimentacoes' => fn ($q) => $q->orderByDesc('data_movimentacao'),
+            'visitas.visitante',
+        ]);
+
+        return view('reclusos.show', compact('recluso'));
+    }
+
+    public function edit(Recluso $recluso): View
+    {
+        $this->authorize('update', $recluso);
+
+        $blocos = Bloco::with(['celas' => fn ($q) => $q->orderBy('numero')])->orderBy('nome')->get();
+
+        return view('reclusos.edit', compact('recluso', 'blocos'));
+    }
+
+    public function update(ReclusoRequest $request, Recluso $recluso): RedirectResponse
+    {
+        $this->authorize('update', $recluso);
+
+        $dados = $request->validated();
+        unset($dados['situacao_juridica_id']); // Decisao B: situacao so muda via processo judicial.
+
+        $celaAnteriorId = $recluso->cela_id;
+
+        if ($request->hasFile('fotografia')) {
+            if ($recluso->fotografia) {
+                Storage::disk('public')->delete($recluso->fotografia);
+            }
+            $dados['fotografia'] = $request->file('fotografia')->store('reclusos', 'public');
+        }
+
+        DB::transaction(function () use ($recluso, $dados, $celaAnteriorId) {
+            $recluso->update($dados);
+
+            if (($dados['cela_id'] ?? null) !== $celaAnteriorId) {
+                Movimentacao::create([
+                    'recluso_id' => $recluso->id,
+                    'user_id' => Auth::id(),
+                    'tipo' => 'Transferência',
+                    'descricao' => 'Transferência de cela',
+                    'origem' => optional($recluso->cela()->withoutGlobalScopes()->find($celaAnteriorId))->numero,
+                    'destino' => $recluso->cela?->numero,
+                    'data_movimentacao' => now(),
+                ]);
+            }
+        });
+
+        return redirect()->route('reclusos.show', $recluso)
+            ->with('success', 'Dados do recluso atualizados com sucesso.');
+    }
+
+    public function destroy(Recluso $recluso): RedirectResponse
+    {
+        $this->authorize('delete', $recluso);
+
+        $recluso->delete();
+
+        return redirect()->route('reclusos.index')
+            ->with('success', 'Recluso eliminado (eliminação lógica) com sucesso.');
+    }
+}
