@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Celas\BlocoController;
+use App\Http\Controllers\Celas\CelaController;
 use App\Http\Controllers\Reclusos\ReclusoController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,11 +24,22 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:Administrador,Diretor,Agente Prisional')->group(function () {
         Route::get('/reclusos', [ReclusoController::class, 'index'])->name('reclusos.index');
+        Route::get('/celas', [BlocoController::class, 'index'])->name('celas.index');
     });
 
     Route::middleware('role:Administrador,Agente Prisional')->group(function () {
         Route::get('/reclusos/criar', [ReclusoController::class, 'create'])->name('reclusos.create');
         Route::post('/reclusos', [ReclusoController::class, 'store'])->name('reclusos.store');
+
+        Route::get('/celas/blocos/criar', [BlocoController::class, 'create'])->name('celas.blocos.create');
+        Route::post('/celas/blocos', [BlocoController::class, 'store'])->name('celas.blocos.store');
+        Route::get('/celas/blocos/{bloco}/editar', [BlocoController::class, 'edit'])->name('celas.blocos.edit');
+        Route::put('/celas/blocos/{bloco}', [BlocoController::class, 'update'])->name('celas.blocos.update');
+
+        Route::get('/celas/celas/criar', [CelaController::class, 'create'])->name('celas.celas.create');
+        Route::post('/celas/celas', [CelaController::class, 'store'])->name('celas.celas.store');
+        Route::get('/celas/celas/{cela}/editar', [CelaController::class, 'edit'])->name('celas.celas.edit');
+        Route::put('/celas/celas/{cela}', [CelaController::class, 'update'])->name('celas.celas.update');
     });
 
     Route::middleware('role:Administrador,Diretor,Agente Prisional')->group(function () {
@@ -40,5 +53,7 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:Administrador')->group(function () {
         Route::delete('/reclusos/{recluso}', [ReclusoController::class, 'destroy'])->name('reclusos.destroy');
+        Route::delete('/celas/blocos/{bloco}', [BlocoController::class, 'destroy'])->name('celas.blocos.destroy');
+        Route::delete('/celas/celas/{cela}', [CelaController::class, 'destroy'])->name('celas.celas.destroy');
     });
 });
