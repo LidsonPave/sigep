@@ -19,13 +19,20 @@ class AppServiceProvider extends ServiceProvider
             return $user->role && $user->role->nome === 'Administrador' ? true : null;
         });
 
-        // Gates transversais de perfil (Diretor = so consulta; Agente Prisional = operacao diaria).
+        // Consulta: os tres perfis podem ver dados dos modulos operacionais.
         Gate::define('consultar', function ($user) {
             return in_array($user->role?->nome, ['Administrador', 'Diretor', 'Agente Prisional'], true);
         });
 
+        // Operar: criar/editar dados operacionais (Reclusos, Processos, Celas, Visitas, Movimentacoes).
+        // Diretor nunca opera; Agente Prisional opera.
         Gate::define('operar', function ($user) {
             return in_array($user->role?->nome, ['Administrador', 'Agente Prisional'], true);
+        });
+
+        // Relatorios: Administrador e Diretor (consulta e geracao). Agente Prisional NAO tem acesso.
+        Gate::define('ver-relatorios', function ($user) {
+            return in_array($user->role?->nome, ['Administrador', 'Diretor'], true);
         });
 
         Gate::define('gerir-utilizadores', function ($user) {
@@ -33,6 +40,10 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Gate::define('ver-auditoria', function ($user) {
+            return $user->role?->nome === 'Administrador';
+        });
+
+        Gate::define('gerir-configuracoes', function ($user) {
             return $user->role?->nome === 'Administrador';
         });
     }

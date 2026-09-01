@@ -12,6 +12,8 @@
             <i data-lucide="layout-dashboard" class="h-[18px] w-[18px] shrink-0"></i>
             <span>Dashboard</span>
         </a>
+
+        @can('consultar')
         <a href="{{ route('reclusos.index') }}" class="flex items-center gap-3 px-3 py-2 rounded-md {{ request()->routeIs('reclusos.*') ? 'bg-navy-700 text-white' : 'text-gray-300 hover:bg-white/5 hover:text-white' }}">
             <i data-lucide="users" class="h-[18px] w-[18px] shrink-0"></i>
             <span>Reclusos</span>
@@ -40,20 +42,33 @@
             <i data-lucide="arrow-left-right" class="h-[18px] w-[18px] shrink-0"></i>
             <span>Movimentações</span>
         </a>
+        @endcan
+
+        @can('ver-relatorios')
         <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-gray-300 hover:bg-white/5 hover:text-white">
             <i data-lucide="chart-no-axes-column" class="h-[18px] w-[18px] shrink-0"></i>
             <span>Relatórios</span>
         </a>
+        @endcan
+
         @can('gerir-utilizadores')
         <a href="{{ route('utilizadores.index') }}" class="flex items-center gap-3 px-3 py-2 rounded-md {{ request()->routeIs('utilizadores.*') ? 'bg-navy-700 text-white' : 'text-gray-300 hover:bg-white/5 hover:text-white' }}">
             <i data-lucide="user-cog" class="h-[18px] w-[18px] shrink-0"></i>
             <span>Utilizadores</span>
         </a>
         @endcan
+
         @can('ver-auditoria')
         <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-gray-300 hover:bg-white/5 hover:text-white">
             <i data-lucide="clipboard-list" class="h-[18px] w-[18px] shrink-0"></i>
             <span>Auditoria</span>
+        </a>
+        @endcan
+
+        @can('gerir-configuracoes')
+        <a href="{{ route('configuracoes.index') }}" class="flex items-center gap-3 px-3 py-2 rounded-md {{ request()->routeIs('configuracoes.*') ? 'bg-navy-700 text-white' : 'text-gray-300 hover:bg-white/5 hover:text-white' }}">
+            <i data-lucide="settings" class="h-[18px] w-[18px] shrink-0"></i>
+            <span>Configurações</span>
         </a>
         @endcan
     </nav>

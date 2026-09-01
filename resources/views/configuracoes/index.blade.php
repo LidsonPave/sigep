@@ -1,0 +1,92 @@
+@extends('layouts.app')
+
+@section('title', 'Configurações')
+@section('page-title', 'Configurações')
+@section('breadcrumb', 'Dashboard / Configurações')
+
+@section('content')
+<div class="space-y-4 max-w-2xl">
+    @if (session('success'))
+        <div class="rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700 flex items-center gap-2">
+            <i data-lucide="check-circle" class="h-4 w-4 shrink-0"></i>
+            {{ session('success') }}
+        </div>
+    @endif
+
+    <div class="bg-white rounded-xl border border-gray-200 p-4 sm:p-6">
+        <h2 class="text-sm font-semibold text-gray-700 mb-1">Dados da Instituição</h2>
+        <p class="text-xs text-gray-500 mb-5">Informações gerais e de contacto exibidas no sistema.</p>
+
+        <form method="POST" action="{{ route('configuracoes.update') }}" class="space-y-4">
+            @csrf @method('PUT')
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Nome da Instituição *</label>
+                <input type="text" name="nome_instituicao" value="{{ old('nome_instituicao', $configuracao->nome_instituicao) }}"
+                       class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                @error('nome_instituicao')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Sigla</label>
+                <input type="text" name="sigla" value="{{ old('sigla', $configuracao->sigla) }}" placeholder="Ex: SIGEP"
+                       class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                @error('sigla')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Endereço</label>
+                <input type="text" name="endereco" value="{{ old('endereco', $configuracao->endereco) }}"
+                       class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                @error('endereco')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Telefone</label>
+                    <input type="text" name="telefone" value="{{ old('telefone', $configuracao->telefone) }}"
+                           class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                    @error('telefone')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">E-mail</label>
+                    <input type="email" name="email" value="{{ old('email', $configuracao->email) }}"
+                           class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                    @error('email')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between rounded-lg border border-gray-200 px-4 py-3">
+                <div>
+                    <p class="text-sm font-medium text-gray-700">Notificações de Alertas</p>
+                    <p class="text-xs text-gray-500">Ativa/desativa notificações do sistema quando o módulo de Alertas estiver disponível.</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer shrink-0 ml-4">
+                    <input type="checkbox" name="notificacoes_ativas" value="1" class="sr-only peer"
+                           {{ old('notificacoes_ativas', $configuracao->notificacoes_ativas) ? 'checked' : '' }}>
+                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:bg-brand-600 transition-colors"></div>
+                    <div class="absolute left-1 top-1 h-4 w-4 bg-white rounded-full transition-transform peer-checked:translate-x-5"></div>
+                </label>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Observações / Parâmetros Adicionais</label>
+                <textarea name="observacoes" rows="3" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">{{ old('observacoes', $configuracao->observacoes) }}</textarea>
+                @error('observacoes')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+            </div>
+
+            <div class="flex justify-end pt-4 border-t border-gray-100">
+                <button type="submit" class="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg shadow-sm">
+                    <i data-lucide="save" class="h-4 w-4"></i>
+                    Guardar Configurações
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-800 flex items-start gap-2.5">
+        <i data-lucide="info" class="h-4 w-4 mt-0.5 shrink-0"></i>
+        <p>Prazos legais e regras de negócio jurídicas (ex.: prazo da prisão preventiva) não são configuráveis aqui — seguem sempre as regras de negócio definidas no sistema.</p>
+    </div>
+</div>
+@endsection

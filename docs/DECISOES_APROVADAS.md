@@ -69,3 +69,16 @@ Transação executada de forma atómica ao confirmar a alteração:
 
 ### Limitação assumida (não resolvida pela documentação original)
 Um recluso pode ter vários processos judiciais em simultâneo. Esta ação atualiza a situação jurídica "oficial" do recluso (usada para cela/isolamento) a partir de **um único processo de cada vez** — não existe ainda lógica para reconciliar situações de múltiplos processos concorrentes (ex.: condenado num processo mas ainda preventivo noutro em paralelo). Fica assumido, por agora, que a situação do recluso reflete sempre a alteração mais recente confirmada, seja qual for o processo. Sinalizado para revisão futura se necessário.
+
+## Decisão G — Matriz definitiva de permissões por perfil e novo módulo Configurações
+Especificação completa dada pelo utilizador, substituindo a distinção genérica "consultar/operar" por uma matriz explícita por módulo:
+
+**Administrador**: acesso administrativo completo a todos os módulos, incluindo Utilizadores, Auditoria e Configurações.
+
+**Diretor**: apenas consulta em todos os módulos operacionais (Reclusos, Processos, Prisão Preventiva, Alertas, Celas, Visitas, Movimentações) + consulta e geração de Relatórios. Nunca cria, edita ou elimina dados operacionais. Sem acesso a Utilizadores, Auditoria, Configurações.
+
+**Agente Prisional**: opera o dia-a-dia (Reclusos, Processos, Celas, Visitas, Movimentações), mas apenas consulta Prisão Preventiva e Alertas (não gere esses dois). Sem acesso a Relatórios, Utilizadores, Auditoria, Configurações.
+
+Novo módulo **Configurações** (Administrador apenas): dados gerais da instituição (nome, contacto), configurações de notificações/alertas, parâmetros administrativos gerais. Explicitamente **não inclui** prazos legais ou regras de negócio jurídicas — esses continuam geridos pelas regras de negócio do sistema, não editáveis livremente aqui.
+
+Regra de segurança reforçada: a ocultação de itens no menu é só uma camada de conforto visual — a autorização real acontece sempre no backend (Gates/Policies + middleware nas rotas), independentemente do que o menu mostra.
