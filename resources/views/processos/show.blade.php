@@ -72,6 +72,69 @@
         @endif
     </div>
 
+    @can('alterarSituacao', $processo)
+    @if (count($transicoesPermitidas) > 0)
+    <div class="bg-white rounded-xl border border-gray-200 p-5 sm:p-6">
+        <h3 class="text-sm font-semibold text-gray-700 mb-1 flex items-center gap-2">
+            <i data-lucide="repeat" class="h-4 w-4 text-gray-400"></i>
+            Alterar Situação Jurídica
+        </h3>
+        <p class="text-xs text-gray-500 mb-4">Situação atual: <strong>{{ $processo->situacaoJuridica?->nome }}</strong></p>
+
+        <form method="POST" action="{{ route('processos.alterarSituacao', $processo) }}" class="space-y-4"
+              onsubmit="return confirm('Confirma a alteração da situação jurídica? Esta ação regista histórico e movimentação, e pode libertar ou transferir o recluso.');">
+            @csrf
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Nova Situação *</label>
+                <select name="nova_situacao_juridica_id" id="nova_situacao_select"
+                        class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                    <option value="">Selecione</option>
+                    @foreach ($situacoes as $situacao)
+                        <option value="{{ $situacao->id }}" data-nome="{{ $situacao->nome }}" {{ old('nova_situacao_juridica_id') == $situacao->id ? 'selected' : '' }}>
+                            {{ $situacao->nome }}
+                        </option>
+                    @endforeach
+                </select>
+                @error('nova_situacao_juridica_id')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+            </div>
+
+            <div id="nova-cela-field" class="hidden">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Nova Cela (bloco Condenado) *</label>
+                <select name="cela_id" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                    <option value="">Selecione</option>
+                    @foreach ($celasCondenado as $cela)
+                        <option value="{{ $cela->id }}" {{ old('cela_id') == $cela->id ? 'selected' : '' }}>
+                            {{ $cela->bloco->nome }}-{{ $cela->numero }}
+                        </option>
+                    @endforeach
+                </select>
+                <p class="text-xs text-gray-400 mt-1">A cela atual está num bloco Preventivo e fica incompatível com a nova situação — é necessário transferir.</p>
+                @error('cela_id')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Data/Hora da Alteração *</label>
+                <input type="datetime-local" name="data_alteracao" value="{{ old('data_alteracao', now()->format('Y-m-d\TH:i')) }}"
+                       class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                @error('data_alteracao')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Observações (ex: motivo da decisão)</label>
+                <textarea name="observacoes" rows="2" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">{{ old('observacoes') }}</textarea>
+            </div>
+
+            <button type="submit"
+                    class="inline-flex items-center gap-2 bg-navy-900 hover:bg-navy-800 text-white text-sm font-medium px-5 py-2.5 rounded-lg shadow-sm">
+                <i data-lucide="repeat" class="h-4 w-4"></i>
+                Confirmar Alteração
+            </button>
+        </form>
+    </div>
+    @endif
+    @endcan
+
     <div class="bg-white rounded-xl border border-gray-200 p-5 sm:p-6">
         <h3 class="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
             <i data-lucide="clipboard-list" class="h-4 w-4 text-gray-400"></i>
@@ -89,4 +152,19 @@
         @endforelse
     </div>
 </div>
+
+<script>
+(function () {
+    const select = document.getElementById('nova_situacao_select');
+    const celaField = document.getElementById('nova-cela-field');
+    if (!select || !celaField) return;
+
+    function toggle() {
+        const nome = select.options[select.selectedIndex]?.dataset?.nome;
+        celaField.classList.toggle('hidden', nome !== 'Condenado');
+    }
+    select.addEventListener('change', toggle);
+    document.addEventListener('DOMContentLoaded', toggle);
+})();
+</script>
 @endsection

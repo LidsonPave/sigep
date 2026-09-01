@@ -50,3 +50,22 @@ Rótulo do campo no formulário (apenas apresentação, não estrutura de dados)
 - Recluso em situação `Condenado` → "Crime pelo qual foi Condenado".
 
 A situação de referência para decidir o rótulo é a do recluso associado ao processo, no momento em que o processo é criado ou visualizado.
+
+## Decisão F — Ação "Alterar Situação Jurídica" (Regra 3)
+Matriz de transições permitidas, confirmada pelo utilizador:
+- Preventivo → Condenado
+- Preventivo → Libertado
+- Condenado → Libertado
+- Libertado é estado terminal (não permite transição). Uma nova detenção da mesma pessoa é um novo cadastro, não uma reversão.
+- Condenado → Preventivo não é permitido nesta versão (não é fluxo padrão; pode ser reavaliado se surgir necessidade real, ex.: anulação de sentença).
+
+Transação executada de forma atómica ao confirmar a alteração:
+1. Atualiza `processos_judiciais.situacao_juridica_id`.
+2. Atualiza `reclusos.situacao_juridica_id`.
+3. Regista em `historico_situacoes_juridicas` (situação anterior → nova, ligado ao processo e ao recluso).
+4. Regista movimentação(ões) em `movimentacoes`.
+5. Se nova situação = `Libertado`: liberta a cela do recluso (`cela_id = null`).
+6. Se nova situação = `Condenado` (vindo de `Preventivo`): a cela atual está num bloco `Preventivo` (Decisão D), logo passa a ser **incompatível**. A ação exige a escolha de uma nova cela num bloco `Condenado` (mesma validação de compatibilidade/capacidade do cadastro), registando uma movimentação de transferência.
+
+### Limitação assumida (não resolvida pela documentação original)
+Um recluso pode ter vários processos judiciais em simultâneo. Esta ação atualiza a situação jurídica "oficial" do recluso (usada para cela/isolamento) a partir de **um único processo de cada vez** — não existe ainda lógica para reconciliar situações de múltiplos processos concorrentes (ex.: condenado num processo mas ainda preventivo noutro em paralelo). Fica assumido, por agora, que a situação do recluso reflete sempre a alteração mais recente confirmada, seja qual for o processo. Sinalizado para revisão futura se necessário.

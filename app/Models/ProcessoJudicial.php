@@ -61,6 +61,19 @@ class ProcessoJudicial extends Model
     }
 
     /**
+     * Matriz de transicoes permitidas de situacao juridica (Decisao F).
+     * Chave: situacao atual (nome). Valor: array de situacoes destino permitidas (nomes).
+     */
+    public static function transicoesPermitidas(): array
+    {
+        return [
+            'Preventivo' => ['Condenado', 'Libertado'],
+            'Condenado' => ['Libertado'],
+            'Libertado' => [],
+        ];
+    }
+
+    /**
      * Rotulo contextual do campo, conforme a situacao juridica do recluso (Decisao E).
      */
     public function getRotuloCrimeAttribute(): string

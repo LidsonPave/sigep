@@ -47,6 +47,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/processos', [ProcessoJudicialController::class, 'store'])->name('processos.store');
         Route::get('/processos/{processo}/editar', [ProcessoJudicialController::class, 'edit'])->name('processos.edit');
         Route::put('/processos/{processo}', [ProcessoJudicialController::class, 'update'])->name('processos.update');
+        Route::post('/processos/{processo}/alterar-situacao', [ProcessoJudicialController::class, 'alterarSituacao'])->name('processos.alterarSituacao');
     });
 
     Route::middleware('role:Administrador,Diretor,Agente Prisional')->group(function () {

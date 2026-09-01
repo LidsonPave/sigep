@@ -3,12 +3,19 @@
 namespace App\Http\Controllers\Processos;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AlterarSituacaoJuridicaRequest;
 use App\Http\Requests\ProcessoJudicialRequest;
+use App\Models\Cela;
 use App\Models\Crime;
+use App\Models\HistoricoSituacaoJuridica;
+use App\Models\Movimentacao;
 use App\Models\ProcessoJudicial;
 use App\Models\Recluso;
+use App\Models\SituacaoJuridica;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class ProcessoJudicialController extends Controller
@@ -67,7 +74,79 @@ class ProcessoJudicialController extends Controller
 
         $processo->load(['recluso', 'crime', 'situacaoJuridica', 'historicoSituacoes.situacaoAnterior', 'historicoSituacoes.situacaoNova']);
 
-        return view('processos.show', compact('processo'));
+        $situacaoAtual = $processo->situacaoJuridica?->nome;
+        $transicoesPermitidas = ProcessoJudicial::transicoesPermitidas()[$situacaoAtual] ?? [];
+        $situacoes = SituacaoJuridica::whereIn('nome', $transicoesPermitidas)->orderBy('nome')->get();
+
+        $celasCondenado = Cela::whereHas('bloco', fn ($q) => $q->where('tipo_ocupacao', 'Condenado'))
+            ->with('bloco')
+            ->orderBy('numero')
+            ->get();
+
+        return view('processos.show', compact('processo', 'situacoes', 'celasCondenado', 'transicoesPermitidas'));
+    }
+
+    public function alterarSituacao(AlterarSituacaoJuridicaRequest $request, ProcessoJudicial $processo): RedirectResponse
+    {
+        $this->authorize('alterarSituacao', $processo);
+
+        $dados = $request->validated();
+        $recluso = $processo->recluso;
+        $situacaoAnteriorId = $processo->situacao_juridica_id;
+        $novaSituacao = SituacaoJuridica::findOrFail($dados['nova_situacao_juridica_id']);
+        $celaAnterior = $recluso->cela;
+
+        DB::transaction(function () use ($processo, $recluso, $novaSituacao, $situacaoAnteriorId, $dados, $celaAnterior) {
+            // 1 e 2. Atualizar situacao do processo e do recluso.
+            $processo->update(['situacao_juridica_id' => $novaSituacao->id]);
+            $recluso->situacao_juridica_id = $novaSituacao->id;
+
+            // 5/6. Gerir a cela conforme a nova situacao.
+            if ($novaSituacao->nome === 'Libertado') {
+                $recluso->cela_id = null;
+            } elseif ($novaSituacao->nome === 'Condenado') {
+                $recluso->cela_id = $dados['cela_id'];
+            }
+
+            $recluso->save();
+
+            // 3. Historico de situacao juridica.
+            HistoricoSituacaoJuridica::create([
+                'recluso_id' => $recluso->id,
+                'processo_id' => $processo->id,
+                'situacao_anterior_id' => $situacaoAnteriorId,
+                'situacao_nova_id' => $novaSituacao->id,
+                'data_alteracao' => $dados['data_alteracao'],
+                'observacoes' => $dados['observacoes'] ?? null,
+            ]);
+
+            // 4. Movimentacao(oes).
+            Movimentacao::create([
+                'recluso_id' => $recluso->id,
+                'user_id' => Auth::id(),
+                'tipo' => $novaSituacao->nome === 'Libertado' ? 'Libertação' : 'Alteração Jurídica',
+                'descricao' => "Alteração de situação jurídica via processo {$processo->numero_processo}: {$novaSituacao->nome}.",
+                'origem' => $celaAnterior ? "{$celaAnterior->bloco->nome}-{$celaAnterior->numero}" : null,
+                'destino' => $novaSituacao->nome === 'Libertado' ? null : ($celaAnterior ? "{$celaAnterior->bloco->nome}-{$celaAnterior->numero}" : null),
+                'data_movimentacao' => $dados['data_alteracao'],
+            ]);
+
+            if ($novaSituacao->nome === 'Condenado' && (!$celaAnterior || $celaAnterior->id != $dados['cela_id'])) {
+                $novaCela = Cela::with('bloco')->find($dados['cela_id']);
+                Movimentacao::create([
+                    'recluso_id' => $recluso->id,
+                    'user_id' => Auth::id(),
+                    'tipo' => 'Transferência',
+                    'descricao' => 'Transferência de cela por alteração de situação jurídica (Preventivo → Condenado).',
+                    'origem' => $celaAnterior ? "{$celaAnterior->bloco->nome}-{$celaAnterior->numero}" : null,
+                    'destino' => "{$novaCela->bloco->nome}-{$novaCela->numero}",
+                    'data_movimentacao' => $dados['data_alteracao'],
+                ]);
+            }
+        });
+
+        return redirect()->route('processos.show', $processo)
+            ->with('success', "Situação jurídica alterada para {$novaSituacao->nome} com sucesso.");
     }
 
     public function edit(ProcessoJudicial $processo): View
