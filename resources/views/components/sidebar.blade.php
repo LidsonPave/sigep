@@ -65,12 +65,10 @@
         </a>
         @endcan
 
-        @can('gerir-configuracoes')
         <a href="{{ route('configuracoes.index') }}" class="flex items-center gap-3 px-3 py-2 rounded-md {{ request()->routeIs('configuracoes.*') ? 'bg-navy-700 text-white' : 'text-gray-300 hover:bg-white/5 hover:text-white' }}">
             <i data-lucide="settings" class="h-[18px] w-[18px] shrink-0"></i>
             <span>Configurações</span>
         </a>
-        @endcan
     </nav>
 
     <div class="px-4 py-3 border-t border-white/10 text-[11px] text-gray-500">

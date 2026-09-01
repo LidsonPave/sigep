@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Celas\BlocoController;
 use App\Http\Controllers\Configuracoes\ConfiguracaoController;
+use App\Http\Controllers\Configuracoes\PreferenciaController;
 use App\Http\Controllers\Celas\CelaController;
 use App\Http\Controllers\Processos\ProcessoJudicialController;
 use App\Http\Controllers\Reclusos\ReclusoController;
@@ -20,6 +21,9 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    Route::get('/configuracoes', [ConfiguracaoController::class, 'index'])->name('configuracoes.index');
+    Route::put('/preferencias', [PreferenciaController::class, 'update'])->name('preferencias.update');
 
     Route::get('/dashboard', function () {
         return view('dashboard.index');
@@ -77,8 +81,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('/celas/blocos/{bloco}', [BlocoController::class, 'destroy'])->name('celas.blocos.destroy');
         Route::delete('/celas/celas/{cela}', [CelaController::class, 'destroy'])->name('celas.celas.destroy');
         Route::delete('/processos/{processo}', [ProcessoJudicialController::class, 'destroy'])->name('processos.destroy');
-
-        Route::get('/configuracoes', [ConfiguracaoController::class, 'index'])->name('configuracoes.index');
         Route::put('/configuracoes', [ConfiguracaoController::class, 'update'])->name('configuracoes.update');
+
     });
 });

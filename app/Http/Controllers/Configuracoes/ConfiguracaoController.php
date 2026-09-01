@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Configuracoes;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ConfiguracaoRequest;
 use App\Models\Configuracao;
+use App\Models\PreferenciaUtilizador;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -13,11 +15,12 @@ class ConfiguracaoController extends Controller
 {
     public function index(): View
     {
-        Gate::authorize('gerir-configuracoes');
+        $podeGerirInstituicao = Gate::allows('gerir-configuracoes');
 
-        $configuracao = Configuracao::atual();
+        $configuracao = $podeGerirInstituicao ? Configuracao::atual() : null;
+        $preferencia = PreferenciaUtilizador::doUtilizador(Auth::user());
 
-        return view('configuracoes.index', compact('configuracao'));
+        return view('configuracoes.index', compact('configuracao', 'preferencia', 'podeGerirInstituicao'));
     }
 
     public function update(ConfiguracaoRequest $request): RedirectResponse

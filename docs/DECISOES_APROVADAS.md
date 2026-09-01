@@ -82,3 +82,17 @@ Especificação completa dada pelo utilizador, substituindo a distinção genér
 Novo módulo **Configurações** (Administrador apenas): dados gerais da instituição (nome, contacto), configurações de notificações/alertas, parâmetros administrativos gerais. Explicitamente **não inclui** prazos legais ou regras de negócio jurídicas — esses continuam geridos pelas regras de negócio do sistema, não editáveis livremente aqui.
 
 Regra de segurança reforçada: a ocultação de itens no menu é só uma camada de conforto visual — a autorização real acontece sempre no backend (Gates/Policies + middleware nas rotas), independentemente do que o menu mostra.
+
+## Decisão H — Separação: Configurações institucionais vs. Preferências do utilizador
+Página "Configurações" passa a ter duas secções tecnicamente separadas:
+
+**Dados da Instituição** (tabela `configuracoes`, global, linha única): nome, sigla, endereço, telefone, e-mail. Usados futuramente em documentos/relatórios/PDFs (cabeçalhos, rodapés). Só o Administrador pode ver/editar esta secção.
+
+**Preferências do Utilizador** (nova tabela `preferencias_utilizador`, 1:1 com `users`): tema (claro/escuro/automático), tamanho da fonte (pequeno/normal/grande), alertas visuais (ativo/inativo), som para alertas críticos (ativo/inativo), bloqueio automático de sessão (5/10/15 minutos, sem opção "nunca" — é medida de segurança obrigatória). Qualquer utilizador autenticado (Administrador, Diretor, Agente Prisional) pode ver/editar apenas as suas próprias preferências.
+
+A página /configuracoes fica acessível a todos os utilizadores autenticados; a secção institucional só é renderizada e só pode ser submetida por quem tem a permissão `gerir-configuracoes` (Administrador).
+
+### Limitações assumidas nesta fase (sinalizadas ao utilizador)
+- Tema "Escuro"/"Automático": preferência guardada e mecanismo de alternância preparado, mas o sistema ainda não tem variantes de estilo escuro desenhadas nos componentes existentes — sem efeito visual até isso ser construído.
+- Alertas visuais / som de alertas críticos: preferência guardada, sem efeito prático até o módulo de Alertas ser implementado (bloqueado pelas pendências jurídicas 1-3).
+- Tamanho da fonte e bloqueio automático de sessão: implementados com efeito real.
