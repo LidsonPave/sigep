@@ -5,6 +5,7 @@ use App\Http\Controllers\Celas\BlocoController;
 use App\Http\Controllers\Celas\CelaController;
 use App\Http\Controllers\Processos\ProcessoJudicialController;
 use App\Http\Controllers\Reclusos\ReclusoController;
+use App\Http\Controllers\Utilizadores\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -27,6 +28,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/reclusos', [ReclusoController::class, 'index'])->name('reclusos.index');
         Route::get('/celas', [BlocoController::class, 'index'])->name('celas.index');
         Route::get('/processos', [ProcessoJudicialController::class, 'index'])->name('processos.index');
+        Route::get('/utilizadores', [UserController::class, 'index'])->name('utilizadores.index');
     });
 
     Route::middleware('role:Administrador,Agente Prisional')->group(function () {
@@ -64,6 +66,12 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('role:Administrador')->group(function () {
+        Route::get('/utilizadores/criar', [UserController::class, 'create'])->name('utilizadores.create');
+        Route::post('/utilizadores', [UserController::class, 'store'])->name('utilizadores.store');
+        Route::get('/utilizadores/{user}/editar', [UserController::class, 'edit'])->name('utilizadores.edit');
+        Route::put('/utilizadores/{user}', [UserController::class, 'update'])->name('utilizadores.update');
+        Route::delete('/utilizadores/{user}', [UserController::class, 'destroy'])->name('utilizadores.destroy');
+
         Route::delete('/reclusos/{recluso}', [ReclusoController::class, 'destroy'])->name('reclusos.destroy');
         Route::delete('/celas/blocos/{bloco}', [BlocoController::class, 'destroy'])->name('celas.blocos.destroy');
         Route::delete('/celas/celas/{cela}', [CelaController::class, 'destroy'])->name('celas.celas.destroy');

@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Http\Controllers\Utilizadores;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\UserRequest;
+use App\Models\Role;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\View\View;
+
+class UserController extends Controller
+{
+    public function index(): View
+    {
+        $this->authorize('viewAny', User::class);
+
+        $users = User::with('role')->orderBy('name')->paginate(15);
+
+        return view('utilizadores.index', compact('users'));
+    }
+
+    public function create(): View
+    {
+        $this->authorize('create', User::class);
+
+        $roles = Role::orderBy('nome')->get();
+
+        return view('utilizadores.create', compact('roles'));
+    }
+
+    public function store(UserRequest $request): RedirectResponse
+    {
+        $this->authorize('create', User::class);
+
+        $dados = $request->validated();
+        $dados['password'] = Hash::make($dados['password']);
+        $dados['email_verified_at'] = now();
+
+        User::create($dados);
+
+        return redirect()->route('utilizadores.index')->with('success', 'Utilizador criado com sucesso.');
+    }
+
+    public function edit(User $user): View
+    {
+        $this->authorize('update', $user);
+
+        $roles = Role::orderBy('nome')->get();
+
+        return view('utilizadores.edit', compact('user', 'roles'));
+    }
+
+    public function update(UserRequest $request, User $user): RedirectResponse
+    {
+        $this->authorize('update', $user);
+
+        $dados = $request->validated();
+
+        if (filled($dados['password'])) {
+            $dados['password'] = Hash::make($dados['password']);
+        } else {
+            unset($dados['password']);
+        }
+
+        $user->update($dados);
+
+        return redirect()->route('utilizadores.index')->with('success', 'Utilizador atualizado com sucesso.');
+    }
+
+    public function destroy(User $user): RedirectResponse
+    {
+        $this->authorize('delete', $user);
+
+        if ($user->id === Auth::id()) {
+            return back()->with('error', 'Não pode eliminar o seu próprio utilizador.');
+        }
+
+        $user->delete();
+
+        return redirect()->route('utilizadores.index')->with('success', 'Utilizador eliminado com sucesso.');
+    }
+}
