@@ -24,3 +24,18 @@ A execução da eliminação lógica será restrita ao perfil Administrador via 
 ## Refinamento da Decisão B — situações válidas no cadastro inicial
 O cadastro de um novo recluso representa sempre um evento de entrada sob custódia. Por isso, a situação jurídica inicial (definida no ato de cadastro, conforme Decisão B) só pode ser `Preventivo` ou `Condenado` — nunca `Libertado`. A situação `Libertado` só é atingível posteriormente, através da alteração do processo judicial (RG06), no fluxo que encerra a prisão preventiva, liberta a cela, e regista histórico/movimentação de saída — a implementar no módulo Processos Judiciais.
 Consequência: `cela_id` passa a ser obrigatória no momento do cadastro (ambas as situações válidas implicam internamento), mantendo-se opcional apenas na edição, para acomodar reclusos já libertados através do fluxo acima.
+
+## Decisão D — Isolamento físico entre presos preventivos e condenados
+Regra trazida pelo utilizador (não constava explicitamente nos documentos originais analisados; registada aqui como decisão aprovada, à semelhança de RN05).
+
+Cada Bloco é classificado exclusivamente como `Preventivo` ou `Condenado` (sem tipo "Misto"). A atribuição de cela a um recluso deve respeitar a compatibilidade entre a situação jurídica do recluso e o tipo do bloco:
+- Recluso `Preventivo` só pode ser atribuído a uma cela de um bloco `Preventivo`.
+- Recluso `Condenado` só pode ser atribuído a uma cela de um bloco `Condenado`.
+- Recluso `Libertado` não deve ter cela atribuída (reforça a Decisão A).
+
+Esta validação é aplicada tanto no cadastro (situação escolhida pelo utilizador) como na edição (situação atual do recluso, já que só muda via processo judicial — Decisão B). Validação obrigatória no backend, independentemente da filtragem no frontend.
+
+Se não existirem celas compatíveis disponíveis para a situação em causa, o sistema deve informar a ausência de capacidade compatível — nunca atribuir automaticamente uma cela de tipo incompatível.
+
+### Pendência identificada (fora do âmbito desta decisão, a tratar a seguir)
+O sistema ainda não valida a capacidade máxima da cela (`celas.capacidade_maxima`) no momento da atribuição — é possível hoje ultrapassar a lotação sem aviso. Fica registado como próximo ajuste.

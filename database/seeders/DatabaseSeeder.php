@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             SituacaoJuridicaSeeder::class,
             AdminUserSeeder::class,
+            BlocoCelaSeeder::class,
         ]);
     }
 }

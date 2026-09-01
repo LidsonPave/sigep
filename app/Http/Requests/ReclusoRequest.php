@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Cela;
 use App\Models\SituacaoJuridica;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -29,10 +30,7 @@ class ReclusoRequest extends FormRequest
             'nacionalidade' => ['required', 'string', 'max:80'],
             'contacto' => ['nullable', 'string', 'max:30'],
             'fotografia' => ['nullable', 'image', 'max:2048'],
-            // situacao_juridica_id: obrigatorio so na criacao (Decisao B); no update nao se altera aqui.
             'situacao_juridica_id' => [$isCreate ? 'required' : 'nullable', 'exists:situacoes_juridicas,id'],
-            // cela_id: obrigatoria no cadastro (Preventivo/Condenado implicam sempre internamento);
-            // opcional na edicao (recluso ja libertado via processo pode nao ter cela).
             'cela_id' => [$isCreate ? 'required' : 'nullable', 'exists:celas,id'],
             'data_entrada' => ['required', 'date', 'before_or_equal:today'],
             'observacoes' => ['nullable', 'string'],
@@ -42,24 +40,53 @@ class ReclusoRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator) {
-            if (! $this->isMethod('post')) {
-                return;
+            $isCreate = $this->isMethod('post');
+
+            if ($isCreate) {
+                $situacaoId = $this->input('situacao_juridica_id');
+                if ($situacaoId) {
+                    $situacao = SituacaoJuridica::find($situacaoId);
+
+                    // Um novo recluso nunca pode ser cadastrado diretamente como Libertado.
+                    if ($situacao && $situacao->nome === 'Libertado') {
+                        $validator->errors()->add(
+                            'situacao_juridica_id',
+                            'Um novo recluso não pode ser cadastrado como Libertado. Selecione Preventivo ou Condenado; a libertação é registada posteriormente através do processo judicial.'
+                        );
+                    }
+                }
             }
 
-            $situacaoId = $this->input('situacao_juridica_id');
-            if (! $situacaoId) {
-                return;
-            }
+            // Decisao D: isolamento fisico entre preventivos e condenados.
+            $celaId = $this->input('cela_id');
+            if ($celaId) {
+                $cela = Cela::with('bloco')->find($celaId);
 
-            $situacao = SituacaoJuridica::find($situacaoId);
+                $situacaoNome = $isCreate
+                    ? SituacaoJuridica::find($this->input('situacao_juridica_id'))?->nome
+                    : $this->route('recluso')?->situacaoJuridica?->nome;
 
-            // Um novo recluso nunca pode ser cadastrado diretamente como Libertado.
-            // Essa situacao so e atingida por alteracao posterior via processo judicial.
-            if ($situacao && $situacao->nome === 'Libertado') {
-                $validator->errors()->add(
-                    'situacao_juridica_id',
-                    'Um novo recluso não pode ser cadastrado como Libertado. Selecione Preventivo ou Condenado; a libertação é registada posteriormente através do processo judicial.'
-                );
+                if ($cela && $cela->bloco && $situacaoNome && $cela->bloco->tipo_ocupacao !== $situacaoNome) {
+                    $validator->errors()->add(
+                        'cela_id',
+                        "Esta cela pertence a um bloco destinado a {$cela->bloco->tipo_ocupacao}s, incompatível com a situação ({$situacaoNome}) do recluso. Escolha uma cela de um bloco {$situacaoNome}."
+                    );
+                }
+
+                // Capacidade operacional definida pelo Administrador para esta cela.
+                if ($cela) {
+                    $reclusoAtualId = $this->route('recluso')?->id;
+                    $ocupacaoAtual = $cela->reclusos()
+                        ->when($reclusoAtualId, fn ($q) => $q->where('id', '!=', $reclusoAtualId))
+                        ->count();
+
+                    if ($ocupacaoAtual >= $cela->capacidade_maxima) {
+                        $validator->errors()->add(
+                            'cela_id',
+                            "Esta cela já atingiu a capacidade máxima definida ({$cela->capacidade_maxima} reclusos). Escolha outra cela."
+                        );
+                    }
+                }
             }
         });
     }

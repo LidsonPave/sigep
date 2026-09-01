@@ -123,7 +123,7 @@
                         class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
                     <option value="">{{ isset($recluso) ? 'Sem cela (libertado / não internado)' : 'Selecione a cela' }}</option>
                     @foreach ($blocos as $bloco)
-                        <optgroup label="Bloco {{ $bloco->nome }}">
+                        <optgroup label="Bloco {{ $bloco->nome }} ({{ $bloco->tipo_ocupacao }})" data-tipo="{{ $bloco->tipo_ocupacao }}">
                             @foreach ($bloco->celas as $cela)
                                 <option value="{{ $cela->id }}" {{ old('cela_id', $recluso->cela_id ?? '') == $cela->id ? 'selected' : '' }}>
                                     {{ $bloco->nome }}-{{ $cela->numero }} ({{ $cela->status }})
@@ -172,5 +172,33 @@ function previewFoto(input) {
         };
         reader.readAsDataURL(input.files[0]);
     }
+}
+
+// Decisao D: filtrar celas disponiveis conforme a situacao juridica escolhida (so no cadastro).
+function filtrarCelasPorSituacao() {
+    const situacaoSelect = document.getElementById('situacao_juridica_id');
+    const celaSelect = document.querySelector('select[name="cela_id"]');
+    if (!situacaoSelect || !celaSelect) return;
+
+    const situacaoNome = situacaoSelect.options[situacaoSelect.selectedIndex]?.text?.trim();
+    const optgroups = celaSelect.querySelectorAll('optgroup');
+
+    optgroups.forEach(og => {
+        const tipo = og.getAttribute('data-tipo');
+        const compativel = !situacaoNome || tipo === situacaoNome;
+        og.hidden = !compativel;
+        og.querySelectorAll('option').forEach(opt => { opt.disabled = !compativel; });
+    });
+
+    const selecionada = celaSelect.options[celaSelect.selectedIndex];
+    if (selecionada && selecionada.disabled) {
+        celaSelect.value = '';
+    }
+}
+
+const situacaoSelectEl = document.getElementById('situacao_juridica_id');
+if (situacaoSelectEl) {
+    situacaoSelectEl.addEventListener('change', filtrarCelasPorSituacao);
+    document.addEventListener('DOMContentLoaded', filtrarCelasPorSituacao);
 }
 </script>

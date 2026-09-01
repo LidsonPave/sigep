@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['nome', 'descricao'])]
+#[Fillable(['nome', 'tipo_ocupacao', 'descricao'])]
 class Bloco extends Model
 {
     use HasFactory, SoftDeletes;
