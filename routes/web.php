@@ -48,6 +48,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/processos/{processo}/editar', [ProcessoJudicialController::class, 'edit'])->name('processos.edit');
         Route::put('/processos/{processo}', [ProcessoJudicialController::class, 'update'])->name('processos.update');
         Route::post('/processos/{processo}/alterar-situacao', [ProcessoJudicialController::class, 'alterarSituacao'])->name('processos.alterarSituacao');
+        Route::get('/processos/{processo}/alterar-situacao', function (\App\Models\ProcessoJudicial $processo) {
+            return redirect()->route('processos.show', $processo);
+        });
     });
 
     Route::middleware('role:Administrador,Diretor,Agente Prisional')->group(function () {
