@@ -39,3 +39,14 @@ Se não existirem celas compatíveis disponíveis para a situação em causa, o 
 
 ### Pendência identificada (fora do âmbito desta decisão, a tratar a seguir)
 O sistema ainda não valida a capacidade máxima da cela (`celas.capacidade_maxima`) no momento da atribuição — é possível hoje ultrapassar a lotação sem aviso. Fica registado como próximo ajuste.
+
+## Decisão E — Crime/acusação com opção "Outro" e rótulo contextual
+O crime associado a um processo judicial pertence ao Processo Judicial (não ao Recluso), já que um recluso pode ter vários processos com crimes distintos — coerente com o MER original.
+
+Além do catálogo fixo (`crimes`), o utilizador pode escolher "Outro" e escrever uma descrição livre, guardada em `processos_judiciais.crime_outro`. Nesse caso `crime_id` fica nulo. Quando um crime do catálogo é escolhido, `crime_outro` fica nulo — os dois campos são mutuamente exclusivos.
+
+Rótulo do campo no formulário (apenas apresentação, não estrutura de dados):
+- Recluso em situação `Preventivo` → "Acusação / Crime Imputado" (ainda não há condenação definitiva).
+- Recluso em situação `Condenado` → "Crime pelo qual foi Condenado".
+
+A situação de referência para decidir o rótulo é a do recluso associado ao processo, no momento em que o processo é criado ou visualizado.

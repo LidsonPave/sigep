@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             SituacaoJuridicaSeeder::class,
             AdminUserSeeder::class,
             BlocoCelaSeeder::class,
+            CrimeSeeder::class,
         ]);
     }
 }

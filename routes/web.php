@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Celas\BlocoController;
 use App\Http\Controllers\Celas\CelaController;
+use App\Http\Controllers\Processos\ProcessoJudicialController;
 use App\Http\Controllers\Reclusos\ReclusoController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,6 +26,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:Administrador,Diretor,Agente Prisional')->group(function () {
         Route::get('/reclusos', [ReclusoController::class, 'index'])->name('reclusos.index');
         Route::get('/celas', [BlocoController::class, 'index'])->name('celas.index');
+        Route::get('/processos', [ProcessoJudicialController::class, 'index'])->name('processos.index');
     });
 
     Route::middleware('role:Administrador,Agente Prisional')->group(function () {
@@ -40,10 +42,16 @@ Route::middleware('auth')->group(function () {
         Route::post('/celas/celas', [CelaController::class, 'store'])->name('celas.celas.store');
         Route::get('/celas/celas/{cela}/editar', [CelaController::class, 'edit'])->name('celas.celas.edit');
         Route::put('/celas/celas/{cela}', [CelaController::class, 'update'])->name('celas.celas.update');
+
+        Route::get('/processos/criar', [ProcessoJudicialController::class, 'create'])->name('processos.create');
+        Route::post('/processos', [ProcessoJudicialController::class, 'store'])->name('processos.store');
+        Route::get('/processos/{processo}/editar', [ProcessoJudicialController::class, 'edit'])->name('processos.edit');
+        Route::put('/processos/{processo}', [ProcessoJudicialController::class, 'update'])->name('processos.update');
     });
 
     Route::middleware('role:Administrador,Diretor,Agente Prisional')->group(function () {
         Route::get('/reclusos/{recluso}', [ReclusoController::class, 'show'])->name('reclusos.show');
+        Route::get('/processos/{processo}', [ProcessoJudicialController::class, 'show'])->name('processos.show');
     });
 
     Route::middleware('role:Administrador,Agente Prisional')->group(function () {
@@ -55,5 +63,6 @@ Route::middleware('auth')->group(function () {
         Route::delete('/reclusos/{recluso}', [ReclusoController::class, 'destroy'])->name('reclusos.destroy');
         Route::delete('/celas/blocos/{bloco}', [BlocoController::class, 'destroy'])->name('celas.blocos.destroy');
         Route::delete('/celas/celas/{cela}', [CelaController::class, 'destroy'])->name('celas.celas.destroy');
+        Route::delete('/processos/{processo}', [ProcessoJudicialController::class, 'destroy'])->name('processos.destroy');
     });
 });

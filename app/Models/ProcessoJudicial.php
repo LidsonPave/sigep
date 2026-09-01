@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable([
     'recluso_id',
     'crime_id',
+    'crime_outro',
     'numero_processo',
     'tribunal',
     'data_abertura',
@@ -49,5 +50,23 @@ class ProcessoJudicial extends Model
     public function historicoSituacoes(): HasMany
     {
         return $this->hasMany(HistoricoSituacaoJuridica::class, 'processo_id');
+    }
+
+    /**
+     * Texto do crime/acusacao a exibir, seja do catalogo ou "Outro".
+     */
+    public function getCrimeDescricaoAttribute(): ?string
+    {
+        return $this->crime_id ? $this->crime?->nome : $this->crime_outro;
+    }
+
+    /**
+     * Rotulo contextual do campo, conforme a situacao juridica do recluso (Decisao E).
+     */
+    public function getRotuloCrimeAttribute(): string
+    {
+        return $this->situacaoJuridica?->nome === 'Condenado'
+            ? 'Crime pelo qual foi Condenado'
+            : 'Acusação / Crime Imputado';
     }
 }

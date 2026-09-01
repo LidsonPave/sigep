@@ -1,0 +1,92 @@
+@extends('layouts.app')
+
+@section('title', $processo->numero_processo)
+@section('page-title', 'Processo ' . $processo->numero_processo)
+@section('breadcrumb', 'Dashboard / Processos Judiciais / Detalhe')
+
+@section('content')
+<div class="space-y-4">
+    @if (session('success'))
+        <div class="rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700 flex items-center gap-2">
+            <i data-lucide="check-circle" class="h-4 w-4 shrink-0"></i>
+            {{ session('success') }}
+        </div>
+    @endif
+
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <a href="{{ route('processos.index') }}" class="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700">
+            <i data-lucide="arrow-left" class="h-4 w-4"></i>
+            Voltar à listagem
+        </a>
+        @can('update', $processo)
+        <a href="{{ route('processos.edit', $processo) }}"
+           class="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-500 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors justify-center shadow-sm">
+            <i data-lucide="pencil" class="h-4 w-4"></i>
+            Editar
+        </a>
+        @endcan
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-200 p-5 sm:p-6">
+        <div class="flex items-start justify-between flex-wrap gap-3">
+            <div>
+                <p class="text-xs text-gray-500">Nº do Processo</p>
+                <p class="text-lg font-semibold text-gray-800">{{ $processo->numero_processo }}</p>
+            </div>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium
+                {{ match($processo->situacaoJuridica?->nome) {
+                    'Preventivo' => 'bg-amber-50 text-amber-700',
+                    'Condenado' => 'bg-red-50 text-red-700',
+                    'Libertado' => 'bg-gray-100 text-gray-600',
+                    default => 'bg-gray-100 text-gray-600',
+                } }}">
+                {{ $processo->situacaoJuridica?->nome ?? '—' }}
+            </span>
+        </div>
+
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 mt-5 text-sm">
+            <div>
+                <dt class="text-gray-500">Recluso</dt>
+                <dd class="text-gray-800 font-medium">
+                    <a href="{{ route('reclusos.show', $processo->recluso) }}" class="hover:text-brand-600">
+                        {{ $processo->recluso->nome_completo }}
+                    </a>
+                </dd>
+            </div>
+            <div>
+                <dt class="text-gray-500">{{ $processo->rotulo_crime }}</dt>
+                <dd class="text-gray-800">{{ $processo->crime_descricao }}</dd>
+            </div>
+            <div>
+                <dt class="text-gray-500">Tribunal</dt>
+                <dd class="text-gray-800">{{ $processo->tribunal }}</dd>
+            </div>
+            <div>
+                <dt class="text-gray-500">Data de Abertura</dt>
+                <dd class="text-gray-800">{{ $processo->data_abertura->format('d/m/Y') }}</dd>
+            </div>
+        </dl>
+
+        @if ($processo->observacoes)
+        <p class="text-sm text-gray-500 mt-4 pt-4 border-t border-gray-100">{{ $processo->observacoes }}</p>
+        @endif
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-200 p-5 sm:p-6">
+        <h3 class="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+            <i data-lucide="clipboard-list" class="h-4 w-4 text-gray-400"></i>
+            Histórico de Situação Jurídica deste Processo
+        </h3>
+        @forelse ($processo->historicoSituacoes as $historico)
+            <div class="flex items-center gap-2 py-2.5 border-b border-gray-50 last:border-0 text-sm">
+                <span class="text-gray-500">{{ $historico->situacaoAnterior?->nome ?? 'Inicial' }}</span>
+                <i data-lucide="arrow-right" class="h-3.5 w-3.5 text-gray-300"></i>
+                <span class="text-gray-800 font-medium">{{ $historico->situacaoNova?->nome }}</span>
+                <span class="text-xs text-gray-400 ml-auto">{{ $historico->data_alteracao->format('d/m/Y H:i') }}</span>
+            </div>
+        @empty
+            <p class="text-sm text-gray-400">Sem alterações de situação jurídica registadas neste processo ainda.</p>
+        @endforelse
+    </div>
+</div>
+@endsection

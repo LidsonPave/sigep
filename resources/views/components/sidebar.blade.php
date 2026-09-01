@@ -16,7 +16,7 @@
             <i data-lucide="users" class="h-[18px] w-[18px] shrink-0"></i>
             <span>Reclusos</span>
         </a>
-        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-gray-300 hover:bg-white/5 hover:text-white">
+        <a href="{{ route('processos.index') }}" class="flex items-center gap-3 px-3 py-2 rounded-md {{ request()->routeIs('processos.*') ? 'bg-navy-700 text-white' : 'text-gray-300 hover:bg-white/5 hover:text-white' }}">
             <i data-lucide="scale" class="h-[18px] w-[18px] shrink-0"></i>
             <span>Processos Judiciais</span>
         </a>
