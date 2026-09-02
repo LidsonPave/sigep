@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Celas\BlocoController;
 use App\Http\Controllers\Celas\CelaController;
 use App\Http\Controllers\Configuracoes\ConfiguracaoController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Configuracoes\PreferenciaController;
 use App\Http\Controllers\Processos\ProcessoJudicialController;
 use App\Http\Controllers\Movimentacoes\MovimentacaoController;
@@ -27,9 +28,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/configuracoes', [ConfiguracaoController::class, 'index'])->name('configuracoes.index');
     Route::put('/preferencias', [PreferenciaController::class, 'update'])->name('preferencias.update');
 
-    Route::get('/dashboard', function () {
-        return view('dashboard.index');
-    })->name('dashboard')->middleware('role:Administrador,Diretor,Agente Prisional');
+    Route::get('/dashboard', [DashboardController::class, 'index'])
+        ->name('dashboard')
+        ->middleware('role:Administrador,Diretor,Agente Prisional');
 
     // ===== CONSULTA: os tres perfis (indices/listagens) =====
     Route::middleware('role:Administrador,Diretor,Agente Prisional')->group(function () {
