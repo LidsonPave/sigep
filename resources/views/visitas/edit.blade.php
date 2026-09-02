@@ -16,12 +16,13 @@
             </div>
         </div>
 
-        @include('visitas.partials.campos-visitante')
+        @include('visitas.partials.campos-visitante', ['visitanteAtual' => $visita->visitante])
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Data da Visita *</label>
                 <input type="date" name="data_visita" value="{{ old('data_visita', $visita->data_visita->format('Y-m-d')) }}"
+                       min="{{ now()->subDays(2)->format('Y-m-d') }}" max="{{ now()->format('Y-m-d') }}"
                        class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
                 @error('data_visita')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
             </div>

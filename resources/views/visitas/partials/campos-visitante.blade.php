@@ -8,16 +8,17 @@
         </label>
     </div>
 
-    <select name="visitante_id" id="visitante_id_select"
-            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500"
-            {{ old('visitante_nome') ? 'disabled' : '' }}>
-        <option value="">Selecione</option>
-        @foreach ($visitantes as $v)
-            <option value="{{ $v->id }}" {{ old('visitante_id') == $v->id ? 'selected' : '' }}>
-                {{ $v->nome_completo }} ({{ $v->documento }})
-            </option>
-        @endforeach
-    </select>
+    <div id="visitante-search-wrapper" class="relative {{ old('visitante_nome') ? 'hidden' : '' }}">
+        <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"></i>
+        <input type="text" id="visitante_search_input" autocomplete="off" placeholder="Pesquisar visitante por nome ou BI..."
+               value="{{ old('visitante_display', optional($visitanteAtual ?? null)->nome_completo) }}"
+               {{ old('visitante_nome') ? 'disabled' : '' }}
+               class="w-full rounded-lg border border-gray-300 pl-10 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+        <input type="hidden" name="visitante_id" id="visitante_id_hidden"
+               value="{{ old('visitante_id', optional($visitanteAtual ?? null)->id) }}">
+        <div id="visitante_search_results" class="hidden absolute z-20 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg max-h-56 overflow-y-auto"></div>
+        <p class="text-xs text-gray-400 mt-1">Escreve pelo menos 2 letras para pesquisar.</p>
+    </div>
 
     <div id="novo-visitante-campos" class="space-y-3 mt-3 {{ old('visitante_nome') ? '' : 'hidden' }}">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -51,21 +52,85 @@
 <script>
 (function () {
     const checkbox = document.getElementById('toggle-novo-visitante');
-    const select = document.getElementById('visitante_id_select');
-    const campos = document.getElementById('novo-visitante-campos');
-    if (!checkbox || !select || !campos) return;
+    const wrapper = document.getElementById('visitante-search-wrapper');
+    const searchInput = document.getElementById('visitante_search_input');
+    const hiddenId = document.getElementById('visitante_id_hidden');
+    const resultsBox = document.getElementById('visitante_search_results');
+    const camposNovo = document.getElementById('novo-visitante-campos');
+    if (!checkbox || !wrapper || !searchInput || !hiddenId || !resultsBox || !camposNovo) return;
+
+    let debounceTimer;
+
+    async function pesquisar(termo) {
+        if (termo.length < 2) {
+            resultsBox.classList.add('hidden');
+            resultsBox.innerHTML = '';
+            return;
+        }
+        try {
+            const resp = await fetch(`{{ route('visitas.visitantes.pesquisar') }}?q=${encodeURIComponent(termo)}`, {
+                headers: { 'Accept': 'application/json' }
+            });
+            const dados = await resp.json();
+            renderizar(dados);
+        } catch (e) {
+            resultsBox.classList.add('hidden');
+        }
+    }
+
+    function renderizar(lista) {
+        if (!lista.length) {
+            resultsBox.innerHTML = '<div class="px-3 py-2 text-sm text-gray-400">Nenhum visitante encontrado.</div>';
+            resultsBox.classList.remove('hidden');
+            return;
+        }
+        resultsBox.innerHTML = lista.map(v => `
+            <button type="button" data-id="${v.id}" data-nome="${v.nome_completo.replace(/"/g, '&quot;')}"
+                    class="w-full text-left px-3 py-2 text-sm hover:bg-gray-50 border-b border-gray-50 last:border-0 visitante-opcao">
+                <span class="font-medium text-gray-800">${v.nome_completo}</span>
+                <span class="text-gray-400"> — ${v.documento}</span>
+            </button>
+        `).join('');
+        resultsBox.classList.remove('hidden');
+
+        resultsBox.querySelectorAll('.visitante-opcao').forEach(btn => {
+            btn.addEventListener('click', () => {
+                hiddenId.value = btn.dataset.id;
+                searchInput.value = btn.dataset.nome;
+                resultsBox.classList.add('hidden');
+                resultsBox.innerHTML = '';
+            });
+        });
+    }
+
+    searchInput.addEventListener('input', () => {
+        hiddenId.value = '';
+        clearTimeout(debounceTimer);
+        const termo = searchInput.value.trim();
+        debounceTimer = setTimeout(() => pesquisar(termo), 300);
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!resultsBox.contains(e.target) && e.target !== searchInput) {
+            resultsBox.classList.add('hidden');
+        }
+    });
 
     checkbox.addEventListener('change', () => {
-        const inputs = campos.querySelectorAll('input');
+        const inputsNovo = camposNovo.querySelectorAll('input');
         if (checkbox.checked) {
-            select.disabled = true;
-            select.value = '';
-            campos.classList.remove('hidden');
-            inputs.forEach(i => i.disabled = false);
+            wrapper.classList.add('hidden');
+            searchInput.disabled = true;
+            searchInput.value = '';
+            hiddenId.value = '';
+            resultsBox.classList.add('hidden');
+            camposNovo.classList.remove('hidden');
+            inputsNovo.forEach(i => i.disabled = false);
         } else {
-            select.disabled = false;
-            campos.classList.add('hidden');
-            inputs.forEach(i => { i.disabled = true; i.value = ''; });
+            wrapper.classList.remove('hidden');
+            searchInput.disabled = false;
+            camposNovo.classList.add('hidden');
+            inputsNovo.forEach(i => { i.disabled = true; i.value = ''; });
         }
     });
 })();

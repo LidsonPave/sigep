@@ -7,6 +7,7 @@ use App\Http\Requests\VisitaRequest;
 use App\Models\Recluso;
 use App\Models\Visita;
 use App\Models\Visitante;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -37,9 +38,30 @@ class VisitaController extends Controller
         $this->authorize('create', Visita::class);
 
         $reclusos = Recluso::orderBy('nome_completo')->get();
-        $visitantes = Visitante::orderBy('nome_completo')->get();
 
-        return view('visitas.create', compact('reclusos', 'visitantes'));
+        return view('visitas.create', compact('reclusos'));
+    }
+
+    /**
+     * Pesquisa AJAX de visitantes por nome ou documento (evita carregar a lista inteira).
+     */
+    public function pesquisarVisitantes(Request $request): JsonResponse
+    {
+        $this->authorize('create', Visita::class);
+
+        $termo = trim((string) $request->query('q', ''));
+
+        if (mb_strlen($termo) < 2) {
+            return response()->json([]);
+        }
+
+        $visitantes = Visitante::where('nome_completo', 'like', "%{$termo}%")
+            ->orWhere('documento', 'like', "%{$termo}%")
+            ->orderBy('nome_completo')
+            ->limit(10)
+            ->get(['id', 'nome_completo', 'documento']);
+
+        return response()->json($visitantes);
     }
 
     public function store(VisitaRequest $request): RedirectResponse
@@ -48,7 +70,7 @@ class VisitaController extends Controller
 
         $dados = $request->validated();
 
-        $visita = DB::transaction(function () use ($dados) {
+        DB::transaction(function () use ($dados) {
             $visitanteId = $dados['visitante_id'] ?? null;
 
             if (! $visitanteId) {
@@ -71,7 +93,7 @@ class VisitaController extends Controller
             ]);
         });
 
-        return redirect()->route('visitas.show', $visita)->with('success', 'Visita registada com sucesso.');
+        return redirect()->route('visitas.index')->with('success', 'Visita registada com sucesso.');
     }
 
     public function show(Visita $visita): View
@@ -87,9 +109,9 @@ class VisitaController extends Controller
     {
         $this->authorize('update', $visita);
 
-        $visitantes = Visitante::orderBy('nome_completo')->get();
+        $visita->load('visitante');
 
-        return view('visitas.edit', compact('visita', 'visitantes'));
+        return view('visitas.edit', compact('visita'));
     }
 
     public function update(VisitaRequest $request, Visita $visita): RedirectResponse
@@ -120,7 +142,7 @@ class VisitaController extends Controller
             ]);
         });
 
-        return redirect()->route('visitas.show', $visita)->with('success', 'Visita atualizada com sucesso.');
+        return redirect()->route('visitas.index')->with('success', 'Visita atualizada com sucesso.');
     }
 
     public function destroy(Visita $visita): RedirectResponse

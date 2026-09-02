@@ -54,6 +54,7 @@ Route::middleware('auth')->group(function () {
             return redirect()->route('processos.show', $processo);
         });
 
+        Route::get('/visitas/visitantes/pesquisar', [VisitaController::class, 'pesquisarVisitantes'])->name('visitas.visitantes.pesquisar');
         Route::get('/visitas/criar', [VisitaController::class, 'create'])->name('visitas.create');
         Route::post('/visitas', [VisitaController::class, 'store'])->name('visitas.store');
         Route::get('/visitas/{visita}/editar', [VisitaController::class, 'edit'])->name('visitas.edit');

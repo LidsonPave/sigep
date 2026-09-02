@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Visitante;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
@@ -20,7 +21,13 @@ class VisitaRequest extends FormRequest
             'visitante_documento' => ['nullable', 'string', 'max:50'],
             'visitante_contacto' => ['nullable', 'string', 'max:30'],
             'visitante_parentesco' => ['nullable', 'string', 'max:80'],
-            'data_visita' => ['required', 'date', 'before_or_equal:today'],
+            // Registo de visita, nao agendamento: so hoje, ontem ou anteontem.
+            'data_visita' => [
+                'required',
+                'date',
+                'after_or_equal:' . now()->subDays(2)->toDateString(),
+                'before_or_equal:today',
+            ],
             'hora_entrada' => ['required'],
             'hora_saida' => ['nullable'],
             'observacoes' => ['nullable', 'string'],
@@ -55,6 +62,18 @@ class VisitaRequest extends FormRequest
                 $validator->errors()->add('visitante_documento', 'O documento do novo visitante é obrigatório.');
             }
 
+            // Decisao (pedido do utilizador): evitar visitantes duplicados. Se o documento
+            // ja existir, pede para pesquisar e selecionar em vez de criar um novo registo.
+            if (! $temExistente && $temNovo && filled($this->input('visitante_documento'))) {
+                $duplicado = Visitante::where('documento', $this->input('visitante_documento'))->exists();
+                if ($duplicado) {
+                    $validator->errors()->add(
+                        'visitante_documento',
+                        'Já existe um visitante registado com este documento. Pesquise pelo nome ou BI e selecione-o em vez de criar um novo.'
+                    );
+                }
+            }
+
             $entrada = $this->input('hora_entrada');
             $saida = $this->input('hora_saida');
             if ($entrada && $saida && $saida <= $entrada) {
@@ -67,6 +86,7 @@ class VisitaRequest extends FormRequest
     {
         return [
             'data_visita.before_or_equal' => 'A data da visita não pode ser no futuro.',
+            'data_visita.after_or_equal' => 'A data da visita não pode ser anterior a 2 dias atrás — este módulo regista visitas já realizadas (hoje, ontem ou anteontem), não agenda visitas futuras.',
         ];
     }
 }

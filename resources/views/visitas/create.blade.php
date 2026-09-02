@@ -28,7 +28,9 @@
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Data da Visita *</label>
                 <input type="date" name="data_visita" value="{{ old('data_visita', now()->format('Y-m-d')) }}"
+                       min="{{ now()->subDays(2)->format('Y-m-d') }}" max="{{ now()->format('Y-m-d') }}"
                        class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                <p class="text-xs text-gray-400 mt-1">Só hoje, ontem ou anteontem — este módulo regista visitas já realizadas.</p>
                 @error('data_visita')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
             </div>
             <div>
@@ -53,7 +55,7 @@
         <div class="flex gap-3 justify-end pt-4 border-t border-gray-100">
             <a href="{{ route('visitas.index') }}" class="inline-flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-5 py-2.5 rounded-lg">Cancelar</a>
             <button type="submit" class="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg shadow-sm">
-                <i data-lucide="save" class="h-4 w-4"></i> Guardar
+                <i data-lucide="save" class="h-4 w-4"></i> Registar Visita
             </button>
         </div>
     </form>
