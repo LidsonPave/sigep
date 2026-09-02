@@ -11,19 +11,11 @@ use Illuminate\Database\Eloquent\Model;
     'endereco',
     'telefone',
     'email',
-    'notificacoes_ativas',
     'observacoes',
 ])]
 class Configuracao extends Model
 {
     protected $table = 'configuracoes';
-
-    protected function casts(): array
-    {
-        return [
-            'notificacoes_ativas' => 'boolean',
-        ];
-    }
 
     /**
      * As configuracoes sao um registo unico (linha id=1). Cria-o se ainda nao existir.

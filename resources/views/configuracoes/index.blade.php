@@ -58,19 +58,6 @@
                     </div>
                 </div>
 
-                <div class="flex items-center justify-between rounded-lg border border-gray-200 px-4 py-3">
-                    <div>
-                        <p class="text-sm font-medium text-gray-700">Notificações de Alertas (Sistema)</p>
-                        <p class="text-xs text-gray-500">Ativa/desativa notificações a nível institucional quando o módulo de Alertas estiver disponível.</p>
-                    </div>
-                    <label class="relative inline-flex items-center cursor-pointer shrink-0 ml-4">
-                        <input type="checkbox" name="notificacoes_ativas" value="1" class="sr-only peer"
-                               {{ old('notificacoes_ativas', $configuracao->notificacoes_ativas) ? 'checked' : '' }}>
-                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:bg-brand-600 transition-colors"></div>
-                        <div class="absolute left-1 top-1 h-4 w-4 bg-white rounded-full transition-transform peer-checked:translate-x-5"></div>
-                    </label>
-                </div>
-
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Observações / Parâmetros Adicionais</label>
                     <textarea name="observacoes" rows="3" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">{{ old('observacoes', $configuracao->observacoes) }}</textarea>
@@ -110,7 +97,7 @@
                 <label class="block text-sm font-medium text-gray-700 mb-2">Tema</label>
                 <div class="grid grid-cols-3 gap-2">
                     @foreach (['claro' => 'Claro', 'escuro' => 'Escuro', 'automatico' => 'Automático'] as $valor => $rotulo)
-                        <label class="flex items-center justify-center gap-1.5 border rounded-lg px-3 py-2 text-sm cursor-pointer transition-colors {{ old('tema', $preferencia->tema) === $valor ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-gray-200 text-gray-600 hover:bg-gray-50' }}">
+                        <label class="flex items-center justify-center gap-1.5 border border-gray-200 text-gray-600 rounded-lg px-3 py-2 text-sm cursor-pointer transition-colors hover:bg-gray-50 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-700">
                             <input type="radio" name="tema" value="{{ $valor }}" class="sr-only" {{ old('tema', $preferencia->tema) === $valor ? 'checked' : '' }}>
                             {{ $rotulo }}
                         </label>
@@ -124,7 +111,7 @@
                 <label class="block text-sm font-medium text-gray-700 mb-2">Tamanho da Fonte</label>
                 <div class="grid grid-cols-3 gap-2">
                     @foreach (['pequeno' => 'Pequeno', 'normal' => 'Normal', 'grande' => 'Grande'] as $valor => $rotulo)
-                        <label class="flex items-center justify-center gap-1.5 border rounded-lg px-3 py-2 text-sm cursor-pointer transition-colors {{ old('tamanho_fonte', $preferencia->tamanho_fonte) === $valor ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-gray-200 text-gray-600 hover:bg-gray-50' }}">
+                        <label class="flex items-center justify-center gap-1.5 border border-gray-200 text-gray-600 rounded-lg px-3 py-2 text-sm cursor-pointer transition-colors hover:bg-gray-50 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-700">
                             <input type="radio" name="tamanho_fonte" value="{{ $valor }}" class="sr-only" {{ old('tamanho_fonte', $preferencia->tamanho_fonte) === $valor ? 'checked' : '' }}>
                             {{ $rotulo }}
                         </label>

@@ -2,12 +2,13 @@
 
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Celas\BlocoController;
+use App\Http\Controllers\Celas\CelaController;
 use App\Http\Controllers\Configuracoes\ConfiguracaoController;
 use App\Http\Controllers\Configuracoes\PreferenciaController;
-use App\Http\Controllers\Celas\CelaController;
 use App\Http\Controllers\Processos\ProcessoJudicialController;
 use App\Http\Controllers\Reclusos\ReclusoController;
 use App\Http\Controllers\Utilizadores\UserController;
+use App\Http\Controllers\Visitas\VisitaController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -29,16 +30,34 @@ Route::middleware('auth')->group(function () {
         return view('dashboard.index');
     })->name('dashboard')->middleware('role:Administrador,Diretor,Agente Prisional');
 
+    // ===== CONSULTA: os tres perfis (indices/listagens) =====
     Route::middleware('role:Administrador,Diretor,Agente Prisional')->group(function () {
         Route::get('/reclusos', [ReclusoController::class, 'index'])->name('reclusos.index');
         Route::get('/celas', [BlocoController::class, 'index'])->name('celas.index');
         Route::get('/processos', [ProcessoJudicialController::class, 'index'])->name('processos.index');
+        Route::get('/visitas', [VisitaController::class, 'index'])->name('visitas.index');
         Route::get('/utilizadores', [UserController::class, 'index'])->name('utilizadores.index');
     });
 
+    // ===== OPERAR: Administrador + Agente Prisional (criar/editar) =====
+    // Rotas literais ("/criar") sempre ANTES das rotas com parametro ("/{id}") do mesmo recurso.
     Route::middleware('role:Administrador,Agente Prisional')->group(function () {
         Route::get('/reclusos/criar', [ReclusoController::class, 'create'])->name('reclusos.create');
         Route::post('/reclusos', [ReclusoController::class, 'store'])->name('reclusos.store');
+
+        Route::get('/processos/criar', [ProcessoJudicialController::class, 'create'])->name('processos.create');
+        Route::post('/processos', [ProcessoJudicialController::class, 'store'])->name('processos.store');
+        Route::get('/processos/{processo}/editar', [ProcessoJudicialController::class, 'edit'])->name('processos.edit');
+        Route::put('/processos/{processo}', [ProcessoJudicialController::class, 'update'])->name('processos.update');
+        Route::post('/processos/{processo}/alterar-situacao', [ProcessoJudicialController::class, 'alterarSituacao'])->name('processos.alterarSituacao');
+        Route::get('/processos/{processo}/alterar-situacao', function (\App\Models\ProcessoJudicial $processo) {
+            return redirect()->route('processos.show', $processo);
+        });
+
+        Route::get('/visitas/criar', [VisitaController::class, 'create'])->name('visitas.create');
+        Route::post('/visitas', [VisitaController::class, 'store'])->name('visitas.store');
+        Route::get('/visitas/{visita}/editar', [VisitaController::class, 'edit'])->name('visitas.edit');
+        Route::put('/visitas/{visita}', [VisitaController::class, 'update'])->name('visitas.update');
 
         Route::get('/celas/blocos/criar', [BlocoController::class, 'create'])->name('celas.blocos.create');
         Route::post('/celas/blocos', [BlocoController::class, 'store'])->name('celas.blocos.store');
@@ -49,20 +68,13 @@ Route::middleware('auth')->group(function () {
         Route::post('/celas/celas', [CelaController::class, 'store'])->name('celas.celas.store');
         Route::get('/celas/celas/{cela}/editar', [CelaController::class, 'edit'])->name('celas.celas.edit');
         Route::put('/celas/celas/{cela}', [CelaController::class, 'update'])->name('celas.celas.update');
-
-        Route::get('/processos/criar', [ProcessoJudicialController::class, 'create'])->name('processos.create');
-        Route::post('/processos', [ProcessoJudicialController::class, 'store'])->name('processos.store');
-        Route::get('/processos/{processo}/editar', [ProcessoJudicialController::class, 'edit'])->name('processos.edit');
-        Route::put('/processos/{processo}', [ProcessoJudicialController::class, 'update'])->name('processos.update');
-        Route::post('/processos/{processo}/alterar-situacao', [ProcessoJudicialController::class, 'alterarSituacao'])->name('processos.alterarSituacao');
-        Route::get('/processos/{processo}/alterar-situacao', function (\App\Models\ProcessoJudicial $processo) {
-            return redirect()->route('processos.show', $processo);
-        });
     });
 
+    // ===== CONSULTA: rotas com parametro (show), registadas DEPOIS das rotas "/criar" acima =====
     Route::middleware('role:Administrador,Diretor,Agente Prisional')->group(function () {
         Route::get('/reclusos/{recluso}', [ReclusoController::class, 'show'])->name('reclusos.show');
         Route::get('/processos/{processo}', [ProcessoJudicialController::class, 'show'])->name('processos.show');
+        Route::get('/visitas/{visita}', [VisitaController::class, 'show'])->name('visitas.show');
     });
 
     Route::middleware('role:Administrador,Agente Prisional')->group(function () {
@@ -70,6 +82,7 @@ Route::middleware('auth')->group(function () {
         Route::put('/reclusos/{recluso}', [ReclusoController::class, 'update'])->name('reclusos.update');
     });
 
+    // ===== ADMINISTRADOR APENAS: Utilizadores, eliminacoes (RN05), Configuracoes institucionais =====
     Route::middleware('role:Administrador')->group(function () {
         Route::get('/utilizadores/criar', [UserController::class, 'create'])->name('utilizadores.create');
         Route::post('/utilizadores', [UserController::class, 'store'])->name('utilizadores.store');
@@ -81,7 +94,8 @@ Route::middleware('auth')->group(function () {
         Route::delete('/celas/blocos/{bloco}', [BlocoController::class, 'destroy'])->name('celas.blocos.destroy');
         Route::delete('/celas/celas/{cela}', [CelaController::class, 'destroy'])->name('celas.celas.destroy');
         Route::delete('/processos/{processo}', [ProcessoJudicialController::class, 'destroy'])->name('processos.destroy');
-        Route::put('/configuracoes', [ConfiguracaoController::class, 'update'])->name('configuracoes.update');
+        Route::delete('/visitas/{visita}', [VisitaController::class, 'destroy'])->name('visitas.destroy');
 
+        Route::put('/configuracoes', [ConfiguracaoController::class, 'update'])->name('configuracoes.update');
     });
 });

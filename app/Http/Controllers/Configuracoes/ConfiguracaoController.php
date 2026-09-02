@@ -27,10 +27,7 @@ class ConfiguracaoController extends Controller
     {
         Gate::authorize('gerir-configuracoes');
 
-        $dados = $request->validated();
-        $dados['notificacoes_ativas'] = $request->boolean('notificacoes_ativas');
-
-        Configuracao::atual()->update($dados);
+        Configuracao::atual()->update($request->validated());
 
         return redirect()->route('configuracoes.index')->with('success', 'Configurações atualizadas com sucesso.');
     }

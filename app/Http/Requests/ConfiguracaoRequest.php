@@ -19,7 +19,6 @@ class ConfiguracaoRequest extends FormRequest
             'endereco' => ['nullable', 'string', 'max:255'],
             'telefone' => ['nullable', 'string', 'max:30'],
             'email' => ['nullable', 'email', 'max:150'],
-            'notificacoes_ativas' => ['nullable', 'boolean'],
             'observacoes' => ['nullable', 'string'],
         ];
     }
