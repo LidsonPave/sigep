@@ -5,100 +5,117 @@
 @section('breadcrumb', 'Visão geral')
 
 @section('content')
-<div class="space-y-6">
-    {{-- KPIs linha 1: reclusos por situacao --}}
+<div class="space-y-6 w-full max-w-full">
+    {{-- KPIs linha 1: reclusos por situacao (cartoes uniformes: label + numero + subtitulo) --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-xl border border-gray-200 p-4">
+        <div class="bg-white rounded-xl border border-gray-200 p-4 flex flex-col justify-between">
             <div class="flex items-center justify-between">
                 <p class="text-xs text-gray-500">Total de Reclusos</p>
-                <div class="h-8 w-8 rounded-lg bg-brand-50 flex items-center justify-center">
+                <div class="h-9 w-9 rounded-full bg-brand-50 flex items-center justify-center">
                     <i data-lucide="users" class="h-4 w-4 text-brand-600"></i>
                 </div>
             </div>
-            <p class="text-2xl font-semibold text-gray-800 mt-2">{{ $totalReclusos }}</p>
+            <div class="mt-2">
+                <p class="text-3xl font-bold text-brand-600">{{ $totalReclusos }}</p>
+                <p class="text-xs text-gray-400 mt-0.5">Registados no sistema</p>
+            </div>
         </div>
-        <div class="bg-white rounded-xl border border-gray-200 p-4">
+        <div class="bg-white rounded-xl border border-gray-200 p-4 flex flex-col justify-between">
             <div class="flex items-center justify-between">
                 <p class="text-xs text-gray-500">Preventivos</p>
-                <div class="h-8 w-8 rounded-lg bg-amber-50 flex items-center justify-center">
+                <div class="h-9 w-9 rounded-full bg-amber-50 flex items-center justify-center">
                     <i data-lucide="timer" class="h-4 w-4 text-amber-600"></i>
                 </div>
             </div>
-            <p class="text-2xl font-semibold text-amber-600 mt-2">{{ $preventivos }}</p>
-            <p class="text-xs text-gray-400 mt-0.5">{{ $totalReclusos > 0 ? round(($preventivos / $totalReclusos) * 100) : 0 }}% do total</p>
+            <div class="mt-2">
+                <p class="text-3xl font-bold text-amber-600">{{ $preventivos }}</p>
+                <p class="text-xs text-gray-400 mt-0.5">{{ $totalReclusos > 0 ? round(($preventivos / $totalReclusos) * 100) : 0 }}% do total</p>
+            </div>
         </div>
-        <div class="bg-white rounded-xl border border-gray-200 p-4">
+        <div class="bg-white rounded-xl border border-gray-200 p-4 flex flex-col justify-between">
             <div class="flex items-center justify-between">
                 <p class="text-xs text-gray-500">Condenados</p>
-                <div class="h-8 w-8 rounded-lg bg-red-50 flex items-center justify-center">
+                <div class="h-9 w-9 rounded-full bg-red-50 flex items-center justify-center">
                     <i data-lucide="scale" class="h-4 w-4 text-red-600"></i>
                 </div>
             </div>
-            <p class="text-2xl font-semibold text-red-600 mt-2">{{ $condenados }}</p>
-            <p class="text-xs text-gray-400 mt-0.5">{{ $totalReclusos > 0 ? round(($condenados / $totalReclusos) * 100) : 0 }}% do total</p>
+            <div class="mt-2">
+                <p class="text-3xl font-bold text-red-600">{{ $condenados }}</p>
+                <p class="text-xs text-gray-400 mt-0.5">{{ $totalReclusos > 0 ? round(($condenados / $totalReclusos) * 100) : 0 }}% do total</p>
+            </div>
         </div>
-        <div class="bg-white rounded-xl border border-gray-200 p-4">
+        <div class="bg-white rounded-xl border border-gray-200 p-4 flex flex-col justify-between">
             <div class="flex items-center justify-between">
                 <p class="text-xs text-gray-500">Libertados</p>
-                <div class="h-8 w-8 rounded-lg bg-gray-100 flex items-center justify-center">
+                <div class="h-9 w-9 rounded-full bg-gray-100 flex items-center justify-center">
                     <i data-lucide="door-open" class="h-4 w-4 text-gray-500"></i>
                 </div>
             </div>
-            <p class="text-2xl font-semibold text-gray-600 mt-2">{{ $libertados }}</p>
-            <p class="text-xs text-gray-400 mt-0.5">{{ $totalReclusos > 0 ? round(($libertados / $totalReclusos) * 100) : 0 }}% do total</p>
+            <div class="mt-2">
+                <p class="text-3xl font-bold text-gray-600">{{ $libertados }}</p>
+                <p class="text-xs text-gray-400 mt-0.5">{{ $totalReclusos > 0 ? round(($libertados / $totalReclusos) * 100) : 0 }}% do total</p>
+            </div>
         </div>
     </div>
 
-    {{-- KPIs linha 2: operacional --}}
+    {{-- KPIs linha 2: operacional (mesma estrutura de 2 linhas em todos, ja uniforme) --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-xl border border-gray-200 p-4">
+        <div class="bg-white rounded-xl border border-gray-200 p-4 flex flex-col justify-between">
             <div class="flex items-center justify-between">
                 <p class="text-xs text-gray-500">Processos Judiciais</p>
-                <i data-lucide="gavel" class="h-4 w-4 text-gray-300"></i>
+                <div class="h-9 w-9 rounded-full bg-indigo-50 flex items-center justify-center">
+                    <i data-lucide="gavel" class="h-4 w-4 text-indigo-600"></i>
+                </div>
             </div>
-            <p class="text-2xl font-semibold text-gray-800 mt-2">{{ $totalProcessos }}</p>
+            <p class="text-3xl font-bold text-indigo-600 mt-2">{{ $totalProcessos }}</p>
         </div>
-        <div class="bg-white rounded-xl border border-gray-200 p-4">
+        <div class="bg-white rounded-xl border border-gray-200 p-4 flex flex-col justify-between">
             <div class="flex items-center justify-between">
                 <p class="text-xs text-gray-500">Ocupação de Celas</p>
-                <i data-lucide="bed" class="h-4 w-4 text-gray-300"></i>
+                <div class="h-9 w-9 rounded-full bg-teal-50 flex items-center justify-center">
+                    <i data-lucide="bed" class="h-4 w-4 text-teal-600"></i>
+                </div>
             </div>
-            <p class="text-2xl font-semibold text-gray-800 mt-2">{{ $ocupacaoPercentualGeral }}%</p>
+            <p class="text-3xl font-bold text-teal-600 mt-2">{{ $ocupacaoPercentualGeral }}%</p>
         </div>
-        <div class="bg-white rounded-xl border border-gray-200 p-4">
+        <div class="bg-white rounded-xl border border-gray-200 p-4 flex flex-col justify-between">
             <div class="flex items-center justify-between">
                 <p class="text-xs text-gray-500">Total de Visitas</p>
-                <i data-lucide="users-round" class="h-4 w-4 text-gray-300"></i>
+                <div class="h-9 w-9 rounded-full bg-purple-50 flex items-center justify-center">
+                    <i data-lucide="users-round" class="h-4 w-4 text-purple-600"></i>
+                </div>
             </div>
-            <p class="text-2xl font-semibold text-gray-800 mt-2">{{ $totalVisitas }}</p>
+            <p class="text-3xl font-bold text-purple-600 mt-2">{{ $totalVisitas }}</p>
         </div>
-        <div class="bg-white rounded-xl border border-gray-200 p-4">
+        <div class="bg-white rounded-xl border border-gray-200 p-4 flex flex-col justify-between">
             <div class="flex items-center justify-between">
                 <p class="text-xs text-gray-500">Total de Movimentações</p>
-                <i data-lucide="arrow-left-right" class="h-4 w-4 text-gray-300"></i>
+                <div class="h-9 w-9 rounded-full bg-blue-50 flex items-center justify-center">
+                    <i data-lucide="arrow-left-right" class="h-4 w-4 text-blue-600"></i>
+                </div>
             </div>
-            <p class="text-2xl font-semibold text-gray-800 mt-2">{{ $totalMovimentacoesGeral }}</p>
+            <p class="text-3xl font-bold text-blue-600 mt-2">{{ $totalMovimentacoesGeral }}</p>
         </div>
     </div>
 
     {{-- Graficos --}}
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-white rounded-xl border border-gray-200 p-5">
+        <div class="bg-white rounded-xl border border-gray-200 p-5 w-full max-w-full overflow-hidden">
             <h3 class="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
                 <i data-lucide="pie-chart" class="h-4 w-4 text-gray-400"></i>
                 Reclusos por Situação Jurídica
             </h3>
-            <div class="h-56">
+            <div class="relative h-56 w-full">
                 <canvas id="situacaoChart"></canvas>
             </div>
         </div>
 
-        <div class="bg-white rounded-xl border border-gray-200 p-5">
+        <div class="bg-white rounded-xl border border-gray-200 p-5 w-full max-w-full overflow-hidden">
             <h3 class="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
                 <i data-lucide="bar-chart-3" class="h-4 w-4 text-gray-400"></i>
                 Ocupação das Celas por Bloco
             </h3>
-            <div class="h-56">
+            <div class="relative h-56 w-full">
                 <canvas id="ocupacaoChart"></canvas>
             </div>
         </div>
@@ -150,6 +167,7 @@
             }]
         },
         options: {
+            responsive: true,
             maintainAspectRatio: false,
             plugins: {
                 legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } }
@@ -179,6 +197,7 @@
             ]
         },
         options: {
+            responsive: true,
             maintainAspectRatio: false,
             scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
             plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }
