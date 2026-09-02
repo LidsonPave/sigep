@@ -6,97 +6,100 @@
 
 @section('content')
 <div class="space-y-6">
-    {{-- KPIs --}}
+    {{-- KPIs linha 1: reclusos por situacao --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white rounded-xl border border-gray-200 p-4">
             <div class="flex items-center justify-between">
                 <p class="text-xs text-gray-500">Total de Reclusos</p>
-                <i data-lucide="users" class="h-4 w-4 text-gray-300"></i>
+                <div class="h-8 w-8 rounded-lg bg-brand-50 flex items-center justify-center">
+                    <i data-lucide="users" class="h-4 w-4 text-brand-600"></i>
+                </div>
             </div>
-            <p class="text-2xl font-semibold text-gray-800 mt-1">{{ $totalReclusos }}</p>
+            <p class="text-2xl font-semibold text-gray-800 mt-2">{{ $totalReclusos }}</p>
         </div>
         <div class="bg-white rounded-xl border border-gray-200 p-4">
             <div class="flex items-center justify-between">
                 <p class="text-xs text-gray-500">Preventivos</p>
-                <i data-lucide="timer" class="h-4 w-4 text-amber-300"></i>
+                <div class="h-8 w-8 rounded-lg bg-amber-50 flex items-center justify-center">
+                    <i data-lucide="timer" class="h-4 w-4 text-amber-600"></i>
+                </div>
             </div>
-            <p class="text-2xl font-semibold text-amber-600 mt-1">{{ $preventivos }}</p>
+            <p class="text-2xl font-semibold text-amber-600 mt-2">{{ $preventivos }}</p>
+            <p class="text-xs text-gray-400 mt-0.5">{{ $totalReclusos > 0 ? round(($preventivos / $totalReclusos) * 100) : 0 }}% do total</p>
         </div>
         <div class="bg-white rounded-xl border border-gray-200 p-4">
             <div class="flex items-center justify-between">
                 <p class="text-xs text-gray-500">Condenados</p>
-                <i data-lucide="scale" class="h-4 w-4 text-red-300"></i>
+                <div class="h-8 w-8 rounded-lg bg-red-50 flex items-center justify-center">
+                    <i data-lucide="scale" class="h-4 w-4 text-red-600"></i>
+                </div>
             </div>
-            <p class="text-2xl font-semibold text-red-600 mt-1">{{ $condenados }}</p>
+            <p class="text-2xl font-semibold text-red-600 mt-2">{{ $condenados }}</p>
+            <p class="text-xs text-gray-400 mt-0.5">{{ $totalReclusos > 0 ? round(($condenados / $totalReclusos) * 100) : 0 }}% do total</p>
         </div>
+        <div class="bg-white rounded-xl border border-gray-200 p-4">
+            <div class="flex items-center justify-between">
+                <p class="text-xs text-gray-500">Libertados</p>
+                <div class="h-8 w-8 rounded-lg bg-gray-100 flex items-center justify-center">
+                    <i data-lucide="door-open" class="h-4 w-4 text-gray-500"></i>
+                </div>
+            </div>
+            <p class="text-2xl font-semibold text-gray-600 mt-2">{{ $libertados }}</p>
+            <p class="text-xs text-gray-400 mt-0.5">{{ $totalReclusos > 0 ? round(($libertados / $totalReclusos) * 100) : 0 }}% do total</p>
+        </div>
+    </div>
+
+    {{-- KPIs linha 2: operacional --}}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white rounded-xl border border-gray-200 p-4">
             <div class="flex items-center justify-between">
                 <p class="text-xs text-gray-500">Processos Judiciais</p>
                 <i data-lucide="gavel" class="h-4 w-4 text-gray-300"></i>
             </div>
-            <p class="text-2xl font-semibold text-gray-800 mt-1">{{ $totalProcessos }}</p>
+            <p class="text-2xl font-semibold text-gray-800 mt-2">{{ $totalProcessos }}</p>
+        </div>
+        <div class="bg-white rounded-xl border border-gray-200 p-4">
+            <div class="flex items-center justify-between">
+                <p class="text-xs text-gray-500">Ocupação de Celas</p>
+                <i data-lucide="bed" class="h-4 w-4 text-gray-300"></i>
+            </div>
+            <p class="text-2xl font-semibold text-gray-800 mt-2">{{ $ocupacaoPercentualGeral }}%</p>
+        </div>
+        <div class="bg-white rounded-xl border border-gray-200 p-4">
+            <div class="flex items-center justify-between">
+                <p class="text-xs text-gray-500">Total de Visitas</p>
+                <i data-lucide="users-round" class="h-4 w-4 text-gray-300"></i>
+            </div>
+            <p class="text-2xl font-semibold text-gray-800 mt-2">{{ $totalVisitas }}</p>
+        </div>
+        <div class="bg-white rounded-xl border border-gray-200 p-4">
+            <div class="flex items-center justify-between">
+                <p class="text-xs text-gray-500">Total de Movimentações</p>
+                <i data-lucide="arrow-left-right" class="h-4 w-4 text-gray-300"></i>
+            </div>
+            <p class="text-2xl font-semibold text-gray-800 mt-2">{{ $totalMovimentacoesGeral }}</p>
         </div>
     </div>
 
+    {{-- Graficos --}}
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {{-- Reclusos por situacao juridica --}}
         <div class="bg-white rounded-xl border border-gray-200 p-5">
             <h3 class="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
                 <i data-lucide="pie-chart" class="h-4 w-4 text-gray-400"></i>
                 Reclusos por Situação Jurídica
             </h3>
-            @php $maxSituacao = max($porSituacao->max('reclusos_count'), 1); @endphp
-            <div class="space-y-3">
-                @forelse ($porSituacao as $situacao)
-                    @php
-                        $cor = match($situacao->nome) {
-                            'Preventivo' => 'bg-amber-500',
-                            'Condenado' => 'bg-red-500',
-                            'Libertado' => 'bg-gray-400',
-                            default => 'bg-brand-500',
-                        };
-                    @endphp
-                    <div>
-                        <div class="flex items-center justify-between text-xs text-gray-600 mb-1">
-                            <span>{{ $situacao->nome }}</span>
-                            <span class="font-medium">{{ $situacao->reclusos_count }}</span>
-                        </div>
-                        <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
-                            <div class="h-full {{ $cor }} rounded-full" style="width: {{ ($situacao->reclusos_count / $maxSituacao) * 100 }}%"></div>
-                        </div>
-                    </div>
-                @empty
-                    <p class="text-sm text-gray-400">Sem dados ainda.</p>
-                @endforelse
+            <div class="h-56">
+                <canvas id="situacaoChart"></canvas>
             </div>
         </div>
 
-        {{-- Ocupacao de celas por bloco --}}
         <div class="bg-white rounded-xl border border-gray-200 p-5">
             <h3 class="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
-                <i data-lucide="bed" class="h-4 w-4 text-gray-400"></i>
-                Ocupação por Bloco
+                <i data-lucide="bar-chart-3" class="h-4 w-4 text-gray-400"></i>
+                Ocupação das Celas por Bloco
             </h3>
-            <div class="space-y-3">
-                @forelse ($blocos as $bloco)
-                    @php
-                        $capacidadeTotal = $bloco->celas->sum('capacidade_maxima');
-                        $ocupacaoTotal = $bloco->celas->sum('reclusos_count');
-                        $percentual = $capacidadeTotal > 0 ? round(($ocupacaoTotal / $capacidadeTotal) * 100) : 0;
-                        $cor = $percentual >= 100 ? 'bg-red-500' : ($percentual >= 75 ? 'bg-amber-500' : 'bg-green-500');
-                    @endphp
-                    <div>
-                        <div class="flex items-center justify-between text-xs text-gray-600 mb-1">
-                            <span>Bloco {{ $bloco->nome }} ({{ $bloco->tipo_ocupacao }})</span>
-                            <span class="font-medium">{{ $ocupacaoTotal }}/{{ $capacidadeTotal }}</span>
-                        </div>
-                        <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
-                            <div class="h-full {{ $cor }} rounded-full" style="width: {{ min($percentual, 100) }}%"></div>
-                        </div>
-                    </div>
-                @empty
-                    <p class="text-sm text-gray-400">Nenhum bloco cadastrado.</p>
-                @endforelse
+            <div class="h-56">
+                <canvas id="ocupacaoChart"></canvas>
             </div>
         </div>
     </div>
@@ -123,4 +126,68 @@
         @endforelse
     </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+(function () {
+    const situacaoLabels = @json($porSituacao->pluck('nome'));
+    const situacaoValores = @json($porSituacao->pluck('reclusos_count'));
+    const situacaoCores = situacaoLabels.map(nome => {
+        if (nome === 'Preventivo') return '#f59e0b';
+        if (nome === 'Condenado') return '#ef4444';
+        if (nome === 'Libertado') return '#9ca3af';
+        return '#2563eb';
+    });
+
+    new Chart(document.getElementById('situacaoChart'), {
+        type: 'doughnut',
+        data: {
+            labels: situacaoLabels,
+            datasets: [{
+                data: situacaoValores,
+                backgroundColor: situacaoCores,
+                borderWidth: 0,
+            }]
+        },
+        options: {
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } }
+            }
+        }
+    });
+
+    const blocos = @json($blocos->map(fn ($b) => [
+        'nome' => 'Bloco ' . $b->nome,
+        'ocupados' => $b->celas->sum('reclusos_count'),
+        'capacidade' => $b->celas->sum('capacidade_maxima'),
+    ]));
+
+    new Chart(document.getElementById('ocupacaoChart'), {
+        type: 'bar',
+        data: {
+            labels: blocos.map(b => b.nome),
+            datasets: [
+                {
+                    label: 'Ocupados',
+                    data: blocos.map(b => b.ocupados),
+                    backgroundColor: '#2563eb',
+                    borderRadius: 4,
+                },
+                {
+                    label: 'Capacidade',
+                    data: blocos.map(b => b.capacidade),
+                    backgroundColor: '#dbeafe',
+                    borderRadius: 4,
+                }
+            ]
+        },
+        options: {
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }
+        }
+    });
+})();
+</script>
 @endsection
