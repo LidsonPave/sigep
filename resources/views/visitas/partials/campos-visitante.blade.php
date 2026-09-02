@@ -70,9 +70,13 @@
         resultsBox.innerHTML = '<div class="px-3 py-2 text-sm text-gray-400">A pesquisar...</div>';
         resultsBox.classList.remove('hidden');
 
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 6000);
+
         try {
             const url = `{{ route('visitas.visitantes.pesquisar') }}?q=${encodeURIComponent(termo)}`;
-            const resp = await fetch(url, { headers: { 'Accept': 'application/json' } });
+            const resp = await fetch(url, { headers: { 'Accept': 'application/json' }, signal: controller.signal });
+            clearTimeout(timeoutId);
 
             if (!resp.ok) {
                 resultsBox.innerHTML = `<div class="px-3 py-2 text-sm text-red-500">Erro na pesquisa (HTTP ${resp.status}). Tenta novamente.</div>`;
@@ -82,7 +86,9 @@
             const dados = await resp.json();
             renderizar(dados);
         } catch (e) {
-            resultsBox.innerHTML = `<div class="px-3 py-2 text-sm text-red-500">Falha na pesquisa: ${e.message}</div>`;
+            clearTimeout(timeoutId);
+            const msg = e.name === 'AbortError' ? 'O servidor demorou demasiado a responder (mais de 6 segundos).' : e.message;
+            resultsBox.innerHTML = `<div class="px-3 py-2 text-sm text-red-500">Falha na pesquisa: ${msg}</div>`;
         }
     }
 
