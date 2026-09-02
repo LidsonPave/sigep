@@ -51,7 +51,7 @@ class VisitaController extends Controller
 
         $termo = trim((string) $request->query('q', ''));
 
-        if (mb_strlen($termo) < 2) {
+        if (mb_strlen($termo) < 1) {
             return response()->json([]);
         }
 
