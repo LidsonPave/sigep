@@ -5,7 +5,7 @@
 @section('breadcrumb', 'Dashboard / Visitas / Nova')
 
 @section('content')
-<div class="bg-white rounded-xl border border-gray-200 p-4 sm:p-6 max-w-2xl">
+<div class="bg-white rounded-xl border border-gray-200 p-4 sm:p-6 max-w-2xl mx-auto">
     <form method="POST" action="{{ route('visitas.store') }}" class="space-y-4">
         @csrf
 

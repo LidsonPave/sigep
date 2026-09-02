@@ -17,7 +17,6 @@
         <input type="hidden" name="visitante_id" id="visitante_id_hidden"
                value="{{ old('visitante_id', optional($visitanteAtual ?? null)->id) }}">
         <div id="visitante_search_results" class="hidden absolute z-20 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg max-h-56 overflow-y-auto"></div>
-        <p class="text-xs text-gray-400 mt-1">Escreve pelo menos 2 letras para pesquisar.</p>
     </div>
 
     <div id="novo-visitante-campos" class="space-y-3 mt-3 {{ old('visitante_nome') ? '' : 'hidden' }}">
@@ -62,19 +61,28 @@
     let debounceTimer;
 
     async function pesquisar(termo) {
-        if (termo.length < 2) {
+        if (termo.length < 1) {
             resultsBox.classList.add('hidden');
             resultsBox.innerHTML = '';
             return;
         }
+
+        resultsBox.innerHTML = '<div class="px-3 py-2 text-sm text-gray-400">A pesquisar...</div>';
+        resultsBox.classList.remove('hidden');
+
         try {
-            const resp = await fetch(`{{ route('visitas.visitantes.pesquisar') }}?q=${encodeURIComponent(termo)}`, {
-                headers: { 'Accept': 'application/json' }
-            });
+            const url = `{{ route('visitas.visitantes.pesquisar') }}?q=${encodeURIComponent(termo)}`;
+            const resp = await fetch(url, { headers: { 'Accept': 'application/json' } });
+
+            if (!resp.ok) {
+                resultsBox.innerHTML = `<div class="px-3 py-2 text-sm text-red-500">Erro na pesquisa (HTTP ${resp.status}). Tenta novamente.</div>`;
+                return;
+            }
+
             const dados = await resp.json();
             renderizar(dados);
         } catch (e) {
-            resultsBox.classList.add('hidden');
+            resultsBox.innerHTML = `<div class="px-3 py-2 text-sm text-red-500">Falha na pesquisa: ${e.message}</div>`;
         }
     }
 
@@ -107,7 +115,7 @@
         hiddenId.value = '';
         clearTimeout(debounceTimer);
         const termo = searchInput.value.trim();
-        debounceTimer = setTimeout(() => pesquisar(termo), 300);
+        debounceTimer = setTimeout(() => pesquisar(termo), 250);
     });
 
     document.addEventListener('click', (e) => {
