@@ -37,6 +37,19 @@ class DashboardController extends Controller
             ? round(($ocupacaoTotalGeral / $capacidadeTotalGeral) * 100)
             : 0;
 
+        // Dados ja preparados como arrays simples, para a view so fazer @json() sem closures.
+        $situacaoChartLabels = $porSituacao->pluck('nome')->values()->all();
+        $situacaoChartValores = $porSituacao->pluck('reclusos_count')->values()->all();
+
+        $blocosChart = [];
+        foreach ($blocos as $b) {
+            $blocosChart[] = [
+                'nome' => 'Bloco ' . $b->nome,
+                'ocupados' => $b->celas->sum('reclusos_count'),
+                'capacidade' => $b->celas->sum('capacidade_maxima'),
+            ];
+        }
+
         $ultimasMovimentacoes = Movimentacao::with('recluso')
             ->orderByDesc('data_movimentacao')
             ->limit(5)
@@ -50,9 +63,10 @@ class DashboardController extends Controller
             'totalProcessos',
             'totalVisitas',
             'totalMovimentacoesGeral',
-            'porSituacao',
-            'blocos',
             'ocupacaoPercentualGeral',
+            'situacaoChartLabels',
+            'situacaoChartValores',
+            'blocosChart',
             'ultimasMovimentacoes'
         ));
     }

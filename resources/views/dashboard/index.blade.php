@@ -130,9 +130,9 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 <script>
 (function () {
-    const situacaoLabels = @json($porSituacao->pluck('nome'));
-    const situacaoValores = @json($porSituacao->pluck('reclusos_count'));
-    const situacaoCores = situacaoLabels.map(nome => {
+    const situacaoLabels = @json($situacaoChartLabels);
+    const situacaoValores = @json($situacaoChartValores);
+    const situacaoCores = situacaoLabels.map(function (nome) {
         if (nome === 'Preventivo') return '#f59e0b';
         if (nome === 'Condenado') return '#ef4444';
         if (nome === 'Libertado') return '#9ca3af';
@@ -146,7 +146,7 @@
             datasets: [{
                 data: situacaoValores,
                 backgroundColor: situacaoCores,
-                borderWidth: 0,
+                borderWidth: 0
             }]
         },
         options: {
@@ -157,28 +157,24 @@
         }
     });
 
-    const blocos = @json($blocos->map(fn ($b) => [
-        'nome' => 'Bloco ' . $b->nome,
-        'ocupados' => $b->celas->sum('reclusos_count'),
-        'capacidade' => $b->celas->sum('capacidade_maxima'),
-    ]));
+    const blocos = @json($blocosChart);
 
     new Chart(document.getElementById('ocupacaoChart'), {
         type: 'bar',
         data: {
-            labels: blocos.map(b => b.nome),
+            labels: blocos.map(function (b) { return b.nome; }),
             datasets: [
                 {
                     label: 'Ocupados',
-                    data: blocos.map(b => b.ocupados),
+                    data: blocos.map(function (b) { return b.ocupados; }),
                     backgroundColor: '#2563eb',
-                    borderRadius: 4,
+                    borderRadius: 4
                 },
                 {
                     label: 'Capacidade',
-                    data: blocos.map(b => b.capacidade),
+                    data: blocos.map(function (b) { return b.capacidade; }),
                     backgroundColor: '#dbeafe',
-                    borderRadius: 4,
+                    borderRadius: 4
                 }
             ]
         },
