@@ -29,7 +29,7 @@ class ProcessoJudicialController extends Controller
     {
         $this->authorize('viewAny', ProcessoJudicial::class);
 
-        $query = ProcessoJudicial::with(['recluso', 'crime', 'situacaoJuridica']);
+        $query = ProcessoJudicial::with(['recluso', 'crime', 'situacaoJuridica', 'prisaoPreventiva']);
 
         if ($busca = $request->input('q')) {
             $query->where(function ($q) use ($busca) {
@@ -39,6 +39,13 @@ class ProcessoJudicialController extends Controller
         }
 
         $processos = $query->orderByDesc('data_abertura')->paginate(15)->withQueryString();
+
+        $processos->getCollection()->transform(function (ProcessoJudicial $processo) {
+            if ($processo->prisaoPreventiva) {
+                $processo->calculoPP = $this->calculoServicePP->calcular($processo->prisaoPreventiva);
+            }
+            return $processo;
+        });
 
         return view('processos.index', compact('processos'));
     }

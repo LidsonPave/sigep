@@ -46,9 +46,26 @@
 
         @forelse ($processos as $processo)
             <div class="flex flex-col md:grid md:grid-cols-[110px_1fr_1fr_110px_90px] gap-2 md:gap-4 md:items-center px-4 py-3 border-b border-gray-100 last:border-0 hover:bg-gray-50/60 transition-colors">
-                <a href="{{ route('processos.show', $processo) }}" class="text-sm font-medium text-gray-800 hover:text-brand-600">
-                    {{ $processo->numero_processo }}
-                </a>
+                <div>
+                    <a href="{{ route('processos.show', $processo) }}" class="text-sm font-medium text-gray-800 hover:text-brand-600">
+                        {{ $processo->numero_processo }}
+                    </a>
+                    @if (isset($processo->calculoPP))
+                        @php
+                            $corPPBadge = match($processo->calculoPP['estado']) {
+                                'vencido' => 'bg-red-50 text-red-700',
+                                'proximo' => 'bg-amber-50 text-amber-700',
+                                'dentro_prazo' => 'bg-green-50 text-green-700',
+                                default => 'bg-gray-100 text-gray-600',
+                            };
+                        @endphp
+                        <div>
+                            <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-medium mt-0.5 {{ $corPPBadge }}">
+                                PP: {{ $processo->calculoPP['estadoLabel'] }}
+                            </span>
+                        </div>
+                    @endif
+                </div>
                 <span class="text-sm text-gray-600">{{ $processo->recluso->nome_completo }}</span>
                 <span class="text-sm text-gray-600 truncate">{{ $processo->crime_descricao }}</span>
                 <span class="text-sm text-gray-500">{{ $processo->data_abertura->format('d/m/Y') }}</span>

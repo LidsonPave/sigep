@@ -72,6 +72,7 @@
         @endif
     </div>
 
+    @if ($processo->prisaoPreventiva || $processo->situacaoJuridica?->nome === 'Preventivo')
     <div class="bg-white rounded-xl border border-gray-200 p-5 sm:p-6">
         <h3 class="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
             <i data-lucide="timer" class="h-4 w-4 text-gray-400"></i>
@@ -111,6 +112,7 @@
             @endcan
         @endif
     </div>
+    @endif
 
     @can('alterarSituacao', $processo)
     @if (count($transicoesPermitidas) > 0)
