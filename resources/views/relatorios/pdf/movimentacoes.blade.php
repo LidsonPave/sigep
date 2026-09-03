@@ -8,7 +8,7 @@
 @include('relatorios.pdf._marca_dagua')
 @include('relatorios.pdf._cabecalho')
 
-<p class="total-registos">{{ $resultados->count() }} registo(s) encontrado(s).</p>
+<p class="total-registos">{{ $resultados->count() }} registo(s) encontrado(s)</p>
 
 <table class="tabela-dados">
     <thead>
@@ -25,7 +25,7 @@
         @forelse ($resultados as $m)
         <tr>
             <td>{{ $m->recluso->nome_completo }}</td>
-            <td>{{ $m->tipo }}</td>
+            <td><span class="badge badge-blue">{{ $m->tipo }}</span></td>
             <td>{{ $m->descricao }}</td>
             <td>{{ $m->origem ?? '—' }}</td>
             <td>{{ $m->destino ?? '—' }}</td>

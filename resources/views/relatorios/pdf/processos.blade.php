@@ -8,7 +8,7 @@
 @include('relatorios.pdf._marca_dagua')
 @include('relatorios.pdf._cabecalho')
 
-<p class="total-registos">{{ $resultados->count() }} registo(s) encontrado(s).</p>
+<p class="total-registos">{{ $resultados->count() }} registo(s) encontrado(s)</p>
 
 <table class="tabela-dados">
     <thead>
@@ -23,13 +23,21 @@
     </thead>
     <tbody>
         @forelse ($resultados as $p)
+        @php
+            $classeBadge = match ($p->situacaoJuridica?->nome) {
+                'Preventivo' => 'badge-amber',
+                'Condenado' => 'badge-red',
+                'Libertado' => 'badge-gray',
+                default => 'badge-gray',
+            };
+        @endphp
         <tr>
             <td>{{ $p->numero_processo }}</td>
             <td>{{ $p->recluso->nome_completo }}</td>
             <td>{{ $p->crime_descricao }}</td>
             <td>{{ $p->tribunal }}</td>
             <td>{{ $p->data_abertura->format('d/m/Y') }}</td>
-            <td>{{ $p->situacaoJuridica?->nome }}</td>
+            <td><span class="badge {{ $classeBadge }}">{{ $p->situacaoJuridica?->nome }}</span></td>
         </tr>
         @empty
         <tr><td colspan="6" style="text-align:center; color:#9ca3af;">Nenhum registo encontrado.</td></tr>

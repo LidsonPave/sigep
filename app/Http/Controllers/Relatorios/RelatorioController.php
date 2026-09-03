@@ -64,7 +64,7 @@ class RelatorioController extends Controller
             'configuracao' => $configuracao,
             'tituloRelatorio' => $this->tituloDoTipo($tipo),
             'geradoEm' => now(),
-        ])->setPaper('a4', 'portrait');
+        ])->setPaper('a4', 'portrait')->setOptions(['isPhpEnabled' => true]);
 
         $nomeFicheiro = 'relatorio-' . $tipo . '-' . now()->format('Y-m-d_His') . '.pdf';
 
