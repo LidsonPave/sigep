@@ -8,6 +8,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Configuracoes\PreferenciaController;
 use App\Http\Controllers\Processos\ProcessoJudicialController;
 use App\Http\Controllers\Movimentacoes\MovimentacaoController;
+use App\Http\Controllers\PrisaoPreventiva\PrisaoPreventivaController;
 use App\Http\Controllers\Relatorios\RelatorioController;
 use App\Http\Controllers\Reclusos\ReclusoController;
 use App\Http\Controllers\Utilizadores\UserController;
@@ -45,6 +46,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/processos', [ProcessoJudicialController::class, 'index'])->name('processos.index');
         Route::get('/visitas', [VisitaController::class, 'index'])->name('visitas.index');
         Route::get('/movimentacoes', [MovimentacaoController::class, 'index'])->name('movimentacoes.index');
+        Route::get('/prisao-preventiva', [PrisaoPreventivaController::class, 'index'])->name('prisao-preventiva.index');
         Route::get('/utilizadores', [UserController::class, 'index'])->name('utilizadores.index');
     });
 
@@ -62,6 +64,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/processos/{processo}/alterar-situacao', function (\App\Models\ProcessoJudicial $processo) {
             return redirect()->route('processos.show', $processo);
         });
+
+        Route::get('/prisao-preventiva/criar', [PrisaoPreventivaController::class, 'create'])->name('prisao-preventiva.create');
+        Route::post('/prisao-preventiva', [PrisaoPreventivaController::class, 'store'])->name('prisao-preventiva.store');
+        Route::get('/prisao-preventiva/{prisaoPreventiva}/editar', [PrisaoPreventivaController::class, 'edit'])->name('prisao-preventiva.edit');
+        Route::put('/prisao-preventiva/{prisaoPreventiva}', [PrisaoPreventivaController::class, 'update'])->name('prisao-preventiva.update');
 
         Route::get('/visitas/visitantes/pesquisar', [VisitaController::class, 'pesquisarVisitantes'])->name('visitas.visitantes.pesquisar');
         Route::get('/movimentacoes/criar', [MovimentacaoController::class, 'create'])->name('movimentacoes.create');
@@ -91,6 +98,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/processos/{processo}', [ProcessoJudicialController::class, 'show'])->name('processos.show');
         Route::get('/visitas/{visita}', [VisitaController::class, 'show'])->name('visitas.show');
         Route::get('/movimentacoes/{movimentacao}', [MovimentacaoController::class, 'show'])->name('movimentacoes.show');
+        Route::get('/prisao-preventiva/{prisaoPreventiva}', [PrisaoPreventivaController::class, 'show'])->name('prisao-preventiva.show');
     });
 
     Route::middleware('role:Administrador,Agente Prisional')->group(function () {

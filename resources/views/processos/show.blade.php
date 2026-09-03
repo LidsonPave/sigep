@@ -72,6 +72,46 @@
         @endif
     </div>
 
+    <div class="bg-white rounded-xl border border-gray-200 p-5 sm:p-6">
+        <h3 class="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+            <i data-lucide="timer" class="h-4 w-4 text-gray-400"></i>
+            Prisão Preventiva
+        </h3>
+
+        @if ($processo->prisaoPreventiva)
+            @php
+                $corPP = match($calculoPrisaoPreventiva['estado']) {
+                    'vencido' => 'bg-red-50 text-red-700',
+                    'proximo' => 'bg-amber-50 text-amber-700',
+                    'dentro_prazo' => 'bg-green-50 text-green-700',
+                    default => 'bg-gray-100 text-gray-600',
+                };
+            @endphp
+            <div class="flex items-center justify-between flex-wrap gap-3">
+                <div>
+                    <p class="text-xs text-gray-500">{{ $calculoPrisaoPreventiva['fase'] }}</p>
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium mt-1 {{ $corPP }}">
+                        {{ $calculoPrisaoPreventiva['estadoLabel'] }}
+                    </span>
+                </div>
+                <a href="{{ route('prisao-preventiva.show', $processo->prisaoPreventiva) }}"
+                   class="inline-flex items-center gap-2 text-sm text-brand-600 hover:text-brand-700 font-medium">
+                    Ver Acompanhamento Completo
+                    <i data-lucide="arrow-right" class="h-4 w-4"></i>
+                </a>
+            </div>
+        @else
+            <p class="text-sm text-gray-400 mb-3">Ainda não existe acompanhamento de prisão preventiva para este processo.</p>
+            @can('create', App\Models\PrisaoPreventiva::class)
+            <a href="{{ route('prisao-preventiva.create', ['processo_id' => $processo->id]) }}"
+               class="inline-flex items-center gap-2 bg-navy-900 hover:bg-navy-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors shadow-sm">
+                <i data-lucide="plus" class="h-4 w-4"></i>
+                Iniciar Acompanhamento de Prisão Preventiva
+            </a>
+            @endcan
+        @endif
+    </div>
+
     @can('alterarSituacao', $processo)
     @if (count($transicoesPermitidas) > 0)
     <div class="bg-white rounded-xl border border-gray-200 p-5 sm:p-6">

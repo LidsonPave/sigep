@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
@@ -50,6 +51,11 @@ class ProcessoJudicial extends Model
     public function historicoSituacoes(): HasMany
     {
         return $this->hasMany(HistoricoSituacaoJuridica::class, 'processo_id');
+    }
+
+    public function prisaoPreventiva(): HasOne
+    {
+        return $this->hasOne(PrisaoPreventiva::class, 'processo_id');
     }
 
     /**

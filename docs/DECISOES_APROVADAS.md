@@ -96,3 +96,22 @@ A página /configuracoes fica acessível a todos os utilizadores autenticados; a
 - Tema "Escuro"/"Automático": preferência guardada e mecanismo de alternância preparado, mas o sistema ainda não tem variantes de estilo escuro desenhadas nos componentes existentes — sem efeito visual até isso ser construído.
 - Alertas visuais / som de alertas críticos: preferência guardada, sem efeito prático até o módulo de Alertas ser implementado (bloqueado pelas pendências jurídicas 1-3).
 - Tamanho da fonte e bloqueio automático de sessão: implementados com efeito real.
+
+## Decisão I — Prisão Preventiva: fases, prazos e limitação legal assumida
+Baseado no artigo 256.º do Código de Processo Penal (Lei n.º 25/2019, alterada pela Lei n.º 18/2020), confirmado em fonte primária (Boletim da República) e cruzado com jurisprudência do Tribunal Supremo.
+
+**Fase 1** (início da prisão preventiva → dedução da acusação): 4 meses (normal) / 6 meses (categoria especial: terrorismo, criminalidade violenta/altamente organizada, ou crime com pena máxima > 8 anos) / 12 meses (excepcional complexidade, declarável só durante a 1ª instância).
+
+**Fase 2** (notificação da acusação → despacho de pronúncia, só se houver audiência preliminar): 4 / 10 / 16 meses, nas mesmas condições.
+
+**Fase 3** (despacho de pronúncia → sentença de 1ª instância): **sem prazo legal máximo definido na lei actual** — limitação confirmada, não inventada. O sistema mostra apenas tempo decorrido e o estado "Acompanhamento sem prazo legal definido", nunca "Vencido".
+
+**Fase Recurso** (após condenação em 1ª instância, processo em recurso): a prisão preventiva extingue-se quando a sua duração total atingir a duração da pena fixada em 1ª instância.
+
+Prazos sempre calculados em meses de calendário (`addMonths`), nunca convertidos para dias fixos.
+
+**Não implementado** (pendente de validação jurídica adicional, sinalizado ao utilizador): regra sobre processos múltiplos não poderem ultrapassar os limites legais — não encontrada em fonte consultada.
+
+Estado "Próximo do Vencimento": limiar em dias parametrizável em Configurações (`dias_alerta_prisao_preventiva`), por omissão 15 dias. É um alerta operacional do SIGEP, nunca altera o prazo legal.
+
+Tabela `prisoes_preventivas`: 1:1 com `processos_judiciais`. Sem rota de eliminação (dado tratar-se de dados de acompanhamento legal, mesma cautela usada em `movimentacoes`).

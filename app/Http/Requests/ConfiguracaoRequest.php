@@ -21,6 +21,7 @@ class ConfiguracaoRequest extends FormRequest
             'telefone' => ['nullable', 'string', 'max:30'],
             'email' => ['nullable', 'email', 'max:150'],
             'observacoes' => ['nullable', 'string'],
+            'dias_alerta_prisao_preventiva' => ['required', 'integer', 'min:1', 'max:90'],
         ];
     }
 }

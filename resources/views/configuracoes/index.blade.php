@@ -74,6 +74,15 @@
                 </div>
 
                 <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Dias de Alerta — Próximo do Vencimento (Prisão Preventiva) *</label>
+                    <input type="number" name="dias_alerta_prisao_preventiva" min="1" max="90"
+                           value="{{ old('dias_alerta_prisao_preventiva', $configuracao->dias_alerta_prisao_preventiva) }}"
+                           class="w-32 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                    <p class="text-xs text-gray-400 mt-1">Quantos dias antes do prazo legal terminar o sistema mostra "Próximo do Vencimento". É um alerta operacional — nunca altera o prazo legal em si.</p>
+                    @error('dias_alerta_prisao_preventiva')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+                </div>
+
+                <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Observações / Parâmetros Adicionais</label>
                     <textarea name="observacoes" rows="3" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">{{ old('observacoes', $configuracao->observacoes) }}</textarea>
                     @error('observacoes')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror

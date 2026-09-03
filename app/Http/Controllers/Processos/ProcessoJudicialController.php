@@ -12,6 +12,7 @@ use App\Models\Movimentacao;
 use App\Models\ProcessoJudicial;
 use App\Models\Recluso;
 use App\Models\SituacaoJuridica;
+use App\Services\PrisaoPreventivaCalculoService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -20,6 +21,10 @@ use Illuminate\View\View;
 
 class ProcessoJudicialController extends Controller
 {
+    public function __construct(private PrisaoPreventivaCalculoService \$calculoServicePP)
+    {
+    }
+
     public function index(Request $request): View
     {
         $this->authorize('viewAny', ProcessoJudicial::class);
@@ -72,7 +77,7 @@ class ProcessoJudicialController extends Controller
     {
         $this->authorize('view', $processo);
 
-        $processo->load(['recluso', 'crime', 'situacaoJuridica', 'historicoSituacoes.situacaoAnterior', 'historicoSituacoes.situacaoNova']);
+        $processo->load(['recluso', 'crime', 'situacaoJuridica', 'historicoSituacoes.situacaoAnterior', 'historicoSituacoes.situacaoNova', 'prisaoPreventiva']);
 
         $situacaoAtual = $processo->situacaoJuridica?->nome;
         $transicoesPermitidas = ProcessoJudicial::transicoesPermitidas()[$situacaoAtual] ?? [];
@@ -83,7 +88,11 @@ class ProcessoJudicialController extends Controller
             ->orderBy('numero')
             ->get();
 
-        return view('processos.show', compact('processo', 'situacoes', 'celasCondenado', 'transicoesPermitidas'));
+        $calculoPrisaoPreventiva = $processo->prisaoPreventiva
+            ? $this->calculoServicePP->calcular($processo->prisaoPreventiva)
+            : null;
+
+        return view('processos.show', compact('processo', 'situacoes', 'celasCondenado', 'transicoesPermitidas', 'calculoPrisaoPreventiva'));
     }
 
     public function alterarSituacao(AlterarSituacaoJuridicaRequest $request, ProcessoJudicial $processo): RedirectResponse

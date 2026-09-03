@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
     'telefone',
     'email',
     'observacoes',
+    'dias_alerta_prisao_preventiva',
 ])]
 class Configuracao extends Model
 {
