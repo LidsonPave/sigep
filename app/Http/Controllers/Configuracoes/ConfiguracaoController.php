@@ -9,6 +9,7 @@ use App\Models\PreferenciaUtilizador;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ConfiguracaoController extends Controller
@@ -27,7 +28,19 @@ class ConfiguracaoController extends Controller
     {
         Gate::authorize('gerir-configuracoes');
 
-        Configuracao::atual()->update($request->validated());
+        $dados = $request->validated();
+        $configuracao = Configuracao::atual();
+
+        if ($request->hasFile('logotipo')) {
+            if ($configuracao->logotipo) {
+                Storage::disk('public')->delete($configuracao->logotipo);
+            }
+            $dados['logotipo'] = $request->file('logotipo')->store('instituicao', 'public');
+        } else {
+            unset($dados['logotipo']);
+        }
+
+        $configuracao->update($dados);
 
         return redirect()->route('configuracoes.index')->with('success', 'Configurações atualizadas com sucesso.');
     }

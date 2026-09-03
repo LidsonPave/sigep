@@ -19,7 +19,7 @@
             <h2 class="text-sm font-semibold text-gray-700 mb-1">Dados da Instituição</h2>
             <p class="text-xs text-gray-500 mb-5">Informações gerais e de contacto, usadas em documentos e relatórios gerados pelo sistema.</p>
 
-            <form method="POST" action="{{ route('configuracoes.update') }}" class="space-y-4">
+            <form method="POST" action="{{ route('configuracoes.update') }}" enctype="multipart/form-data" class="space-y-4">
                 @csrf @method('PUT')
 
                 <div>
@@ -34,6 +34,21 @@
                     <input type="text" name="sigla" value="{{ old('sigla', $configuracao->sigla) }}" placeholder="Ex: SIGEP"
                            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
                     @error('sigla')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Logótipo da Instituição</label>
+                    @if ($configuracao->logotipo)
+                        <div class="flex items-center gap-3 mb-2">
+                            <img src="{{ Storage::url($configuracao->logotipo) }}" class="h-14 w-14 rounded-lg object-contain border border-gray-200 bg-white p-1">
+                            <span class="text-xs text-gray-500">Logótipo atual — escolhe um novo ficheiro para substituir.</span>
+                        </div>
+                    @else
+                        <p class="text-xs text-gray-400 mb-2">Ainda não foi configurado. Enquanto não existir, os relatórios PDF mostram só o nome da instituição em texto.</p>
+                    @endif
+                    <input type="file" name="logotipo" accept="image/*"
+                           class="w-full text-sm text-gray-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-brand-50 file:text-brand-700 file:text-sm file:font-medium hover:file:bg-brand-100">
+                    @error('logotipo')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
                 </div>
 
                 <div>

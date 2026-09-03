@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable([
     'nome_instituicao',
     'sigla',
+    'logotipo',
     'endereco',
     'telefone',
     'email',

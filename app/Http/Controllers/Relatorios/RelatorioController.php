@@ -1,0 +1,228 @@
+<?php
+
+namespace App\Http\Controllers\Relatorios;
+
+use App\Http\Controllers\Controller;
+use App\Models\Bloco;
+use App\Models\Cela;
+use App\Models\Movimentacao;
+use App\Models\ProcessoJudicial;
+use App\Models\Recluso;
+use App\Models\SituacaoJuridica;
+use App\Models\Visita;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
+
+class RelatorioController extends Controller
+{
+    /**
+     * Tipos de relatorio disponiveis (Prisao Preventiva fica de fora: sem dados/modulo ainda).
+     */
+    private const TIPOS_VALIDOS = ['reclusos', 'processos', 'visitas', 'movimentacoes', 'celas'];
+
+    public function index(Request $request): View
+    {
+        Gate::authorize('ver-relatorios');
+
+        $tipo = $request->input('tipo');
+        $resultados = null;
+        $filtrosAplicados = [];
+
+        if ($tipo && in_array($tipo, self::TIPOS_VALIDOS, true)) {
+            [$resultados, $filtrosAplicados] = $this->obterDados($tipo, $request);
+        }
+
+        return view('relatorios.index', [
+            'tipo' => $tipo,
+            'resultados' => $resultados,
+            'filtrosAplicados' => $filtrosAplicados,
+            'situacoes' => SituacaoJuridica::orderBy('nome')->get(),
+            'blocos' => Bloco::orderBy('nome')->get(),
+        ]);
+    }
+
+    public function exportarPdf(Request $request): Response
+    {
+        Gate::authorize('ver-relatorios');
+
+        $tipo = $request->input('tipo');
+
+        if (! $tipo || ! in_array($tipo, self::TIPOS_VALIDOS, true)) {
+            abort(400, 'Selecione um tipo de relatório válido antes de exportar.');
+        }
+
+        [$resultados, $filtrosAplicados] = $this->obterDados($tipo, $request);
+
+        $configuracao = \App\Models\Configuracao::atual();
+
+        $pdf = Pdf::loadView('relatorios.pdf.' . $tipo, [
+            'resultados' => $resultados,
+            'filtrosAplicados' => $filtrosAplicados,
+            'configuracao' => $configuracao,
+            'tituloRelatorio' => $this->tituloDoTipo($tipo),
+            'geradoEm' => now(),
+        ])->setPaper('a4', 'portrait');
+
+        $nomeFicheiro = 'relatorio-' . $tipo . '-' . now()->format('Y-m-d_His') . '.pdf';
+
+        return $pdf->download($nomeFicheiro);
+    }
+
+    private function tituloDoTipo(string $tipo): string
+    {
+        return match ($tipo) {
+            'reclusos' => 'Relatório de Reclusos',
+            'processos' => 'Relatório de Processos Judiciais',
+            'visitas' => 'Relatório de Visitas',
+            'movimentacoes' => 'Relatório de Movimentações',
+            'celas' => 'Relatório de Ocupação das Celas',
+            default => 'Relatório',
+        };
+    }
+
+    /**
+     * Constroi a query filtrada e o resumo de filtros aplicados (so os que foram mesmo usados),
+     * partilhado entre a visualizacao no ecra e a exportacao em PDF (evita duplicar logica).
+     */
+    private function obterDados(string $tipo, Request $request): array
+    {
+        $filtros = [];
+
+        return match ($tipo) {
+            'reclusos' => $this->dadosReclusos($request, $filtros),
+            'processos' => $this->dadosProcessos($request, $filtros),
+            'visitas' => $this->dadosVisitas($request, $filtros),
+            'movimentacoes' => $this->dadosMovimentacoes($request, $filtros),
+            'celas' => $this->dadosCelas($request, $filtros),
+            default => [collect(), []],
+        };
+    }
+
+    private function dadosReclusos(Request $request, array $filtros): array
+    {
+        $query = Recluso::with(['situacaoJuridica', 'cela.bloco']);
+
+        if ($situacaoId = $request->input('situacao_juridica_id')) {
+            $situacao = SituacaoJuridica::find($situacaoId);
+            if ($situacao) {
+                $query->where('situacao_juridica_id', $situacaoId);
+                $filtros['Situação Jurídica'] = $situacao->nome;
+            }
+        }
+
+        if ($blocoId = $request->input('bloco_id')) {
+            $bloco = Bloco::find($blocoId);
+            if ($bloco) {
+                $query->whereHas('cela', fn ($q) => $q->where('bloco_id', $blocoId));
+                $filtros['Bloco'] = $bloco->nome;
+            }
+        }
+
+        if ($dataInicio = $request->input('data_inicio')) {
+            $query->whereDate('data_entrada', '>=', $dataInicio);
+        }
+        if ($dataFim = $request->input('data_fim')) {
+            $query->whereDate('data_entrada', '<=', $dataFim);
+        }
+        if ($dataInicio || $dataFim) {
+            $filtros['Período (data de entrada)'] = $this->formatarPeriodo($dataInicio, $dataFim);
+        }
+
+        return [$query->orderBy('nome_completo')->get(), $filtros];
+    }
+
+    private function dadosProcessos(Request $request, array $filtros): array
+    {
+        $query = ProcessoJudicial::with(['recluso', 'crime', 'situacaoJuridica']);
+
+        if ($situacaoId = $request->input('situacao_juridica_id')) {
+            $situacao = SituacaoJuridica::find($situacaoId);
+            if ($situacao) {
+                $query->where('situacao_juridica_id', $situacaoId);
+                $filtros['Situação Jurídica'] = $situacao->nome;
+            }
+        }
+
+        if ($dataInicio = $request->input('data_inicio')) {
+            $query->whereDate('data_abertura', '>=', $dataInicio);
+        }
+        if ($dataFim = $request->input('data_fim')) {
+            $query->whereDate('data_abertura', '<=', $dataFim);
+        }
+        if ($dataInicio || $dataFim) {
+            $filtros['Período (data de abertura)'] = $this->formatarPeriodo($dataInicio, $dataFim);
+        }
+
+        return [$query->orderByDesc('data_abertura')->get(), $filtros];
+    }
+
+    private function dadosVisitas(Request $request, array $filtros): array
+    {
+        $query = Visita::with(['recluso', 'visitante']);
+
+        if ($dataInicio = $request->input('data_inicio')) {
+            $query->whereDate('data_visita', '>=', $dataInicio);
+        }
+        if ($dataFim = $request->input('data_fim')) {
+            $query->whereDate('data_visita', '<=', $dataFim);
+        }
+        if ($dataInicio || $dataFim) {
+            $filtros['Período'] = $this->formatarPeriodo($dataInicio, $dataFim);
+        }
+
+        return [$query->orderByDesc('data_visita')->get(), $filtros];
+    }
+
+    private function dadosMovimentacoes(Request $request, array $filtros): array
+    {
+        $query = Movimentacao::with(['recluso', 'user']);
+
+        if ($tipoMov = $request->input('tipo_movimentacao')) {
+            $query->where('tipo', $tipoMov);
+            $filtros['Tipo'] = $tipoMov;
+        }
+
+        if ($dataInicio = $request->input('data_inicio')) {
+            $query->whereDate('data_movimentacao', '>=', $dataInicio);
+        }
+        if ($dataFim = $request->input('data_fim')) {
+            $query->whereDate('data_movimentacao', '<=', $dataFim);
+        }
+        if ($dataInicio || $dataFim) {
+            $filtros['Período'] = $this->formatarPeriodo($dataInicio, $dataFim);
+        }
+
+        return [$query->orderByDesc('data_movimentacao')->get(), $filtros];
+    }
+
+    private function dadosCelas(Request $request, array $filtros): array
+    {
+        $query = Cela::with('bloco')->withCount('reclusos');
+
+        if ($blocoId = $request->input('bloco_id')) {
+            $bloco = Bloco::find($blocoId);
+            if ($bloco) {
+                $query->where('bloco_id', $blocoId);
+                $filtros['Bloco'] = $bloco->nome;
+            }
+        }
+
+        return [$query->orderBy('bloco_id')->orderBy('numero')->get(), $filtros];
+    }
+
+    private function formatarPeriodo(?string $inicio, ?string $fim): string
+    {
+        $formatarData = fn ($d) => $d ? \Carbon\Carbon::parse($d)->format('d/m/Y') : null;
+
+        if ($inicio && $fim) {
+            return $formatarData($inicio) . ' a ' . $formatarData($fim);
+        }
+        if ($inicio) {
+            return 'A partir de ' . $formatarData($inicio);
+        }
+        return 'Até ' . $formatarData($fim);
+    }
+}

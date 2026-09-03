@@ -8,6 +8,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Configuracoes\PreferenciaController;
 use App\Http\Controllers\Processos\ProcessoJudicialController;
 use App\Http\Controllers\Movimentacoes\MovimentacaoController;
+use App\Http\Controllers\Relatorios\RelatorioController;
 use App\Http\Controllers\Reclusos\ReclusoController;
 use App\Http\Controllers\Utilizadores\UserController;
 use App\Http\Controllers\Visitas\VisitaController;
@@ -33,6 +34,11 @@ Route::middleware('auth')->group(function () {
         ->middleware('role:Administrador,Diretor,Agente Prisional');
 
     // ===== CONSULTA: os tres perfis (indices/listagens) =====
+    Route::middleware('role:Administrador,Diretor')->group(function () {
+        Route::get('/relatorios', [RelatorioController::class, 'index'])->name('relatorios.index');
+        Route::get('/relatorios/pdf', [RelatorioController::class, 'exportarPdf'])->name('relatorios.pdf');
+    });
+
     Route::middleware('role:Administrador,Diretor,Agente Prisional')->group(function () {
         Route::get('/reclusos', [ReclusoController::class, 'index'])->name('reclusos.index');
         Route::get('/celas', [BlocoController::class, 'index'])->name('celas.index');

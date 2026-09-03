@@ -16,6 +16,7 @@ class ConfiguracaoRequest extends FormRequest
         return [
             'nome_instituicao' => ['required', 'string', 'max:150'],
             'sigla' => ['nullable', 'string', 'max:20'],
+            'logotipo' => ['nullable', 'image', 'max:2048'],
             'endereco' => ['nullable', 'string', 'max:255'],
             'telefone' => ['nullable', 'string', 'max:30'],
             'email' => ['nullable', 'email', 'max:150'],
