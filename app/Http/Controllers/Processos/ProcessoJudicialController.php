@@ -21,7 +21,7 @@ use Illuminate\View\View;
 
 class ProcessoJudicialController extends Controller
 {
-    public function __construct(private PrisaoPreventivaCalculoService \$calculoServicePP)
+    public function __construct(private PrisaoPreventivaCalculoService $calculoServicePP)
     {
     }
 
