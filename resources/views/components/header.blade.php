@@ -105,12 +105,33 @@
 })();
 
 (function () {
+    const CHAVE_VISTO = 'sigep_alertas_vistos';
     const bellToggle = document.getElementById('bell-toggle');
     const bellDropdown = document.getElementById('bell-dropdown');
+    const badge = document.getElementById('bell-badge');
+
+    function marcarComoVisto() {
+        if (!badge) return;
+        localStorage.setItem(CHAVE_VISTO, badge.textContent.trim());
+        badge.classList.add('hidden');
+    }
+
+    // Ao carregar a pagina: se a contagem actual (do servidor) for igual a ultima vista, mantem escondido.
+    if (badge && !badge.classList.contains('hidden')) {
+        const visto = localStorage.getItem(CHAVE_VISTO);
+        if (visto !== null && visto === badge.textContent.trim()) {
+            badge.classList.add('hidden');
+        }
+    }
+
     if (bellToggle && bellDropdown) {
         bellToggle.addEventListener('click', (e) => {
             e.stopPropagation();
+            const aAbrir = bellDropdown.classList.contains('hidden');
             bellDropdown.classList.toggle('hidden');
+            if (aAbrir) {
+                marcarComoVisto();
+            }
         });
         document.addEventListener('click', (e) => {
             if (!bellDropdown.contains(e.target) && !bellToggle.contains(e.target)) {
@@ -118,9 +139,7 @@
             }
         });
     }
-})();
 
-(function () {
     let ultimoVencidos = {{ $alertasVencidosCount }};
 
     async function verificarAlertas() {
@@ -129,12 +148,13 @@
             if (!resp.ok) return;
             const dados = await resp.json();
 
-            const badge = document.getElementById('bell-badge');
             if (badge) {
-                if (dados.total > 0) {
+                const visto = localStorage.getItem(CHAVE_VISTO);
+                const atual = String(dados.total);
+                if (dados.total > 0 && visto !== atual) {
                     badge.textContent = dados.total > 99 ? '99+' : dados.total;
                     badge.classList.remove('hidden');
-                } else {
+                } else if (dados.total === 0) {
                     badge.classList.add('hidden');
                 }
             }
