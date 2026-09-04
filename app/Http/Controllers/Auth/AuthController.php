@@ -44,11 +44,18 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
+        \App\Support\Auditoria::registar('Login', 'users', $user->id, "Iniciou sessão ({$user->name}).");
+
         return redirect()->intended(route('dashboard'));
     }
 
     public function logout(Request $request): RedirectResponse
     {
+        $user = Auth::user();
+        if ($user) {
+            \App\Support\Auditoria::registar('Logout', 'users', $user->id, "Terminou sessão ({$user->name}).");
+        }
+
         Auth::logout();
 
         $request->session()->invalidate();

@@ -86,6 +86,8 @@ class ReclusoController extends Controller
             return $recluso;
         });
 
+        \App\Support\Auditoria::registar('Criar Recluso', 'reclusos', $recluso->id, "Registou o recluso {$recluso->nome_completo} (BI {$recluso->bi}).");
+
         return redirect()->route('reclusos.show', $recluso)
             ->with('success', 'Recluso cadastrado com sucesso.');
     }
@@ -161,6 +163,8 @@ class ReclusoController extends Controller
             }
         });
 
+        \App\Support\Auditoria::registar('Editar Recluso', 'reclusos', $recluso->id, "Atualizou os dados do recluso {$recluso->nome_completo}.");
+
         return redirect()->route('reclusos.show', $recluso)
             ->with('success', 'Dados do recluso atualizados com sucesso.');
     }
@@ -169,7 +173,10 @@ class ReclusoController extends Controller
     {
         $this->authorize('delete', $recluso);
 
+        $nomeRecluso = $recluso->nome_completo;
         $recluso->delete();
+
+        \App\Support\Auditoria::registar('Eliminar Recluso', 'reclusos', $recluso->id, "Eliminou o recluso {$nomeRecluso}.");
 
         return redirect()->route('reclusos.index')
             ->with('success', 'Recluso eliminado (eliminação lógica) com sucesso.');

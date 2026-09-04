@@ -77,6 +77,8 @@ class ProcessoJudicialController extends Controller
 
         $processo = ProcessoJudicial::create($dados);
 
+        \App\Support\Auditoria::registar('Criar Processo', 'processos_judiciais', $processo->id, "Registou o processo {$processo->numero_processo}.");
+
         return redirect()->route('processos.show', $processo)->with('success', 'Processo judicial registado com sucesso.');
     }
 
@@ -161,6 +163,8 @@ class ProcessoJudicialController extends Controller
             }
         });
 
+        \App\Support\Auditoria::registar('Alterar Situação Jurídica', 'processos_judiciais', $processo->id, "Alterou a situação jurídica do processo {$processo->numero_processo} para {$novaSituacao->nome}.");
+
         return redirect()->route('processos.show', $processo)
             ->with('success', "Situação jurídica alterada para {$novaSituacao->nome} com sucesso.");
     }
@@ -185,6 +189,8 @@ class ProcessoJudicialController extends Controller
 
         $processo->update($dados);
 
+        \App\Support\Auditoria::registar('Editar Processo', 'processos_judiciais', $processo->id, "Atualizou o processo {$processo->numero_processo}.");
+
         return redirect()->route('processos.show', $processo)->with('success', 'Processo atualizado com sucesso.');
     }
 
@@ -192,7 +198,10 @@ class ProcessoJudicialController extends Controller
     {
         $this->authorize('delete', $processo);
 
+        $numeroProcesso = $processo->numero_processo;
         $processo->delete();
+
+        \App\Support\Auditoria::registar('Eliminar Processo', 'processos_judiciais', $processo->id, "Eliminou o processo {$numeroProcesso}.");
 
         return redirect()->route('processos.index')->with('success', 'Processo eliminado com sucesso.');
     }

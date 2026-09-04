@@ -42,6 +42,8 @@ class ConfiguracaoController extends Controller
 
         $configuracao->update($dados);
 
+        \App\Support\Auditoria::registar('Editar Configurações', 'configuracoes', $configuracao->id, 'Atualizou as configurações institucionais.');
+
         return redirect()->route('configuracoes.index')->with('success', 'Configurações atualizadas com sucesso.');
     }
 }

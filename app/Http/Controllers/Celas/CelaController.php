@@ -24,7 +24,9 @@ class CelaController extends Controller
     {
         $this->authorize('create', Cela::class);
 
-        Cela::create($request->validated());
+        $cela = Cela::create($request->validated());
+
+        \App\Support\Auditoria::registar('Criar Cela', 'celas', $cela->id, "Criou a cela {$cela->numero}.");
 
         return redirect()->route('celas.index')->with('success', 'Cela criada com sucesso.');
     }
@@ -44,6 +46,8 @@ class CelaController extends Controller
 
         $cela->update($request->validated());
 
+        \App\Support\Auditoria::registar('Editar Cela', 'celas', $cela->id, "Atualizou a cela {$cela->numero}.");
+
         return redirect()->route('celas.index')->with('success', 'Cela atualizada com sucesso.');
     }
 
@@ -55,7 +59,10 @@ class CelaController extends Controller
             return back()->with('error', 'Não é possível eliminar uma cela que ainda tem reclusos associados.');
         }
 
+        $numeroCela = $cela->numero;
         $cela->delete();
+
+        \App\Support\Auditoria::registar('Eliminar Cela', 'celas', $cela->id, "Eliminou a cela {$numeroCela}.");
 
         return redirect()->route('celas.index')->with('success', 'Cela eliminada com sucesso.');
     }

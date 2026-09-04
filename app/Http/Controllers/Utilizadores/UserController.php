@@ -39,7 +39,9 @@ class UserController extends Controller
         $dados['password'] = Hash::make($dados['password']);
         $dados['email_verified_at'] = now();
 
-        User::create($dados);
+        $novoUtilizador = User::create($dados);
+
+        \App\Support\Auditoria::registar('Criar Utilizador', 'users', $novoUtilizador->id, "Criou o utilizador {$novoUtilizador->name} ({$novoUtilizador->email}).");
 
         return redirect()->route('utilizadores.index')->with('success', 'Utilizador criado com sucesso.');
     }
@@ -67,6 +69,8 @@ class UserController extends Controller
 
         $user->update($dados);
 
+        \App\Support\Auditoria::registar('Editar Utilizador', 'users', $user->id, "Atualizou o utilizador {$user->name} ({$user->email}).");
+
         return redirect()->route('utilizadores.index')->with('success', 'Utilizador atualizado com sucesso.');
     }
 
@@ -78,7 +82,11 @@ class UserController extends Controller
             return back()->with('error', 'Não pode eliminar o seu próprio utilizador.');
         }
 
+        $nomeUser = $user->name;
+        $emailUser = $user->email;
         $user->delete();
+
+        \App\Support\Auditoria::registar('Eliminar Utilizador', 'users', $user->id, "Eliminou o utilizador {$nomeUser} ({$emailUser}).");
 
         return redirect()->route('utilizadores.index')->with('success', 'Utilizador eliminado com sucesso.');
     }

@@ -70,7 +70,7 @@ class VisitaController extends Controller
 
         $dados = $request->validated();
 
-        DB::transaction(function () use ($dados) {
+        $visita = DB::transaction(function () use ($dados) {
             $visitanteId = $dados['visitante_id'] ?? null;
 
             if (! $visitanteId) {
@@ -92,6 +92,9 @@ class VisitaController extends Controller
                 'observacoes' => $dados['observacoes'] ?? null,
             ]);
         });
+
+        $visita->load(['recluso', 'visitante']);
+        \App\Support\Auditoria::registar('Registar Visita', 'visitas', $visita->id, "Registou uma visita de {$visita->visitante->nome_completo} a {$visita->recluso->nome_completo}.");
 
         return redirect()->route('visitas.index')->with('success', 'Visita registada com sucesso.');
     }
@@ -142,6 +145,9 @@ class VisitaController extends Controller
             ]);
         });
 
+        $visita->load(['recluso', 'visitante']);
+        \App\Support\Auditoria::registar('Editar Visita', 'visitas', $visita->id, "Atualizou a visita de {$visita->visitante->nome_completo} a {$visita->recluso->nome_completo}.");
+
         return redirect()->route('visitas.index')->with('success', 'Visita atualizada com sucesso.');
     }
 
@@ -149,7 +155,12 @@ class VisitaController extends Controller
     {
         $this->authorize('delete', $visita);
 
+        $visita->load(['recluso', 'visitante']);
+        $descricaoVisita = "Eliminou a visita de {$visita->visitante->nome_completo} a {$visita->recluso->nome_completo}.";
+        $visitaId = $visita->id;
         $visita->delete();
+
+        \App\Support\Auditoria::registar('Eliminar Visita', 'visitas', $visitaId, $descricaoVisita);
 
         return redirect()->route('visitas.index')->with('success', 'Visita eliminada com sucesso.');
     }

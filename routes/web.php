@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Celas\BlocoController;
 use App\Http\Controllers\Celas\CelaController;
 use App\Http\Controllers\Configuracoes\ConfiguracaoController;
+use App\Http\Controllers\Auditoria\AuditoriaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Configuracoes\PreferenciaController;
 use App\Http\Controllers\Processos\ProcessoJudicialController;
@@ -122,5 +123,6 @@ Route::middleware('auth')->group(function () {
         Route::delete('/visitas/{visita}', [VisitaController::class, 'destroy'])->name('visitas.destroy');
 
         Route::put('/configuracoes', [ConfiguracaoController::class, 'update'])->name('configuracoes.update');
+        Route::get('/auditoria', [AuditoriaController::class, 'index'])->name('auditoria.index');
     });
 });

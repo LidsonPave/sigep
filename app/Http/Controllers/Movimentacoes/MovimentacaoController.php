@@ -50,6 +50,9 @@ class MovimentacaoController extends Controller
 
         $movimentacao = Movimentacao::create($dados);
 
+        $movimentacao->load('recluso');
+        \App\Support\Auditoria::registar('Registar Movimentação', 'movimentacoes', $movimentacao->id, "Registou uma movimentação ({$movimentacao->tipo}) para {$movimentacao->recluso->nome_completo}.");
+
         return redirect()->route('movimentacoes.index')->with('success', 'Movimentação registada com sucesso.');
     }
 
@@ -74,6 +77,9 @@ class MovimentacaoController extends Controller
         $this->authorize('update', $movimentacao);
 
         $movimentacao->update($request->validated());
+
+        $movimentacao->load('recluso');
+        \App\Support\Auditoria::registar('Editar Movimentação', 'movimentacoes', $movimentacao->id, "Atualizou a movimentação ({$movimentacao->tipo}) de {$movimentacao->recluso->nome_completo}.");
 
         return redirect()->route('movimentacoes.index')->with('success', 'Movimentação atualizada com sucesso.');
     }

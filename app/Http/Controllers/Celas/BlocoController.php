@@ -33,7 +33,9 @@ class BlocoController extends Controller
     {
         $this->authorize('create', Bloco::class);
 
-        Bloco::create($request->validated());
+        $bloco = Bloco::create($request->validated());
+
+        \App\Support\Auditoria::registar('Criar Bloco', 'blocos', $bloco->id, "Criou o bloco {$bloco->nome}.");
 
         return redirect()->route('celas.index')->with('success', 'Bloco criado com sucesso.');
     }
@@ -51,6 +53,8 @@ class BlocoController extends Controller
 
         $bloco->update($request->validated());
 
+        \App\Support\Auditoria::registar('Editar Bloco', 'blocos', $bloco->id, "Atualizou o bloco {$bloco->nome}.");
+
         return redirect()->route('celas.index')->with('success', 'Bloco atualizado com sucesso.');
     }
 
@@ -62,7 +66,10 @@ class BlocoController extends Controller
             return back()->with('error', 'Não é possível eliminar um bloco que ainda tem celas associadas.');
         }
 
+        $nomeBloco = $bloco->nome;
         $bloco->delete();
+
+        \App\Support\Auditoria::registar('Eliminar Bloco', 'blocos', $bloco->id, "Eliminou o bloco {$nomeBloco}.");
 
         return redirect()->route('celas.index')->with('success', 'Bloco eliminado com sucesso.');
     }
