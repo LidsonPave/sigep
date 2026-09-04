@@ -157,8 +157,8 @@
 
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Data/Hora da Alteração *</label>
-                <input type="datetime-local" name="data_alteracao" value="{{ old('data_alteracao', now()->format('Y-m-d\TH:i')) }}"
-                       class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                <input type="text" name="data_alteracao" value="{{ old('data_alteracao', now()->format('Y-m-d H:i')) }}"
+                       class="data-hora-pt w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
                 @error('data_alteracao')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
             </div>
 
@@ -195,6 +195,7 @@
     </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/flatpickr" defer></script>
 <script>
 (function () {
     const select = document.getElementById('nova_situacao_select');
@@ -208,5 +209,18 @@
     select.addEventListener('change', toggle);
     document.addEventListener('DOMContentLoaded', toggle);
 })();
+
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.flatpickr) {
+        flatpickr('.data-hora-pt', {
+            dateFormat: 'Y-m-d H:i',
+            altInput: true,
+            altFormat: 'd/m/Y H:i',
+            enableTime: true,
+            time_24hr: true,
+            maxDate: 'today'
+        });
+    }
+});
 </script>
 @endsection
