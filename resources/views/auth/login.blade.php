@@ -16,9 +16,9 @@
         {{-- Painel esquerdo: SÓ decorativo, SÓ aparece em lg+ --}}
         <div class="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-navy-800 to-navy-950 text-white flex-col justify-center px-16 relative overflow-hidden">
             <div class="relative z-10">
-                <div class="h-16 w-16 rounded-2xl bg-white/10 backdrop-blur flex items-center justify-center shadow-lg mb-6 overflow-hidden">
+                <div class="h-16 w-16 rounded-full {{ $configuracaoInstituicao->logotipo ? '' : 'bg-white/10 backdrop-blur' }} flex items-center justify-center shadow-lg mb-6 overflow-hidden">
                     @if ($configuracaoInstituicao->logotipo)
-                        <img src="{{ Storage::url($configuracaoInstituicao->logotipo) }}" class="h-full w-full object-contain p-1">
+                        <img src="{{ Storage::url($configuracaoInstituicao->logotipo) }}" class="h-full w-full object-contain">
                     @else
                         <i data-lucide="shield" class="h-8 w-8 text-white"></i>
                     @endif
@@ -37,9 +37,9 @@
 
                 {{-- Logo compacto: SÓ visivel abaixo de lg (no lg+ ja esta no painel esquerdo) --}}
                 <div class="flex flex-col items-center mb-8 lg:hidden">
-                    <div class="h-16 w-16 rounded-2xl bg-gradient-to-br from-navy-800 to-navy-950 flex items-center justify-center shadow-lg shadow-navy-900/25 mb-4 overflow-hidden">
+                    <div class="h-16 w-16 rounded-full {{ $configuracaoInstituicao->logotipo ? '' : 'bg-gradient-to-br from-navy-800 to-navy-950' }} flex items-center justify-center shadow-lg shadow-navy-900/25 mb-4 overflow-hidden">
                         @if ($configuracaoInstituicao->logotipo)
-                            <img src="{{ Storage::url($configuracaoInstituicao->logotipo) }}" class="h-full w-full object-contain p-1">
+                            <img src="{{ Storage::url($configuracaoInstituicao->logotipo) }}" class="h-full w-full object-contain">
                         @else
                             <i data-lucide="shield" class="h-8 w-8 text-white"></i>
                         @endif
