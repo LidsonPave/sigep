@@ -6,6 +6,46 @@
 
 @section('content')
 <div class="space-y-6 w-full max-w-full">
+    {{-- Alertas de Prisao Preventiva --}}
+    <div>
+        <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                <i data-lucide="bell-ring" class="h-4 w-4 text-gray-400"></i>
+                Alertas de Prisão Preventiva
+            </h2>
+            <a href="{{ route('alertas.index') }}" class="text-xs text-brand-600 hover:text-brand-700 font-medium">Ver todos</a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <a href="{{ route('alertas.index') }}" class="bg-white rounded-xl border border-gray-200 p-4 flex items-center gap-3 hover:shadow-sm transition-shadow">
+                <div class="h-11 w-11 rounded-full bg-red-50 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-circle" class="h-5 w-5 text-red-600"></i>
+                </div>
+                <div>
+                    <p class="text-2xl font-bold text-red-600">{{ $alertasVencidos }}</p>
+                    <p class="text-xs text-gray-500">Prazos Vencidos</p>
+                </div>
+            </a>
+            <a href="{{ route('alertas.index') }}" class="bg-white rounded-xl border border-gray-200 p-4 flex items-center gap-3 hover:shadow-sm transition-shadow">
+                <div class="h-11 w-11 rounded-full bg-orange-50 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="h-5 w-5 text-orange-600"></i>
+                </div>
+                <div>
+                    <p class="text-2xl font-bold text-orange-600">{{ $alertasProximos }}</p>
+                    <p class="text-xs text-gray-500">Próximos do Vencimento</p>
+                </div>
+            </a>
+            <a href="{{ route('alertas.index') }}" class="bg-white rounded-xl border border-gray-200 p-4 flex items-center gap-3 hover:shadow-sm transition-shadow">
+                <div class="h-11 w-11 rounded-full bg-amber-50 flex items-center justify-center shrink-0">
+                    <i data-lucide="info" class="h-5 w-5 text-amber-600"></i>
+                </div>
+                <div>
+                    <p class="text-2xl font-bold text-amber-600">{{ $alertasSemPrazo }}</p>
+                    <p class="text-xs text-gray-500">Sem Prazo Definido</p>
+                </div>
+            </a>
+        </div>
+    </div>
+
     {{-- KPIs linha 1: reclusos por situacao (cartoes uniformes: label + numero + subtitulo) --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white rounded-xl border border-gray-200 p-4 flex flex-col justify-between">

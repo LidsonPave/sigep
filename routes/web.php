@@ -9,6 +9,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Configuracoes\PreferenciaController;
 use App\Http\Controllers\Processos\ProcessoJudicialController;
 use App\Http\Controllers\Movimentacoes\MovimentacaoController;
+use App\Http\Controllers\Alertas\AlertaController;
 use App\Http\Controllers\PrisaoPreventiva\PrisaoPreventivaController;
 use App\Http\Controllers\Relatorios\RelatorioController;
 use App\Http\Controllers\Reclusos\ReclusoController;
@@ -47,6 +48,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/processos', [ProcessoJudicialController::class, 'index'])->name('processos.index');
         Route::get('/visitas', [VisitaController::class, 'index'])->name('visitas.index');
         Route::get('/movimentacoes', [MovimentacaoController::class, 'index'])->name('movimentacoes.index');
+        Route::get('/alertas', [AlertaController::class, 'index'])->name('alertas.index');
+        Route::get('/alertas/verificar', [AlertaController::class, 'verificar'])->name('alertas.verificar');
         Route::get('/prisao-preventiva', [PrisaoPreventivaController::class, 'index'])->name('prisao-preventiva.index');
         Route::get('/utilizadores', [UserController::class, 'index'])->name('utilizadores.index');
     });

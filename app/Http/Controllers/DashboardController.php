@@ -8,10 +8,15 @@ use App\Models\ProcessoJudicial;
 use App\Models\Recluso;
 use App\Models\SituacaoJuridica;
 use App\Models\Visita;
+use App\Services\PrisaoPreventivaCalculoService;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    public function __construct(private PrisaoPreventivaCalculoService $calculoServicePP)
+    {
+    }
+
     public function index(): View
     {
         $totalReclusos = Recluso::count();
@@ -55,6 +60,12 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
+        // Alertas: reaproveita o calculo ja existente da Prisao Preventiva.
+        $todosPP = $this->calculoServicePP->todosComCalculo();
+        $alertasVencidos = $todosPP->where('calculo.estado', 'vencido')->count();
+        $alertasProximos = $todosPP->where('calculo.estado', 'proximo')->count();
+        $alertasSemPrazo = $todosPP->where('calculo.estado', 'sem_prazo')->count();
+
         return view('dashboard.index', compact(
             'totalReclusos',
             'preventivos',
@@ -67,7 +78,10 @@ class DashboardController extends Controller
             'situacaoChartLabels',
             'situacaoChartValores',
             'blocosChart',
-            'ultimasMovimentacoes'
+            'ultimasMovimentacoes',
+            'alertasVencidos',
+            'alertasProximos',
+            'alertasSemPrazo'
         ));
     }
 }

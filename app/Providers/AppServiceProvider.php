@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use App\Services\PrisaoPreventivaCalculoService;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -45,6 +48,27 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::define('gerir-configuracoes', function ($user) {
             return $user->role?->nome === 'Administrador';
+        });
+
+        // Alertas: calculados uma vez por pedido, disponiveis no cabecalho em todas as paginas.
+        View::composer('components.header', function ($view) {
+            $alertasCount = 0;
+            $alertasVencidosCount = 0;
+            $alertasRecentes = collect();
+
+            if (Auth::check() && Gate::allows('consultar')) {
+                $servico = app(PrisaoPreventivaCalculoService::class);
+                $todos = $servico->todosComCalculo();
+                $alertas = $todos->filter(fn ($pp) => in_array($pp->calculo['estado'], ['vencido', 'proximo', 'sem_prazo'], true));
+
+                $alertasCount = $alertas->count();
+                $alertasVencidosCount = $todos->where('calculo.estado', 'vencido')->count();
+                $alertasRecentes = $alertas->take(5);
+            }
+
+            $view->with('alertasCount', $alertasCount);
+            $view->with('alertasVencidosCount', $alertasVencidosCount);
+            $view->with('alertasRecentes', $alertasRecentes);
         });
     }
 }
