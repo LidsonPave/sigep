@@ -1,6 +1,10 @@
 <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-navy-900 text-gray-200 flex flex-col transform -translate-x-full transition-transform duration-200 ease-in-out lg:static lg:translate-x-0 lg:flex-shrink-0">
     <div class="h-16 flex items-center gap-3 px-5 border-b border-white/10">
-        <div class="h-9 w-9 rounded-md bg-brand-600 flex items-center justify-center text-white font-semibold text-sm">SG</div>
+        @if ($configuracaoInstituicao->logotipo)
+            <img src="{{ Storage::url($configuracaoInstituicao->logotipo) }}" class="h-9 w-9 rounded-md object-cover shrink-0">
+        @else
+            <div class="h-9 w-9 rounded-md bg-brand-600 flex items-center justify-center text-white font-semibold text-sm">SG</div>
+        @endif
         <div>
             <p class="text-white font-medium leading-tight text-sm">SIGEP</p>
             <p class="text-[11px] text-gray-400 leading-tight">Sistema de Gestão Penal</p>

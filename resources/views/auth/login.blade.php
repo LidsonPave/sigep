@@ -16,8 +16,12 @@
         {{-- Painel esquerdo: SÓ decorativo, SÓ aparece em lg+ --}}
         <div class="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-navy-800 to-navy-950 text-white flex-col justify-center px-16 relative overflow-hidden">
             <div class="relative z-10">
-                <div class="h-16 w-16 rounded-2xl bg-white/10 backdrop-blur flex items-center justify-center shadow-lg mb-6">
-                    <i data-lucide="shield" class="h-8 w-8 text-white"></i>
+                <div class="h-16 w-16 rounded-2xl bg-white/10 backdrop-blur flex items-center justify-center shadow-lg mb-6 overflow-hidden">
+                    @if ($configuracaoInstituicao->logotipo)
+                        <img src="{{ Storage::url($configuracaoInstituicao->logotipo) }}" class="h-full w-full object-cover">
+                    @else
+                        <i data-lucide="shield" class="h-8 w-8 text-white"></i>
+                    @endif
                 </div>
                 <h1 class="text-4xl font-bold tracking-tight mb-3">SIGEP</h1>
                 <p class="text-slate-300 text-base max-w-xs">Sistema de Gestão Penal — gestão completa de reclusos, processos judiciais e controlo prisional.</p>
@@ -33,8 +37,12 @@
 
                 {{-- Logo compacto: SÓ visivel abaixo de lg (no lg+ ja esta no painel esquerdo) --}}
                 <div class="flex flex-col items-center mb-8 lg:hidden">
-                    <div class="h-16 w-16 rounded-2xl bg-gradient-to-br from-navy-800 to-navy-950 flex items-center justify-center shadow-lg shadow-navy-900/25 mb-4">
-                        <i data-lucide="shield" class="h-8 w-8 text-white"></i>
+                    <div class="h-16 w-16 rounded-2xl bg-gradient-to-br from-navy-800 to-navy-950 flex items-center justify-center shadow-lg shadow-navy-900/25 mb-4 overflow-hidden">
+                        @if ($configuracaoInstituicao->logotipo)
+                            <img src="{{ Storage::url($configuracaoInstituicao->logotipo) }}" class="h-full w-full object-cover">
+                        @else
+                            <i data-lucide="shield" class="h-8 w-8 text-white"></i>
+                        @endif
                     </div>
                     <h1 class="text-2xl font-bold text-navy-900 tracking-tight">SIGEP</h1>
                     <p class="text-sm text-slate-500 mt-0.5">Sistema de Gestão Penal</p>

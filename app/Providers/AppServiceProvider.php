@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Services\PrisaoPreventivaCalculoService;
+use App\Models\Configuracao;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
@@ -69,6 +70,11 @@ class AppServiceProvider extends ServiceProvider
             $view->with('alertasCount', $alertasCount);
             $view->with('alertasVencidosCount', $alertasVencidosCount);
             $view->with('alertasRecentes', $alertasRecentes);
+        });
+
+        // Logotipo institucional: disponivel na sidebar (paginas autenticadas) e no login.
+        View::composer(['components.sidebar', 'auth.login'], function ($view) {
+            $view->with('configuracaoInstituicao', Configuracao::atual());
         });
     }
 }
