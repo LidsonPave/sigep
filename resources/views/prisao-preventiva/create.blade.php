@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', 'Iniciar Acompanhamento de Prisão Preventiva')
+@section('title', 'Iniciar Acompanhamento')
 @section('page-title', 'Iniciar Acompanhamento')
 @section('breadcrumb', 'Dashboard / Prisão Preventiva / Novo')
 
 @section('content')
-<div class="bg-white rounded-xl border border-gray-200 p-4 sm:p-6 max-w-2xl mx-auto">
+<div class="bg-white rounded-xl border border-gray-200 p-5 sm:p-6 max-w-md mx-auto">
     <div class="mb-4 pb-4 border-b border-gray-100">
         <p class="text-xs text-gray-500">Processo</p>
         <p class="text-sm font-medium text-gray-800">{{ $processo->numero_processo }} — {{ $processo->recluso->nome_completo }}</p>
@@ -20,7 +20,7 @@
         <div class="flex gap-3 justify-end pt-4 border-t border-gray-100">
             <a href="{{ route('processos.show', $processo) }}" class="inline-flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-5 py-2.5 rounded-lg">Cancelar</a>
             <button type="submit" class="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg shadow-sm">
-                <i data-lucide="save" class="h-4 w-4"></i> Iniciar Acompanhamento
+                <i data-lucide="play" class="h-4 w-4"></i> Iniciar Acompanhamento
             </button>
         </div>
     </form>

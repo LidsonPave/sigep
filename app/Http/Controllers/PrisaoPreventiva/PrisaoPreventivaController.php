@@ -4,6 +4,7 @@ namespace App\Http\Controllers\PrisaoPreventiva;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PrisaoPreventivaRequest;
+use App\Http\Requests\RegistarAcontecimentoRequest;
 use App\Models\ProcessoJudicial;
 use App\Models\PrisaoPreventiva;
 use App\Services\PrisaoPreventivaCalculoService;
@@ -42,6 +43,10 @@ class PrisaoPreventivaController extends Controller
         return view('prisao-preventiva.index', compact('registos'));
     }
 
+    /**
+     * Inicio do acompanhamento: so pede o essencial (data real de inicio + categoria especial).
+     * Todos os acontecimentos posteriores entram via registarAcontecimento().
+     */
     public function create(Request $request): View
     {
         $this->authorize('create', PrisaoPreventiva::class);
@@ -55,14 +60,9 @@ class PrisaoPreventivaController extends Controller
     {
         $this->authorize('create', PrisaoPreventiva::class);
 
-        $dados = $request->validated();
-        $dados['ha_audiencia_preliminar'] = $request->boolean('ha_audiencia_preliminar', true);
-        $dados['excepcional_complexidade'] = $request->boolean('excepcional_complexidade');
-        $dados['em_recurso'] = $request->boolean('em_recurso');
+        $pp = PrisaoPreventiva::create($request->validated());
 
-        $pp = PrisaoPreventiva::create($dados);
-
-        return redirect()->route('prisao-preventiva.show', $pp)->with('success', 'Acompanhamento de prisão preventiva iniciado com sucesso.');
+        return redirect()->route('prisao-preventiva.show', $pp)->with('success', 'Acompanhamento iniciado com sucesso.');
     }
 
     public function show(PrisaoPreventiva $prisaoPreventiva): View
@@ -75,6 +75,10 @@ class PrisaoPreventivaController extends Controller
         return view('prisao-preventiva.show', compact('prisaoPreventiva', 'calculo'));
     }
 
+    /**
+     * Edicao leve: so corrige Data de Inicio / Categoria Especial (dados definidos no arranque).
+     * Os restantes acontecimentos corrigem-se voltando a registar o mesmo acontecimento.
+     */
     public function edit(PrisaoPreventiva $prisaoPreventiva): View
     {
         $this->authorize('update', $prisaoPreventiva);
@@ -88,13 +92,35 @@ class PrisaoPreventivaController extends Controller
     {
         $this->authorize('update', $prisaoPreventiva);
 
+        $prisaoPreventiva->update($request->validated());
+
+        return redirect()->route('prisao-preventiva.show', $prisaoPreventiva)->with('success', 'Dados iniciais atualizados com sucesso.');
+    }
+
+    /**
+     * Peca central da nova abordagem: o utilizador diz APENAS o que aconteceu, o sistema
+     * grava so os campos relevantes a esse acontecimento e recalcula fase/prazo sozinho.
+     */
+    public function registarAcontecimento(RegistarAcontecimentoRequest $request, PrisaoPreventiva $prisaoPreventiva): RedirectResponse
+    {
+        $this->authorize('update', $prisaoPreventiva);
+
         $dados = $request->validated();
-        $dados['ha_audiencia_preliminar'] = $request->boolean('ha_audiencia_preliminar', true);
-        $dados['excepcional_complexidade'] = $request->boolean('excepcional_complexidade');
-        $dados['em_recurso'] = $request->boolean('em_recurso');
+        $tipo = $dados['tipo_acontecimento'];
+        unset($dados['tipo_acontecimento']);
+
+        if ($tipo === 'notificacao_acusacao') {
+            $dados['ha_audiencia_preliminar'] = $request->boolean('ha_audiencia_preliminar', true);
+        }
+        if ($tipo === 'excepcional_complexidade') {
+            $dados['excepcional_complexidade'] = true;
+        }
+        if ($tipo === 'condenacao_1a_instancia') {
+            $dados['em_recurso'] = $request->boolean('em_recurso', true);
+        }
 
         $prisaoPreventiva->update($dados);
 
-        return redirect()->route('prisao-preventiva.show', $prisaoPreventiva)->with('success', 'Acompanhamento atualizado com sucesso.');
+        return redirect()->route('prisao-preventiva.show', $prisaoPreventiva)->with('success', 'Acontecimento registado com sucesso.');
     }
 }

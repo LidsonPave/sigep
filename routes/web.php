@@ -69,6 +69,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/prisao-preventiva', [PrisaoPreventivaController::class, 'store'])->name('prisao-preventiva.store');
         Route::get('/prisao-preventiva/{prisaoPreventiva}/editar', [PrisaoPreventivaController::class, 'edit'])->name('prisao-preventiva.edit');
         Route::put('/prisao-preventiva/{prisaoPreventiva}', [PrisaoPreventivaController::class, 'update'])->name('prisao-preventiva.update');
+        Route::post('/prisao-preventiva/{prisaoPreventiva}/acontecimento', [PrisaoPreventivaController::class, 'registarAcontecimento'])->name('prisao-preventiva.acontecimento');
 
         Route::get('/visitas/visitantes/pesquisar', [VisitaController::class, 'pesquisarVisitantes'])->name('visitas.visitantes.pesquisar');
         Route::get('/movimentacoes/criar', [MovimentacaoController::class, 'create'])->name('movimentacoes.create');
