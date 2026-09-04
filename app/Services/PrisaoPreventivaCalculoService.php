@@ -14,23 +14,33 @@ class PrisaoPreventivaCalculoService
      */
     public function calcular(PrisaoPreventiva $pp): array
     {
-        // Fase Recurso tem prioridade se ja houver condenacao em 1a instancia + recurso + pena fixada.
         if ($pp->em_recurso && $pp->data_sentenca_1a_instancia && $pp->pena_fixada_meses) {
             return $this->calcularFaseRecurso($pp);
         }
 
-        // Fase 3: ja houve despacho de pronuncia, sem prazo legal definido.
         if ($pp->data_despacho_pronuncia) {
             return $this->calcularFase3($pp);
         }
 
-        // Fase 2: acusacao ja notificada, a aguardar pronuncia.
         if ($pp->data_notificacao_acusacao) {
             return $this->calcularFase2($pp);
         }
 
-        // Fase 1: ainda nao ha acusacao deduzida.
         return $this->calcularFase1($pp);
+    }
+
+    /**
+     * Numero inteiro de dias entre duas datas, com sinal explicito e sem componente de hora
+     * (evita valores fraccionados tipo "13.152389..." quando um dos lados inclui a hora atual).
+     * Positivo se $para for depois de $de; negativo se $para for antes de $de.
+     */
+    private function diasEntre(Carbon $de, Carbon $para): int
+    {
+        $de = $de->copy()->startOfDay();
+        $para = $para->copy()->startOfDay();
+        $dias = (int) abs($de->diffInDays($para));
+
+        return $para->lt($de) ? -$dias : $dias;
     }
 
     private function calcularFase1(PrisaoPreventiva $pp): array
@@ -88,14 +98,14 @@ class PrisaoPreventivaCalculoService
      */
     private function calcularFase3(PrisaoPreventiva $pp): array
     {
-        $diasDecorridos = Carbon::parse($pp->data_despacho_pronuncia)->diffInDays(now());
+        $diasDecorridos = $this->diasEntre(Carbon::parse($pp->data_despacho_pronuncia), Carbon::now());
 
         return [
             'fase' => 'Fase 3 — Pronúncia até Sentença de 1ª Instância',
             'limiteMeses' => null,
             'dataLimite' => null,
             'dataReferencia' => $pp->data_despacho_pronuncia,
-            'diasDecorridos' => $diasDecorridos,
+            'diasDecorridos' => max($diasDecorridos, 0),
             'diasRestantes' => null,
             'estado' => 'sem_prazo',
             'estadoLabel' => 'Acompanhamento sem prazo legal definido',
@@ -118,8 +128,7 @@ class PrisaoPreventivaCalculoService
 
     private function montarResultado(string $fase, int $limiteMeses, Carbon $dataLimite, $dataReferencia, ?string $notaExtra = null): array
     {
-        $hoje = Carbon::now()->startOfDay();
-        $diasRestantes = (int) $hoje->diffInDays($dataLimite, false);
+        $diasRestantes = $this->diasEntre(Carbon::now(), $dataLimite);
         $diasAlerta = Configuracao::atual()->dias_alerta_prisao_preventiva ?? 15;
 
         if ($diasRestantes < 0) {

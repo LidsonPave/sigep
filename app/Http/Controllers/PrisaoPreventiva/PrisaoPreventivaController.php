@@ -21,7 +21,7 @@ class PrisaoPreventivaController extends Controller
     {
         $this->authorize('viewAny', PrisaoPreventiva::class);
 
-        $query = PrisaoPreventiva::with(['processo.recluso']);
+        $query = PrisaoPreventiva::with(['processo.recluso', 'processo.crime']);
 
         if ($busca = $request->input('q')) {
             $query->whereHas('processo.recluso', fn ($r) => $r->where('nome_completo', 'like', "%{$busca}%"));
@@ -32,7 +32,10 @@ class PrisaoPreventivaController extends Controller
             return $pp;
         });
 
-        // Ordenar: vencido primeiro, depois proximo, depois dentro do prazo, depois sem prazo.
+        if ($estadoFiltro = $request->input('estado')) {
+            $registos = $registos->filter(fn ($pp) => $pp->calculo['estado'] === $estadoFiltro);
+        }
+
         $ordem = ['vencido' => 0, 'proximo' => 1, 'dentro_prazo' => 2, 'sem_prazo' => 3];
         $registos = $registos->sortBy(fn ($pp) => $ordem[$pp->calculo['estado']] ?? 4)->values();
 
@@ -66,7 +69,7 @@ class PrisaoPreventivaController extends Controller
     {
         $this->authorize('view', $prisaoPreventiva);
 
-        $prisaoPreventiva->load(['processo.recluso']);
+        $prisaoPreventiva->load(['processo.recluso', 'processo.crime']);
         $calculo = $this->calculoService->calcular($prisaoPreventiva);
 
         return view('prisao-preventiva.show', compact('prisaoPreventiva', 'calculo'));

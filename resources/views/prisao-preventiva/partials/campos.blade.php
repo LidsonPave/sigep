@@ -1,3 +1,7 @@
+<div class="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs text-blue-800">
+    Preenche apenas os campos correspondentes a acontecimentos que <strong>já ocorreram</strong>. Deixa os restantes em branco — o sistema calcula automaticamente a fase e o prazo aplicável a partir do que preencheres.
+</div>
+
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
     <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Data de Início da Prisão Preventiva *</label>
@@ -24,12 +28,14 @@
         <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Data de Dedução da Acusação</label>
             <input type="date" name="data_deducao_acusacao" value="{{ old('data_deducao_acusacao', optional($prisaoPreventiva ?? null)->data_deducao_acusacao?->format('Y-m-d')) }}"
+                   max="{{ now()->format('Y-m-d') }}"
                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
             @error('data_deducao_acusacao')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
         </div>
         <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Data de Notificação da Acusação</label>
             <input type="date" name="data_notificacao_acusacao" value="{{ old('data_notificacao_acusacao', optional($prisaoPreventiva ?? null)->data_notificacao_acusacao?->format('Y-m-d')) }}"
+                   max="{{ now()->format('Y-m-d') }}"
                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
             @error('data_notificacao_acusacao')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
         </div>
@@ -46,6 +52,7 @@
     <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Data do Despacho de Pronúncia</label>
         <input type="date" name="data_despacho_pronuncia" value="{{ old('data_despacho_pronuncia', optional($prisaoPreventiva ?? null)->data_despacho_pronuncia?->format('Y-m-d')) }}"
+               max="{{ now()->format('Y-m-d') }}"
                class="w-full sm:w-1/2 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
         <p class="text-xs text-gray-400 mt-1">A partir desta data, o sistema deixa de calcular um prazo legal (a lei não define um limite máximo nesta fase).</p>
         @error('data_despacho_pronuncia')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
@@ -61,6 +68,7 @@
     <div id="campo-data-complexidade" class="mt-2 {{ old('excepcional_complexidade', optional($prisaoPreventiva ?? null)->excepcional_complexidade) ? '' : 'hidden' }}">
         <label class="block text-sm font-medium text-gray-700 mb-1">Data da Declaração de Excepcional Complexidade *</label>
         <input type="date" name="data_declaracao_complexidade" value="{{ old('data_declaracao_complexidade', optional($prisaoPreventiva ?? null)->data_declaracao_complexidade?->format('Y-m-d')) }}"
+               max="{{ now()->format('Y-m-d') }}"
                class="w-full sm:w-1/2 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
         @error('data_declaracao_complexidade')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
     </div>
@@ -77,6 +85,7 @@
         <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">Data da Sentença de 1ª Instância *</label>
             <input type="date" name="data_sentenca_1a_instancia" value="{{ old('data_sentenca_1a_instancia', optional($prisaoPreventiva ?? null)->data_sentenca_1a_instancia?->format('Y-m-d')) }}"
+                   max="{{ now()->format('Y-m-d') }}"
                    class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
             @error('data_sentenca_1a_instancia')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
         </div>
