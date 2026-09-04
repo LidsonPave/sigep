@@ -13,15 +13,15 @@
         </div>
     @endif
 
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <a href="{{ route('processos.index') }}" class="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700">
+    <div class="flex items-center justify-between gap-3">
+        <a href="{{ route('processos.index') }}" class="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700 shrink-0">
             <i data-lucide="arrow-left" class="h-4 w-4"></i>
-            Voltar à listagem
+            Voltar
         </a>
         @can('update', $processo)
         <a href="{{ route('processos.edit', $processo) }}"
-           class="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-500 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors justify-center shadow-sm">
-            <i data-lucide="pencil" class="h-4 w-4"></i>
+           class="inline-flex items-center gap-1.5 bg-amber-400 hover:bg-amber-500 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-colors shadow-sm shrink-0">
+            <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
             Editar
         </a>
         @endcan
@@ -88,19 +88,19 @@
                     default => 'bg-gray-100 text-gray-600',
                 };
             @endphp
-            <div class="flex items-center justify-between flex-wrap gap-3">
-                <div>
-                    <p class="text-xs text-gray-500">{{ $calculoPrisaoPreventiva['fase'] }}</p>
+            <a href="{{ route('prisao-preventiva.show', $processo->prisaoPreventiva) }}"
+               class="flex items-center justify-between gap-3 -mx-1 px-1 py-1 rounded-lg hover:bg-gray-50 transition-colors">
+                <div class="min-w-0">
+                    <p class="text-xs text-gray-500 truncate">{{ $calculoPrisaoPreventiva['fase'] }}</p>
                     <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium mt-1 {{ $corPP }}">
                         {{ $calculoPrisaoPreventiva['estadoLabel'] }}
                     </span>
                 </div>
-                <a href="{{ route('prisao-preventiva.show', $processo->prisaoPreventiva) }}"
-                   class="inline-flex items-center gap-2 text-sm text-brand-600 hover:text-brand-700 font-medium">
-                    Ver Acompanhamento Completo
-                    <i data-lucide="arrow-right" class="h-4 w-4"></i>
-                </a>
-            </div>
+                <div class="flex items-center gap-1 shrink-0 text-brand-600">
+                    <span class="text-xs font-medium">Ver Completo</span>
+                    <i data-lucide="chevron-right" class="h-4 w-4"></i>
+                </div>
+            </a>
         @else
             <p class="text-sm text-gray-400 mb-3">Ainda não existe acompanhamento de prisão preventiva para este processo.</p>
             @can('create', App\Models\PrisaoPreventiva::class)
