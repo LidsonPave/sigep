@@ -103,20 +103,35 @@
             @endphp
             <a href="{{ route('prisao-preventiva.show', $pp) }}" class="flex border-b border-gray-100 last:border-0 hover:bg-gray-50/60 transition-colors">
                 <div class="w-1 shrink-0 {{ $corFaixa }}"></div>
-                <div class="flex-1 flex flex-col lg:grid lg:grid-cols-[1.3fr_130px_100px_1.6fr_100px_90px] gap-1.5 lg:gap-4 lg:items-center px-4 py-3">
-                    <div class="min-w-0">
-                        <p class="text-sm font-medium text-gray-800 truncate">{{ $pp->processo->recluso->nome_completo }}</p>
-                        <p class="text-xs text-gray-400">{{ $pp->processo->numero_processo }}</p>
+                <div class="flex-1 min-w-0">
+                    {{-- Mobile: compacto, 3 linhas por alerta --}}
+                    <div class="lg:hidden px-4 py-3 space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-sm font-medium text-gray-800 truncate">{{ $pp->processo->recluso->nome_completo }}</p>
+                            <span class="inline-flex shrink-0 items-center px-2 py-0.5 rounded-full text-[11px] font-medium {{ $corTipo }}">
+                                {{ $rotuloTipo }}{{ $diasExibicao !== '—' ? ' · ' . $diasExibicao . 'd' : '' }}
+                            </span>
+                        </div>
+                        <p class="text-xs text-gray-400">{{ $pp->processo->numero_processo }} &middot; {{ $dataExibicao }}</p>
+                        <p class="text-xs text-gray-500">{{ $mensagem }}</p>
                     </div>
-                    <span class="inline-flex w-fit items-center px-2.5 py-1 rounded-full text-xs font-medium {{ $corTipo }}">
-                        {{ $rotuloTipo }}
-                    </span>
-                    <span class="text-sm font-medium text-gray-700">{{ $diasExibicao }}</span>
-                    <p class="text-sm text-gray-600 lg:truncate">{{ $mensagem }}</p>
-                    <span class="text-sm text-gray-500">{{ $dataExibicao }}</span>
-                    <span class="inline-flex w-fit items-center px-2.5 py-1 rounded-full text-xs font-medium bg-green-50 text-green-700">
-                        Ativo
-                    </span>
+
+                    {{-- Desktop: tabela completa, 6 colunas --}}
+                    <div class="hidden lg:grid lg:grid-cols-[1.3fr_130px_100px_1.6fr_100px_90px] gap-4 items-center px-4 py-3">
+                        <div class="min-w-0">
+                            <p class="text-sm font-medium text-gray-800 truncate">{{ $pp->processo->recluso->nome_completo }}</p>
+                            <p class="text-xs text-gray-400">{{ $pp->processo->numero_processo }}</p>
+                        </div>
+                        <span class="inline-flex w-fit items-center px-2.5 py-1 rounded-full text-xs font-medium {{ $corTipo }}">
+                            {{ $rotuloTipo }}
+                        </span>
+                        <span class="text-sm font-medium text-gray-700">{{ $diasExibicao }}</span>
+                        <p class="text-sm text-gray-600 truncate">{{ $mensagem }}</p>
+                        <span class="text-sm text-gray-500">{{ $dataExibicao }}</span>
+                        <span class="inline-flex w-fit items-center px-2.5 py-1 rounded-full text-xs font-medium bg-green-50 text-green-700">
+                            Ativo
+                        </span>
+                    </div>
                 </div>
             </a>
         @empty
