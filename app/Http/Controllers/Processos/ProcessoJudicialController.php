@@ -38,6 +38,10 @@ class ProcessoJudicialController extends Controller
             });
         }
 
+        if ($situacaoId = $request->input('situacao_juridica_id')) {
+            $query->where('situacao_juridica_id', $situacaoId);
+        }
+
         $processos = $query->orderByDesc('data_abertura')->paginate(15)->withQueryString();
 
         $processos->getCollection()->transform(function (ProcessoJudicial $processo) {
@@ -47,7 +51,9 @@ class ProcessoJudicialController extends Controller
             return $processo;
         });
 
-        return view('processos.index', compact('processos'));
+        $situacoes = SituacaoJuridica::orderBy('nome')->get();
+
+        return view('processos.index', compact('processos', 'situacoes'));
     }
 
     public function create(): View

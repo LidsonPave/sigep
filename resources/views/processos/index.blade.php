@@ -28,10 +28,23 @@
     @endif
 
     <div class="bg-white rounded-xl border border-gray-200 p-4">
-        <form method="GET" action="{{ route('processos.index') }}" class="relative">
-            <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"></i>
-            <input type="text" name="q" value="{{ request('q') }}" placeholder="Pesquisar por número de processo ou nome do recluso..."
-                   class="w-full rounded-lg border border-gray-300 pl-10 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+        <form method="GET" action="{{ route('processos.index') }}" class="flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+                <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"></i>
+                <input type="text" name="q" value="{{ request('q') }}" placeholder="Pesquisar por número de processo ou nome do recluso..."
+                       class="w-full rounded-lg border border-gray-300 pl-10 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+            </div>
+            <select name="situacao_juridica_id" class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                <option value="">Todas as situações</option>
+                @foreach ($situacoes as $situacao)
+                    <option value="{{ $situacao->id }}" {{ request('situacao_juridica_id') == $situacao->id ? 'selected' : '' }}>
+                        {{ $situacao->nome }}
+                    </option>
+                @endforeach
+            </select>
+            <button type="submit" class="inline-flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-4 py-2 rounded-lg transition-colors">
+                <i data-lucide="filter" class="h-4 w-4"></i> Filtros
+            </button>
         </form>
     </div>
 
