@@ -18,9 +18,13 @@
     </a>
 
     <div class="bg-white rounded-xl border border-gray-200 p-4 flex items-center gap-3">
-        <div class="h-11 w-11 rounded-full bg-navy-900 flex items-center justify-center text-white font-semibold shrink-0">
-            {{ strtoupper(substr($prisaoPreventiva->processo->recluso->nome_completo, 0, 1)) }}
-        </div>
+        @if ($prisaoPreventiva->processo->recluso->fotografia)
+            <img src="{{ Storage::url($prisaoPreventiva->processo->recluso->fotografia) }}" class="h-11 w-11 rounded-full object-cover shrink-0">
+        @else
+            <div class="h-11 w-11 rounded-full bg-navy-900 flex items-center justify-center text-white font-semibold shrink-0">
+                {{ strtoupper(substr($prisaoPreventiva->processo->recluso->nome_completo, 0, 1)) }}
+            </div>
+        @endif
         <div class="min-w-0 flex-1">
             <a href="{{ route('reclusos.show', $prisaoPreventiva->processo->recluso) }}" class="text-sm font-semibold text-gray-800 hover:text-brand-600 truncate block">
                 {{ $prisaoPreventiva->processo->recluso->nome_completo }}
