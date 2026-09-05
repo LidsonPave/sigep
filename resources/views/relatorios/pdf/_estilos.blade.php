@@ -46,11 +46,18 @@ body {
 }
 
 .marca-dagua-texto {
-    position: fixed; top: 340px; left: 90px;
-    font-size: 90px; font-weight: bold; color: #000000; opacity: 0.04;
+    position: fixed;
+    top: 380px;
+    left: -80px;
+    width: 750px;
+    text-align: center;
+    font-size: 130px;
+    font-weight: bold;
+    letter-spacing: 6px;
+    color: #000000;
+    opacity: 0.045;
     transform: rotate(-30deg);
 }
-.marca-dagua-imagem { position: fixed; top: 280px; left: 180px; opacity: 0.05; }
 
 .total-registos { font-size: 9px; color: #6b7280; margin-bottom: 8px; text-align: center; }
 

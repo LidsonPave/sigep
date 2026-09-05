@@ -57,11 +57,13 @@ class RelatorioController extends Controller
         [$resultados, $filtrosAplicados] = $this->obterDados($tipo, $request);
 
         $configuracao = \App\Models\Configuracao::atual();
+        $logotipoPdfPath = $this->logotipoParaPdf($configuracao);
 
         $pdf = Pdf::loadView('relatorios.pdf.' . $tipo, [
             'resultados' => $resultados,
             'filtrosAplicados' => $filtrosAplicados,
             'configuracao' => $configuracao,
+            'logotipoPdfPath' => $logotipoPdfPath,
             'tituloRelatorio' => $this->tituloDoTipo($tipo),
             'geradoEm' => now(),
         ])->setPaper('a4', 'portrait')->setOptions(['isPhpEnabled' => true]);
@@ -211,6 +213,37 @@ class RelatorioController extends Controller
         }
 
         return [$query->orderBy('bloco_id')->orderBy('numero')->get(), $filtros];
+    }
+
+    /**
+     * O JPG original nao embebe correctamente no dompdf neste ambiente (GD reencapsula em
+     * bruto e corrompe). Convertemos para PNG uma unica vez (cache), reaproveitando enquanto
+     * o logotipo nao mudar (comparando datas de modificacao dos dois ficheiros).
+     */
+    private function logotipoParaPdf(\App\Models\Configuracao $configuracao): ?string
+    {
+        if (! $configuracao->logotipo) {
+            return null;
+        }
+
+        $origem = storage_path('app/public/' . $configuracao->logotipo);
+        if (! file_exists($origem)) {
+            return null;
+        }
+
+        $cache = storage_path('app/public/instituicao/_logo_pdf_cache.png');
+
+        if (! file_exists($cache) || filemtime($origem) > filemtime($cache)) {
+            $conteudo = file_get_contents($origem);
+            $imagem = @imagecreatefromstring($conteudo);
+            if (! $imagem) {
+                return null;
+            }
+            imagesavealpha($imagem, true);
+            imagepng($imagem, $cache);
+        }
+
+        return $cache;
     }
 
     private function formatarPeriodo(?string $inicio, ?string $fim): string

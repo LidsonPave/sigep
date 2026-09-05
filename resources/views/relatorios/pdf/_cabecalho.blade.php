@@ -1,6 +1,6 @@
 <div class="cabecalho-fixo">
-    @if ($configuracao->logotipo)
-        <img src="{{ storage_path('app/public/' . $configuracao->logotipo) }}" class="logo-img"><br>
+    @if ($logotipoPdfPath ?? null)
+        <img src="{{ $logotipoPdfPath }}" class="logo-img"><br>
     @else
         <div class="logo-placeholder">LOGO</div><br>
     @endif
