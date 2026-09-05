@@ -99,12 +99,28 @@
             Processos Judiciais ({{ $recluso->processosJudiciais->count() }})
         </h3>
         @forelse ($recluso->processosJudiciais as $processo)
-            <div class="flex items-center justify-between py-2.5 border-b border-gray-50 last:border-0 text-sm">
-                <div>
-                    <p class="text-gray-800 font-medium">{{ $processo->numero_processo }} — {{ $processo->crime->nome }}</p>
+            <div class="flex items-center justify-between py-2.5 border-b border-gray-50 last:border-0 text-sm gap-2">
+                <div class="min-w-0">
+                    <a href="{{ route('processos.show', $processo) }}" class="text-gray-800 font-medium hover:text-brand-600">{{ $processo->numero_processo }} — {{ $processo->crime->nome }}</a>
                     <p class="text-gray-500 text-xs">{{ $processo->tribunal }} &middot; {{ $processo->data_abertura->format('d/m/Y') }}</p>
                 </div>
-                <span class="text-xs text-gray-500">{{ $processo->situacaoJuridica?->nome }}</span>
+                <div class="flex items-center gap-2 shrink-0">
+                    @if ($processo->prisaoPreventiva)
+                        @php
+                            $corPPRecluso = match($processo->calculoPP['estado']) {
+                                'vencido' => 'bg-red-50 text-red-700',
+                                'proximo' => 'bg-orange-50 text-orange-700',
+                                'sem_prazo' => 'bg-amber-50 text-amber-700',
+                                default => 'bg-green-50 text-green-700',
+                            };
+                        @endphp
+                        <a href="{{ route('prisao-preventiva.show', $processo->prisaoPreventiva) }}"
+                           class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium {{ $corPPRecluso }} hover:opacity-80" title="Ver acompanhamento de Prisão Preventiva">
+                            {{ $processo->calculoPP['estadoLabel'] }}
+                        </a>
+                    @endif
+                    <span class="text-xs text-gray-500">{{ $processo->situacaoJuridica?->nome }}</span>
+                </div>
             </div>
         @empty
             <p class="text-sm text-gray-400">Nenhum processo judicial registado.</p>

@@ -7,9 +7,17 @@
 @section('content')
 <div class="space-y-4">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        @php
+            $tituloCategoria = match ((string) request('situacao_juridica_id')) {
+                '1' => 'Preventivos',
+                '2' => 'Condenados',
+                '3' => 'Libertados',
+                default => null,
+            };
+        @endphp
         <div>
-            <h1 class="text-lg font-semibold text-gray-800">Reclusos</h1>
-            <p class="text-sm text-gray-500">{{ $reclusos->total() }} registados no sistema</p>
+            <h1 class="text-lg font-semibold text-gray-800">Reclusos{{ $tituloCategoria ? ' — ' . $tituloCategoria : '' }}</h1>
+            <p class="text-sm text-gray-500">{{ $reclusos->total() }} registados{{ $tituloCategoria ? ' nesta categoria' : ' no sistema' }}</p>
         </div>
         @can('create', App\Models\Recluso::class)
         <a href="{{ route('reclusos.create') }}"

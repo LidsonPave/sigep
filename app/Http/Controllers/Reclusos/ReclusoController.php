@@ -8,6 +8,7 @@ use App\Models\Bloco;
 use App\Models\Movimentacao;
 use App\Models\Recluso;
 use App\Models\SituacaoJuridica;
+use App\Services\PrisaoPreventivaCalculoService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,6 +18,10 @@ use Illuminate\View\View;
 
 class ReclusoController extends Controller
 {
+    public function __construct(private PrisaoPreventivaCalculoService $calculoServicePP)
+    {
+    }
+
     public function index(Request $request): View
     {
         $this->authorize('viewAny', Recluso::class);
@@ -101,11 +106,20 @@ class ReclusoController extends Controller
             'cela.bloco',
             'processosJudiciais.crime',
             'processosJudiciais.situacaoJuridica',
+            'processosJudiciais.prisaoPreventiva',
             'historicoSituacoes.situacaoAnterior',
             'historicoSituacoes.situacaoNova',
             'movimentacoes' => fn ($q) => $q->orderByDesc('data_movimentacao'),
             'visitas.visitante',
         ]);
+
+        // Anexa o calculo de fase/estado da Prisao Preventiva a cada processo que a tiver,
+        // para a ficha do recluso poder mostrar/ligar diretamente ao acompanhamento.
+        $recluso->processosJudiciais->each(function ($processo) {
+            if ($processo->prisaoPreventiva) {
+                $processo->calculoPP = $this->calculoServicePP->calcular($processo->prisaoPreventiva);
+            }
+        });
 
         return view('reclusos.show', compact('recluso'));
     }

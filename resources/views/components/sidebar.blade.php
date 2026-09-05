@@ -20,10 +20,34 @@
         </a>
 
         @can('consultar')
-        <a href="{{ route('reclusos.index') }}" class="flex items-center gap-3 px-3 py-2 rounded-md {{ request()->routeIs('reclusos.*') ? 'bg-navy-700 text-white' : 'text-gray-300 hover:bg-white/5 hover:text-white' }}">
-            <i data-lucide="users" class="h-[18px] w-[18px] shrink-0"></i>
-            <span>Reclusos</span>
-        </a>
+        <div>
+            <button type="button" id="reclusos-toggle"
+                    class="w-full flex items-center justify-between gap-3 px-3 py-2 rounded-md {{ request()->routeIs('reclusos.*') ? 'bg-navy-700 text-white' : 'text-gray-300 hover:bg-white/5 hover:text-white' }}">
+                <span class="flex items-center gap-3">
+                    <i data-lucide="users" class="h-[18px] w-[18px] shrink-0"></i>
+                    <span>Reclusos</span>
+                </span>
+                <i data-lucide="chevron-down" id="reclusos-chevron"
+                   class="h-4 w-4 shrink-0 transition-transform {{ request()->routeIs('reclusos.*') ? '' : '-rotate-90' }}"></i>
+            </button>
+            <div id="reclusos-submenu" class="{{ request()->routeIs('reclusos.*') ? '' : 'hidden' }} mt-1 ml-4 pl-4 border-l border-white/10 space-y-1">
+                <a href="{{ route('reclusos.index', ['situacao_juridica_id' => 1]) }}"
+                   class="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm {{ request()->routeIs('reclusos.*') && request('situacao_juridica_id') == 1 ? 'bg-navy-700 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-white' }}">
+                    <i data-lucide="timer" class="h-3.5 w-3.5 shrink-0"></i>
+                    <span>Preventivos</span>
+                </a>
+                <a href="{{ route('reclusos.index', ['situacao_juridica_id' => 2]) }}"
+                   class="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm {{ request()->routeIs('reclusos.*') && request('situacao_juridica_id') == 2 ? 'bg-navy-700 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-white' }}">
+                    <i data-lucide="scale" class="h-3.5 w-3.5 shrink-0"></i>
+                    <span>Condenados</span>
+                </a>
+                <a href="{{ route('reclusos.index', ['situacao_juridica_id' => 3]) }}"
+                   class="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm {{ request()->routeIs('reclusos.*') && request('situacao_juridica_id') == 3 ? 'bg-navy-700 text-white' : 'text-gray-400 hover:bg-white/5 hover:text-white' }}">
+                    <i data-lucide="door-open" class="h-3.5 w-3.5 shrink-0"></i>
+                    <span>Libertados</span>
+                </a>
+            </div>
+        </div>
         <a href="{{ route('processos.index') }}" class="flex items-center gap-3 px-3 py-2 rounded-md {{ request()->routeIs('processos.*') ? 'bg-navy-700 text-white' : 'text-gray-300 hover:bg-white/5 hover:text-white' }}">
             <i data-lucide="scale" class="h-[18px] w-[18px] shrink-0"></i>
             <span>Processos Judiciais</span>
@@ -81,3 +105,17 @@
         SIGEP v1.0 &middot; Ambiente de desenvolvimento
     </div>
 </aside>
+
+<script>
+(function () {
+    const toggle = document.getElementById('reclusos-toggle');
+    const submenu = document.getElementById('reclusos-submenu');
+    const chevron = document.getElementById('reclusos-chevron');
+    if (!toggle || !submenu) return;
+
+    toggle.addEventListener('click', () => {
+        submenu.classList.toggle('hidden');
+        if (chevron) chevron.classList.toggle('-rotate-90');
+    });
+})();
+</script>
