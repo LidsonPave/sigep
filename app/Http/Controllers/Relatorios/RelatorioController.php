@@ -235,12 +235,11 @@ class RelatorioController extends Controller
 
         if (! file_exists($cache) || filemtime($origem) > filemtime($cache)) {
             $conteudo = file_get_contents($origem);
-            $imagem = @imagecreatefromstring($conteudo);
+            $imagem = @\imagecreatefromstring($conteudo);
             if (! $imagem) {
                 return null;
             }
-            imagesavealpha($imagem, true);
-            imagepng($imagem, $cache);
+            \imagepng($imagem, $cache);
         }
 
         return $cache;
