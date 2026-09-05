@@ -13,31 +13,31 @@
 
     {{-- Cartoes de contagem --}}
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="bg-white rounded-xl border border-gray-200 p-4 flex items-center gap-3">
-            <div class="h-11 w-11 rounded-full bg-red-50 flex items-center justify-center shrink-0">
-                <i data-lucide="alert-circle" class="h-5 w-5 text-red-600"></i>
+        <div class="bg-white rounded-xl border border-gray-200 p-5 flex items-center gap-4">
+            <div class="h-14 w-14 sm:h-16 sm:w-16 rounded-2xl bg-red-500 flex items-center justify-center shrink-0">
+                <i data-lucide="alert-circle" class="h-6 w-6 sm:h-7 sm:w-7 text-white"></i>
             </div>
             <div>
-                <p class="text-2xl font-bold text-red-600">{{ $vencidosCount }}</p>
-                <p class="text-xs text-gray-500">Excedidos</p>
+                <p class="text-3xl sm:text-4xl font-bold text-red-600">{{ $vencidosCount }}</p>
+                <p class="text-sm text-gray-500">Excedidos</p>
             </div>
         </div>
-        <div class="bg-white rounded-xl border border-gray-200 p-4 flex items-center gap-3">
-            <div class="h-11 w-11 rounded-full bg-orange-50 flex items-center justify-center shrink-0">
-                <i data-lucide="alert-triangle" class="h-5 w-5 text-orange-600"></i>
+        <div class="bg-white rounded-xl border border-gray-200 p-5 flex items-center gap-4">
+            <div class="h-14 w-14 sm:h-16 sm:w-16 rounded-2xl bg-amber-400 flex items-center justify-center shrink-0">
+                <i data-lucide="alert-triangle" class="h-6 w-6 sm:h-7 sm:w-7 text-white"></i>
             </div>
             <div>
-                <p class="text-2xl font-bold text-orange-600">{{ $proximosCount }}</p>
-                <p class="text-xs text-gray-500">Próximos</p>
+                <p class="text-3xl sm:text-4xl font-bold text-amber-600">{{ $proximosCount }}</p>
+                <p class="text-sm text-gray-500">Próximos</p>
             </div>
         </div>
-        <div class="bg-white rounded-xl border border-gray-200 p-4 flex items-center gap-3">
-            <div class="h-11 w-11 rounded-full bg-blue-50 flex items-center justify-center shrink-0">
-                <i data-lucide="bell-ring" class="h-5 w-5 text-blue-600"></i>
+        <div class="bg-white rounded-xl border border-gray-200 p-5 flex items-center gap-4">
+            <div class="h-14 w-14 sm:h-16 sm:w-16 rounded-2xl bg-blue-500 flex items-center justify-center shrink-0">
+                <i data-lucide="bell-ring" class="h-6 w-6 sm:h-7 sm:w-7 text-white"></i>
             </div>
             <div>
-                <p class="text-2xl font-bold text-blue-600">{{ $totalCount }}</p>
-                <p class="text-xs text-gray-500">Total de Alertas</p>
+                <p class="text-3xl sm:text-4xl font-bold text-blue-600">{{ $totalCount }}</p>
+                <p class="text-sm text-gray-500">Total de Alertas</p>
             </div>
         </div>
     </div>
@@ -117,7 +117,7 @@
                     </div>
 
                     {{-- Desktop: tabela completa, 6 colunas --}}
-                    <div class="hidden lg:grid lg:grid-cols-[1.3fr_130px_100px_1.6fr_100px_90px] gap-4 items-center px-4 py-3">
+                    <div class="hidden lg:grid lg:grid-cols-[1.3fr_130px_100px_1.6fr_100px_90px] gap-4 items-center px-4 py-4">
                         <div class="min-w-0">
                             <p class="text-sm font-medium text-gray-800 truncate">{{ $pp->processo->recluso->nome_completo }}</p>
                             <p class="text-xs text-gray-400">{{ $pp->processo->numero_processo }}</p>
