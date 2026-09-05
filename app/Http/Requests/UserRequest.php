@@ -21,6 +21,7 @@ class UserRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($userId)],
+            'foto' => ['nullable', 'image', 'max:2048'],
             'role_id' => ['required', 'exists:roles,id'],
             'status' => ['required', Rule::in(['ativo', 'inativo'])],
             'password' => [$isCreate ? 'required' : 'nullable', Password::min(8)],

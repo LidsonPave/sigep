@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class UserController extends Controller
@@ -39,6 +40,12 @@ class UserController extends Controller
         $dados['password'] = Hash::make($dados['password']);
         $dados['email_verified_at'] = now();
 
+        if ($request->hasFile('foto')) {
+            $dados['foto'] = $request->file('foto')->store('utilizadores', 'public');
+        } else {
+            unset($dados['foto']);
+        }
+
         $novoUtilizador = User::create($dados);
 
         \App\Support\Auditoria::registar('Criar Utilizador', 'users', $novoUtilizador->id, "Criou o utilizador {$novoUtilizador->name} ({$novoUtilizador->email}).");
@@ -65,6 +72,15 @@ class UserController extends Controller
             $dados['password'] = Hash::make($dados['password']);
         } else {
             unset($dados['password']);
+        }
+
+        if ($request->hasFile('foto')) {
+            if ($user->foto) {
+                Storage::disk('public')->delete($user->foto);
+            }
+            $dados['foto'] = $request->file('foto')->store('utilizadores', 'public');
+        } else {
+            unset($dados['foto']);
         }
 
         $user->update($dados);

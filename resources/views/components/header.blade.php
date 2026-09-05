@@ -63,9 +63,13 @@
                     <p class="text-sm font-medium text-gray-700">{{ auth()->user()->name ?? 'Utilizador' }}</p>
                     <p class="text-xs text-gray-400">{{ auth()->user()->role?->nome ?? 'Perfil' }}</p>
                 </div>
-                <div class="h-9 w-9 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 text-sm font-medium shrink-0">
-                    {{ auth()->user() ? strtoupper(substr(auth()->user()->name,0,1)) : 'U' }}
-                </div>
+                @if (auth()->user()?->foto)
+                    <img src="{{ Storage::url(auth()->user()->foto) }}" class="h-9 w-9 rounded-full object-cover shrink-0">
+                @else
+                    <div class="h-9 w-9 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 text-sm font-medium shrink-0">
+                        {{ auth()->user() ? strtoupper(substr(auth()->user()->name,0,1)) : 'U' }}
+                    </div>
+                @endif
                 <i data-lucide="chevron-down" class="hidden sm:block h-4 w-4 text-gray-400"></i>
             </button>
 

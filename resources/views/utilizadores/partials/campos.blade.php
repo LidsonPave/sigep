@@ -12,6 +12,22 @@
     @error('email')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
 </div>
 
+<div>
+    <label class="block text-sm font-medium text-gray-700 mb-1">Fotografia de Perfil</label>
+    <div class="flex items-center gap-3">
+        @if (isset($user) && $user->foto)
+            <img src="{{ Storage::url($user->foto) }}" class="h-14 w-14 rounded-full object-cover shrink-0">
+        @else
+            <div class="h-14 w-14 rounded-full bg-gray-200 flex items-center justify-center text-gray-500 text-lg font-medium shrink-0">
+                {{ strtoupper(substr($user->name ?? '?', 0, 1)) }}
+            </div>
+        @endif
+        <input type="file" name="foto" accept="image/*"
+               class="flex-1 text-sm text-gray-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-gray-100 file:text-sm file:font-medium file:text-gray-700 hover:file:bg-gray-200">
+    </div>
+    @error('foto')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+</div>
+
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
     <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Perfil *</label>

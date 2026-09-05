@@ -6,7 +6,7 @@
 
 @section('content')
 <div class="bg-white rounded-xl border border-gray-200 p-4 sm:p-6 max-w-lg">
-    <form method="POST" action="{{ route('utilizadores.update', $user) }}" class="space-y-4">
+    <form method="POST" action="{{ route('utilizadores.update', $user) }}" enctype="multipart/form-data" class="space-y-4">
         @csrf @method('PUT')
         @include('utilizadores.partials.campos')
         <div class="flex gap-3 justify-end pt-4 border-t border-gray-100">

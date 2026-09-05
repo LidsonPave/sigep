@@ -45,9 +45,13 @@
         @forelse ($users as $user)
             <div class="flex flex-col md:grid md:grid-cols-[1fr_1fr_140px_100px_90px] gap-2 md:gap-4 md:items-center px-4 py-3 border-b border-gray-100 last:border-0 hover:bg-gray-50/60 transition-colors">
                 <div class="flex items-center gap-2.5">
-                    <div class="h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-500 text-xs font-medium shrink-0">
-                        {{ strtoupper(substr($user->name, 0, 1)) }}
-                    </div>
+                    @if ($user->foto)
+                        <img src="{{ Storage::url($user->foto) }}" class="h-8 w-8 rounded-full object-cover shrink-0">
+                    @else
+                        <div class="h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-500 text-xs font-medium shrink-0">
+                            {{ strtoupper(substr($user->name, 0, 1)) }}
+                        </div>
+                    @endif
                     <span class="text-sm font-medium text-gray-800">{{ $user->name }}</span>
                 </div>
                 <span class="text-sm text-gray-600">{{ $user->email }}</span>
