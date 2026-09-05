@@ -46,15 +46,6 @@ class AuthController extends Controller
 
         \App\Support\Auditoria::registar('Login', 'users', $user->id, "Iniciou sessão ({$user->name}).");
 
-        $vencidos = app(\App\Services\PrisaoPreventivaCalculoService::class)
-            ->todosComCalculo()
-            ->where('calculo.estado', 'vencido')
-            ->count();
-
-        if ($vencidos > 0) {
-            session()->flash('toast_alertas', "Existem {$vencidos} processo(s) com prazo de prisão preventiva vencido.");
-        }
-
         return redirect()->intended(route('dashboard'));
     }
 

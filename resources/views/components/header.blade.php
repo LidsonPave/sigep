@@ -109,7 +109,12 @@
 })();
 
 (function () {
-    const CHAVE_VISTO = 'sigep_alertas_vistos';
+    // Chaves de localStorage associadas ao ID do utilizador com sessao iniciada,
+    // para nao "herdar" o estado de visto de outro utilizador no mesmo telemovel/browser.
+    const USER_ID = '{{ auth()->id() }}';
+    const CHAVE_VISTO = 'sigep_alertas_vistos_' + USER_ID;
+    const CHAVE_TOAST_VENCIDOS = 'sigep_toast_vencidos_' + USER_ID;
+
     const bellToggle = document.getElementById('bell-toggle');
     const bellDropdown = document.getElementById('bell-dropdown');
     const badge = document.getElementById('bell-badge');
@@ -120,7 +125,7 @@
         badge.classList.add('hidden');
     }
 
-    // Ao carregar a pagina: se a contagem actual (do servidor) for igual a ultima vista, mantem escondido.
+    // Ao carregar a pagina: se a contagem actual (do servidor) for igual a ultima vista POR ESTE utilizador, mantem escondido.
     if (badge && !badge.classList.contains('hidden')) {
         const visto = localStorage.getItem(CHAVE_VISTO);
         if (visto !== null && visto === badge.textContent.trim()) {
@@ -143,6 +148,22 @@
             }
         });
     }
+
+    // Verificar em CADA carregamento de pagina (nao so no login) se ha alertas criticos novos
+    // desde a ultima vez que este utilizador foi avisado, e mostrar toast se sim.
+    (function verificarNoCarregamento() {
+        const vencidosAgora = {{ $alertasVencidosCount }};
+        const ultimoAvisado = localStorage.getItem(CHAVE_TOAST_VENCIDOS);
+
+        if (ultimoAvisado !== null && vencidosAgora > parseInt(ultimoAvisado, 10) && window.mostrarToast) {
+            window.mostrarToast(
+                'Existem ' + vencidosAgora + ' processo(s) com prazo de prisão preventiva vencido.',
+                'critico',
+                '{{ route('alertas.index') }}'
+            );
+        }
+        localStorage.setItem(CHAVE_TOAST_VENCIDOS, String(vencidosAgora));
+    })();
 
     let ultimoVencidos = {{ $alertasVencidosCount }};
 
@@ -169,6 +190,7 @@
                     'critico',
                     '{{ route('alertas.index') }}'
                 );
+                localStorage.setItem(CHAVE_TOAST_VENCIDOS, String(dados.vencidos));
             }
             ultimoVencidos = dados.vencidos;
         } catch (e) {
