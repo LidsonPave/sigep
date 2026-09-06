@@ -53,7 +53,12 @@ class ProcessoJudicialController extends Controller
 
         $situacoes = SituacaoJuridica::orderBy('nome')->get();
 
-        return view('processos.index', compact('processos', 'situacoes'));
+        // Reclusos/crimes tambem sao precisos aqui, ja que o formulario de "Novo Processo"
+        // agora vive num modal dentro desta propria pagina, em vez de uma pagina separada.
+        $reclusos = Recluso::with('situacaoJuridica')->orderBy('nome_completo')->get();
+        $crimes = Crime::orderBy('nome')->get();
+
+        return view('processos.index', compact('processos', 'situacoes', 'reclusos', 'crimes'));
     }
 
     public function create(): View
