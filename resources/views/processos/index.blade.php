@@ -8,15 +8,15 @@
 <div class="space-y-4">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-            <h1 class="text-lg font-semibold text-gray-800">Processos Judiciais</h1>
-            <p class="text-sm text-gray-500">{{ $processos->total() }} registados no sistema</p>
+            <h1 class="text-xl font-bold text-gray-900">Processos Judiciais</h1>
+            <p class="text-sm text-gray-500 mt-0.5">{{ $processos->total() }} processo(s) registado(s) no sistema</p>
         </div>
         @can('create', App\Models\ProcessoJudicial::class)
-        <a href="{{ route('processos.create') }}"
-           class="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium px-4 py-2.5 rounded-lg transition-colors shadow-sm w-full sm:w-auto justify-center">
+        <button type="button" id="btn-abrir-modal-processo"
+                class="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium px-4 py-2.5 rounded-lg transition-colors shadow-sm w-full sm:w-auto justify-center min-h-[44px]">
             <i data-lucide="plus" class="h-4 w-4"></i>
             Novo Processo
-        </a>
+        </button>
         @endcan
     </div>
 
@@ -32,9 +32,9 @@
             <div class="relative flex-1">
                 <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"></i>
                 <input type="text" name="q" value="{{ request('q') }}" placeholder="Pesquisar por número de processo ou nome do recluso..."
-                       class="w-full rounded-lg border border-gray-300 pl-10 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                       class="w-full rounded-lg border border-gray-300 pl-10 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
             </div>
-            <select name="situacao_juridica_id" class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+            <select name="situacao_juridica_id" class="rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
                 <option value="">Todas as situações</option>
                 @foreach ($situacoes as $situacao)
                     <option value="{{ $situacao->id }}" {{ request('situacao_juridica_id') == $situacao->id ? 'selected' : '' }}>
@@ -42,14 +42,14 @@
                     </option>
                 @endforeach
             </select>
-            <button type="submit" class="inline-flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-4 py-2 rounded-lg transition-colors">
+            <button type="submit" class="inline-flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-4 py-2.5 rounded-lg transition-colors min-h-[44px]">
                 <i data-lucide="filter" class="h-4 w-4"></i> Filtros
             </button>
         </form>
     </div>
 
     <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <div class="hidden md:grid md:grid-cols-[110px_1fr_1fr_110px_90px] gap-4 px-4 py-3 bg-gray-50 border-b border-gray-200 text-xs font-medium text-gray-500 uppercase tracking-wide">
+        <div class="hidden md:grid md:grid-cols-[130px_1fr_1fr_110px_100px] gap-4 px-4 py-3 bg-gray-50 border-b border-gray-200 text-xs font-medium text-gray-500 uppercase tracking-wide">
             <span>Nº Processo</span>
             <span>Recluso</span>
             <span>Crime / Acusação</span>
@@ -58,7 +58,7 @@
         </div>
 
         @forelse ($processos as $processo)
-            <div class="flex flex-col md:grid md:grid-cols-[110px_1fr_1fr_110px_90px] gap-2 md:gap-4 md:items-center px-4 py-3 border-b border-gray-100 last:border-0 hover:bg-gray-50/60 transition-colors">
+            <div class="flex flex-col md:grid md:grid-cols-[130px_1fr_1fr_110px_100px] gap-2 md:gap-4 md:items-center px-4 py-3.5 border-b border-gray-100 last:border-0 hover:bg-gray-50/60 transition-colors">
                 <div>
                     <a href="{{ route('processos.show', $processo) }}" class="text-sm font-medium text-gray-800 hover:text-brand-600">
                         {{ $processo->numero_processo }}
@@ -67,14 +67,16 @@
                         @php
                             $corPPBadge = match($processo->calculoPP['estado']) {
                                 'vencido' => 'bg-red-50 text-red-700',
-                                'proximo' => 'bg-amber-50 text-amber-700',
+                                'proximo' => 'bg-orange-50 text-orange-700',
+                                'sem_prazo' => 'bg-amber-50 text-amber-700',
                                 'dentro_prazo' => 'bg-green-50 text-green-700',
                                 default => 'bg-gray-100 text-gray-600',
                             };
                         @endphp
-                        <div>
-                            <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-medium mt-0.5 {{ $corPPBadge }}">
-                                PP: {{ $processo->calculoPP['estadoLabel'] }}
+                        <div class="mt-1">
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium {{ $corPPBadge }}">
+                                <i data-lucide="timer" class="h-2.5 w-2.5"></i>
+                                {{ $processo->calculoPP['estadoLabel'] }}
                             </span>
                         </div>
                     @endif
@@ -82,19 +84,19 @@
                 <span class="text-sm text-gray-600">{{ $processo->recluso->nome_completo }}</span>
                 <span class="text-sm text-gray-600 truncate">{{ $processo->crime_descricao }}</span>
                 <span class="text-sm text-gray-500">{{ $processo->data_abertura->format('d/m/Y') }}</span>
-                <div class="flex items-center gap-1.5 md:justify-end">
-                    <a href="{{ route('processos.show', $processo) }}" class="h-7 w-7 flex items-center justify-center rounded-full bg-blue-500 hover:bg-blue-600 text-white transition-colors" title="Ver">
+                <div class="flex items-center gap-2 md:justify-end">
+                    <a href="{{ route('processos.show', $processo) }}" class="h-8 w-8 flex items-center justify-center rounded-full bg-blue-500 hover:bg-blue-600 text-white transition-colors" title="Ver">
                         <i data-lucide="eye" class="h-3.5 w-3.5"></i>
                     </a>
                     @can('update', $processo)
-                    <a href="{{ route('processos.edit', $processo) }}" class="h-7 w-7 flex items-center justify-center rounded-full bg-amber-400 hover:bg-amber-500 text-white transition-colors" title="Editar">
+                    <a href="{{ route('processos.edit', $processo) }}" class="h-8 w-8 flex items-center justify-center rounded-full bg-amber-400 hover:bg-amber-500 text-white transition-colors" title="Editar">
                         <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
                     </a>
                     @endcan
                     @can('delete', $processo)
                     <form method="POST" action="{{ route('processos.destroy', $processo) }}" onsubmit="return confirm('Eliminar este processo?');">
                         @csrf @method('DELETE')
-                        <button type="submit" class="h-7 w-7 flex items-center justify-center rounded-full bg-red-500 hover:bg-red-600 text-white transition-colors" title="Eliminar">
+                        <button type="submit" class="h-8 w-8 flex items-center justify-center rounded-full bg-red-500 hover:bg-red-600 text-white transition-colors" title="Eliminar">
                             <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
                         </button>
                     </form>
@@ -108,8 +110,109 @@
 
     @if ($processos->hasPages())
         <div class="bg-white rounded-xl border border-gray-200 px-4 py-3">
-            {{ $processos->links() }}
+            {{ $processos->links('pagination.sigep', ['itemLabel' => 'processos']) }}
         </div>
     @endif
 </div>
+
+{{-- Modal: Novo Processo Judicial --}}
+<div id="modal-novo-processo" class="hidden fixed inset-0 z-40 flex items-start sm:items-center justify-center bg-gray-900/40 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white w-full sm:max-w-2xl rounded-2xl shadow-xl flex flex-col max-h-[95vh]">
+        <div class="px-5 sm:px-6 py-4 border-b border-gray-100 flex items-start justify-between shrink-0">
+            <div class="min-w-0">
+                <h2 class="text-base font-semibold text-gray-800">Novo Processo Judicial</h2>
+                <p class="text-xs text-gray-500 mt-0.5">Registe os dados do processo judicial e associe-o ao respetivo recluso.</p>
+            </div>
+            <button type="button" id="btn-fechar-modal-processo" class="h-8 w-8 shrink-0 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors">
+                <i data-lucide="x" class="h-5 w-5"></i>
+            </button>
+        </div>
+
+        <div class="px-5 sm:px-6 py-5 overflow-y-auto">
+            <form method="POST" action="{{ route('processos.store') }}" id="form-novo-processo">
+                @include('processos.partials.form-criacao')
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    const btnAbrir = document.getElementById('btn-abrir-modal-processo');
+    const modal = document.getElementById('modal-novo-processo');
+    const btnFechar = document.getElementById('btn-fechar-modal-processo');
+    const form = document.getElementById('form-novo-processo');
+    if (!btnAbrir || !modal || !form) return;
+
+    let formTocado = false;
+    form.addEventListener('input', () => { formTocado = true; });
+    form.addEventListener('change', () => { formTocado = true; });
+
+    function abrirModal() {
+        modal.classList.remove('hidden');
+        formTocado = false;
+        if (window.lucide) lucide.createIcons();
+    }
+
+    function fecharModalDireto() {
+        modal.classList.add('hidden');
+    }
+
+    // Exposta globalmente: o botao "Cancelar" dentro do partial reutilizado chama isto.
+    window.fecharModalNovoProcesso = fecharModalDireto;
+
+    btnAbrir.addEventListener('click', abrirModal);
+    btnFechar.addEventListener('click', function () {
+        if (formTocado) {
+            if (confirm('Tens a certeza que queres fechar? Os dados preenchidos serão perdidos.')) {
+                fecharModalDireto();
+            }
+        } else {
+            fecharModalDireto();
+        }
+    });
+
+    // Clicar no overlay (fora do cartao) fecha, com confirmacao se ja houver dados preenchidos.
+    modal.addEventListener('click', function (e) {
+        if (e.target !== modal) return;
+        if (formTocado) {
+            if (confirm('Tens a certeza que queres fechar? Os dados preenchidos serão perdidos.')) {
+                fecharModalDireto();
+            }
+        } else {
+            fecharModalDireto();
+        }
+    });
+
+    // Submissao via AJAX: sucesso fecha o modal e recarrega a listagem; erro de validacao
+    // reaproveita 100% o mecanismo tradicional do Laravel (redirect-back com erros + old input).
+    form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const formData = new FormData(form);
+
+        try {
+            const resp = await fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                headers: { 'Accept': 'application/json' },
+                redirect: 'manual',
+            });
+
+            if (resp.type === 'opaqueredirect' || (resp.status >= 300 && resp.status < 400)) {
+                window.location.href = '{{ route('processos.index') }}';
+                return;
+            }
+
+            if (resp.status === 422) {
+                form.submit();
+                return;
+            }
+
+            form.submit();
+        } catch (err) {
+            form.submit();
+        }
+    });
+})();
+</script>
 @endsection
