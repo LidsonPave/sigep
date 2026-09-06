@@ -89,17 +89,18 @@
                         <i data-lucide="eye" class="h-3.5 w-3.5"></i>
                     </a>
                     @can('update', $processo)
-                    <button type="button" class="btn-editar-processo-modal h-8 w-8 flex items-center justify-center rounded-full bg-amber-400 hover:bg-amber-500 text-white transition-colors" title="Editar"
+                    <button type="button"
+                            class="js-btn-editar-processo h-8 w-8 flex items-center justify-center rounded-full bg-amber-400 hover:bg-amber-500 text-white transition-colors" title="Editar"
                             data-url="{{ route('processos.editarModal', $processo) }}"
                             data-nome="{{ $processo->numero_processo }} — {{ $processo->recluso->nome_completo }}">
-                        <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
+                        <i data-lucide="pencil" class="h-3.5 w-3.5 pointer-events-none"></i>
                     </button>
                     @endcan
                     @can('delete', $processo)
                     <form method="POST" action="{{ route('processos.destroy', $processo) }}" onsubmit="return confirm('Eliminar este processo?');">
                         @csrf @method('DELETE')
                         <button type="submit" class="h-8 w-8 flex items-center justify-center rounded-full bg-red-500 hover:bg-red-600 text-white transition-colors" title="Eliminar">
-                            <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+                            <i data-lucide="trash-2" class="h-3.5 w-3.5 pointer-events-none"></i>
                         </button>
                     </form>
                     @endcan
@@ -126,10 +127,9 @@
                 <p class="text-xs text-gray-500 mt-0.5">Registe os dados do processo judicial e associe-o ao respetivo recluso.</p>
             </div>
             <button type="button" id="btn-fechar-modal-processo" class="h-8 w-8 shrink-0 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors">
-                <i data-lucide="x" class="h-5 w-5"></i>
+                <i data-lucide="x" class="h-5 w-5 pointer-events-none"></i>
             </button>
         </div>
-
         <div class="px-5 sm:px-6 py-5 overflow-y-auto">
             <form method="POST" action="{{ route('processos.store') }}" id="form-novo-processo">
                 @include('processos.partials.form-criacao')
@@ -137,87 +137,6 @@
         </div>
     </div>
 </div>
-
-<script>
-(function () {
-    const btnAbrir = document.getElementById('btn-abrir-modal-processo');
-    const modal = document.getElementById('modal-novo-processo');
-    const btnFechar = document.getElementById('btn-fechar-modal-processo');
-    const form = document.getElementById('form-novo-processo');
-    if (!btnAbrir || !modal || !form) return;
-
-    let formTocado = false;
-    form.addEventListener('input', () => { formTocado = true; });
-    form.addEventListener('change', () => { formTocado = true; });
-
-    function abrirModal() {
-        modal.classList.remove('hidden');
-        formTocado = false;
-        if (window.lucide) lucide.createIcons();
-    }
-
-    function fecharModalDireto() {
-        modal.classList.add('hidden');
-    }
-
-    // Exposta globalmente: o botao "Cancelar" dentro do partial reutilizado chama isto.
-    window.fecharModalNovoProcesso = fecharModalDireto;
-
-    btnAbrir.addEventListener('click', abrirModal);
-    btnFechar.addEventListener('click', function () {
-        if (formTocado) {
-            if (confirm('Tens a certeza que queres fechar? Os dados preenchidos serão perdidos.')) {
-                fecharModalDireto();
-            }
-        } else {
-            fecharModalDireto();
-        }
-    });
-
-    // Clicar no overlay (fora do cartao) fecha, com confirmacao se ja houver dados preenchidos.
-    modal.addEventListener('click', function (e) {
-        if (e.target !== modal) return;
-        if (formTocado) {
-            if (confirm('Tens a certeza que queres fechar? Os dados preenchidos serão perdidos.')) {
-                fecharModalDireto();
-            }
-        } else {
-            fecharModalDireto();
-        }
-    });
-
-    // Submissao via AJAX: sucesso fecha o modal e recarrega a listagem; erro de validacao
-    // reaproveita 100% o mecanismo tradicional do Laravel (redirect-back com erros + old input).
-    form.addEventListener('submit', async function (e) {
-        e.preventDefault();
-        const formData = new FormData(form);
-
-        try {
-            const resp = await fetch(form.action, {
-                method: 'POST',
-                body: formData,
-                headers: { 'Accept': 'application/json' },
-                redirect: 'manual',
-            });
-
-            if (resp.type === 'opaqueredirect' || (resp.status >= 300 && resp.status < 400)) {
-                window.location.href = '{{ route('processos.index') }}';
-                return;
-            }
-
-            if (resp.status === 422) {
-                form.submit();
-                return;
-            }
-
-            form.submit();
-        } catch (err) {
-            form.submit();
-        }
-    });
-})();
-</script>
-@endsection
 
 {{-- Modal: Editar Processo Judicial --}}
 <div id="modal-editar-processo" class="hidden fixed inset-0 z-40 flex items-start sm:items-center justify-center bg-gray-900/40 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
@@ -228,7 +147,7 @@
                 <p id="editar-processo-subtitulo" class="text-xs text-gray-500 mt-0.5">&nbsp;</p>
             </div>
             <button type="button" id="btn-fechar-modal-editar" class="h-8 w-8 shrink-0 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors">
-                <i data-lucide="x" class="h-5 w-5"></i>
+                <i data-lucide="x" class="h-5 w-5 pointer-events-none"></i>
             </button>
         </div>
         <div id="editar-processo-corpo" class="px-5 sm:px-6 py-5 overflow-y-auto">
@@ -238,95 +157,140 @@
 </div>
 
 <script>
-(function () {
-    const modal = document.getElementById('modal-editar-processo');
-    const btnFechar = document.getElementById('btn-fechar-modal-editar');
-    const corpo = document.getElementById('editar-processo-corpo');
-    const subtitulo = document.getElementById('editar-processo-subtitulo');
-    if (!modal || !corpo) return;
+document.addEventListener('DOMContentLoaded', function () {
+    // ===== Modal: Novo Processo =====
+    (function () {
+        const btnAbrir = document.getElementById('btn-abrir-modal-processo');
+        const modal = document.getElementById('modal-novo-processo');
+        const btnFechar = document.getElementById('btn-fechar-modal-processo');
+        const form = document.getElementById('form-novo-processo');
+        if (!btnAbrir || !modal || !form) return;
 
-    function fecharModalEditar() {
-        modal.classList.add('hidden');
-        corpo.innerHTML = '<div class="py-10 text-center text-sm text-gray-400">A carregar...</div>';
-    }
+        let formTocado = false;
+        form.addEventListener('input', () => { formTocado = true; });
+        form.addEventListener('change', () => { formTocado = true; });
 
-    btnFechar?.addEventListener('click', fecharModalEditar);
-    modal.addEventListener('click', function (e) {
-        if (e.target === modal) fecharModalEditar();
-    });
-
-    async function abrirModalEditar(url, nomeProcesso) {
-        modal.classList.remove('hidden');
-        if (subtitulo) subtitulo.textContent = nomeProcesso || '';
-        corpo.innerHTML = '<div class="py-10 text-center text-sm text-gray-400">A carregar...</div>';
-
-        try {
-            const resp = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
-            const html = await resp.text();
-            corpo.innerHTML = html;
-            if (window.lucide) lucide.createIcons();
-            if (window.flatpickr) {
-                flatpickr(corpo.querySelectorAll('.data-pt-processo'), { dateFormat: 'Y-m-d', altInput: true, altFormat: 'd/m/Y', maxDate: 'today' });
-            }
-        } catch (err) {
-            corpo.innerHTML = '<div class="py-10 text-center text-sm text-red-500">Não foi possível carregar o formulário. Tenta novamente.</div>';
+        function abrirModal() {
+            modal.classList.remove('hidden');
+            formTocado = false;
         }
-    }
+        function fecharModalDireto() {
+            modal.classList.add('hidden');
+        }
+        window.fecharModalNovoProcesso = fecharModalDireto;
 
-    document.querySelectorAll('.btn-editar-processo-modal').forEach(function (btn) {
-        btn.addEventListener('click', function (e) {
+        btnAbrir.addEventListener('click', abrirModal);
+        btnFechar.addEventListener('click', function () {
+            if (formTocado && !confirm('Tens a certeza que queres fechar? Os dados preenchidos serão perdidos.')) return;
+            fecharModalDireto();
+        });
+        modal.addEventListener('click', function (e) {
+            if (e.target !== modal) return;
+            if (formTocado && !confirm('Tens a certeza que queres fechar? Os dados preenchidos serão perdidos.')) return;
+            fecharModalDireto();
+        });
+
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            try {
+                const resp = await fetch(form.action, {
+                    method: 'POST', body: new FormData(form),
+                    headers: { 'Accept': 'application/json' }, redirect: 'manual',
+                });
+                if (resp.type === 'opaqueredirect' || (resp.status >= 300 && resp.status < 400)) {
+                    window.location.href = '{{ route('processos.index') }}';
+                    return;
+                }
+                form.submit();
+            } catch (err) {
+                form.submit();
+            }
+        });
+    })();
+
+    // ===== Modal: Editar Processo (delegacao de eventos - robusto a ordem de carregamento) =====
+    (function () {
+        const modal = document.getElementById('modal-editar-processo');
+        const btnFechar = document.getElementById('btn-fechar-modal-editar');
+        const corpo = document.getElementById('editar-processo-corpo');
+        const subtitulo = document.getElementById('editar-processo-subtitulo');
+        if (!modal || !corpo) return;
+
+        function fecharModalEditar() {
+            modal.classList.add('hidden');
+            corpo.innerHTML = '<div class="py-10 text-center text-sm text-gray-400">A carregar...</div>';
+        }
+
+        async function abrirModalEditar(url, nome) {
+            modal.classList.remove('hidden');
+            if (subtitulo) subtitulo.textContent = nome || '';
+            corpo.innerHTML = '<div class="py-10 text-center text-sm text-gray-400">A carregar...</div>';
+            try {
+                const resp = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                corpo.innerHTML = await resp.text();
+                if (window.lucide) lucide.createIcons();
+                if (window.flatpickr) {
+                    flatpickr(corpo.querySelectorAll('.data-pt-processo'), { dateFormat: 'Y-m-d', altInput: true, altFormat: 'd/m/Y', maxDate: 'today' });
+                }
+            } catch (err) {
+                corpo.innerHTML = '<div class="py-10 text-center text-sm text-red-500">Não foi possível carregar o formulário. Tenta novamente.</div>';
+            }
+        }
+
+        btnFechar?.addEventListener('click', fecharModalEditar);
+        modal.addEventListener('click', function (e) {
+            if (e.target === modal) fecharModalEditar();
+        });
+
+        // Delegacao: um so listener no documento, funciona independentemente da ordem
+        // em que os botoes .js-btn-editar-processo foram inseridos no DOM.
+        document.addEventListener('click', function (e) {
+            const btn = e.target.closest('.js-btn-editar-processo');
+            if (!btn) return;
             e.preventDefault();
             abrirModalEditar(btn.dataset.url, btn.dataset.nome);
         });
-    });
 
-    corpo.addEventListener('click', function (e) {
-        if (e.target.closest('.processo-form-cancelar-edicao')) {
-            fecharModalEditar();
-        }
-    });
+        corpo.addEventListener('click', function (e) {
+            if (e.target.closest('.processo-form-cancelar-edicao')) fecharModalEditar();
+        });
 
-    corpo.addEventListener('submit', async function (e) {
-        e.preventDefault();
-        const form = e.target;
-        const btnGuardar = form.querySelector('.processo-form-guardar-edicao');
-        const btnTexto = form.querySelector('.processo-form-guardar-edicao-texto');
+        corpo.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const form = e.target;
+            const btnGuardar = form.querySelector('.processo-form-guardar-edicao');
+            const btnTexto = form.querySelector('.processo-form-guardar-edicao-texto');
 
-        form.querySelectorAll('[id^="erro-"]').forEach(function (el) { el.textContent = ''; });
+            form.querySelectorAll('[id^="erro-"]').forEach(el => el.textContent = '');
+            if (btnGuardar) btnGuardar.disabled = true;
+            if (btnTexto) btnTexto.textContent = 'A guardar...';
 
-        if (btnGuardar) btnGuardar.disabled = true;
-        if (btnTexto) btnTexto.textContent = 'A guardar...';
-
-        try {
-            const formData = new FormData(form);
-            const resp = await fetch(form.action, {
-                method: 'POST',
-                body: formData,
-                headers: { 'Accept': 'application/json' },
-                redirect: 'manual',
-            });
-
-            if (resp.type === 'opaqueredirect' || (resp.status >= 300 && resp.status < 400)) {
-                window.location.reload();
-                return;
-            }
-
-            if (resp.status === 422) {
-                const dados = await resp.json();
-                Object.keys(dados.errors || {}).forEach(function (campo) {
-                    const el = form.querySelector('#erro-' + campo);
-                    if (el) el.textContent = dados.errors[campo][0];
+            try {
+                const resp = await fetch(form.action, {
+                    method: 'POST', body: new FormData(form),
+                    headers: { 'Accept': 'application/json' }, redirect: 'manual',
                 });
+                if (resp.type === 'opaqueredirect' || (resp.status >= 300 && resp.status < 400)) {
+                    window.location.reload();
+                    return;
+                }
+                if (resp.status === 422) {
+                    const dados = await resp.json();
+                    Object.keys(dados.errors || {}).forEach(function (campo) {
+                        const el = form.querySelector('#erro-' + campo);
+                        if (el) el.textContent = dados.errors[campo][0];
+                    });
+                    if (btnGuardar) btnGuardar.disabled = false;
+                    if (btnTexto) btnTexto.textContent = 'Guardar';
+                    return;
+                }
+                window.location.reload();
+            } catch (err) {
                 if (btnGuardar) btnGuardar.disabled = false;
                 if (btnTexto) btnTexto.textContent = 'Guardar';
-                return;
             }
-
-            window.location.reload();
-        } catch (err) {
-            if (btnGuardar) btnGuardar.disabled = false;
-            if (btnTexto) btnTexto.textContent = 'Guardar';
-        }
-    });
-})();
+        });
+    })();
+});
 </script>
+@endsection
