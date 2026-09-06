@@ -48,7 +48,7 @@
         </form>
     </div>
 
-    <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+    <div class="space-y-3 md:space-y-0 md:bg-white md:rounded-xl md:border md:border-gray-200 md:overflow-hidden">
         <div class="hidden md:grid md:grid-cols-[130px_1fr_1fr_110px_100px] gap-4 px-4 py-3 bg-gray-50 border-b border-gray-200 text-xs font-medium text-gray-500 uppercase tracking-wide">
             <span>Nº Processo</span>
             <span>Recluso</span>
@@ -58,21 +58,66 @@
         </div>
 
         @forelse ($processos as $processo)
-            <div class="flex flex-col md:grid md:grid-cols-[130px_1fr_1fr_110px_100px] gap-2 md:gap-4 md:items-center px-4 py-3.5 border-b border-gray-100 last:border-0 hover:bg-gray-50/60 transition-colors">
+            @php
+                $corPPBadge = isset($processo->calculoPP) ? match($processo->calculoPP['estado']) {
+                    'vencido' => 'bg-red-50 text-red-700',
+                    'proximo' => 'bg-orange-50 text-orange-700',
+                    'sem_prazo' => 'bg-amber-50 text-amber-700',
+                    'dentro_prazo' => 'bg-green-50 text-green-700',
+                    default => 'bg-gray-100 text-gray-600',
+                } : null;
+            @endphp
+
+            {{-- Cartao mobile --}}
+            <div class="md:hidden bg-white rounded-xl border border-gray-200 p-4">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <a href="{{ route('processos.show', $processo) }}" class="text-sm font-semibold text-gray-800 hover:text-brand-600">
+                            {{ $processo->numero_processo }}
+                        </a>
+                        <p class="text-xs text-gray-500 mt-0.5">{{ $processo->recluso->nome_completo }}</p>
+                    </div>
+                    @if ($corPPBadge)
+                        <span class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium {{ $corPPBadge }}">
+                            <i data-lucide="timer" class="h-2.5 w-2.5"></i>
+                            {{ $processo->calculoPP['estadoLabel'] }}
+                        </span>
+                    @endif
+                </div>
+                <p class="text-sm text-gray-600 mt-2">{{ $processo->crime_descricao }}</p>
+                <div class="flex items-center justify-between mt-3 pt-3 border-t border-gray-50">
+                    <span class="text-xs text-gray-400">{{ $processo->data_abertura->format('d/m/Y') }}</span>
+                    <div class="flex items-center gap-2">
+                        <a href="{{ route('processos.show', $processo) }}" class="h-8 w-8 flex items-center justify-center rounded-full bg-blue-500 hover:bg-blue-600 text-white transition-colors" title="Ver">
+                            <i data-lucide="eye" class="h-3.5 w-3.5 pointer-events-none"></i>
+                        </a>
+                        @can('update', $processo)
+                        <button type="button"
+                                class="js-btn-editar-processo h-8 w-8 flex items-center justify-center rounded-full bg-amber-400 hover:bg-amber-500 text-white transition-colors" title="Editar"
+                                data-url="{{ route('processos.editarModal', $processo) }}"
+                                data-nome="{{ $processo->numero_processo }} — {{ $processo->recluso->nome_completo }}">
+                            <i data-lucide="pencil" class="h-3.5 w-3.5 pointer-events-none"></i>
+                        </button>
+                        @endcan
+                        @can('delete', $processo)
+                        <form method="POST" action="{{ route('processos.destroy', $processo) }}" onsubmit="return confirm('Eliminar este processo?');">
+                            @csrf @method('DELETE')
+                            <button type="submit" class="h-8 w-8 flex items-center justify-center rounded-full bg-red-500 hover:bg-red-600 text-white transition-colors" title="Eliminar">
+                                <i data-lucide="trash-2" class="h-3.5 w-3.5 pointer-events-none"></i>
+                            </button>
+                        </form>
+                        @endcan
+                    </div>
+                </div>
+            </div>
+
+            {{-- Linha desktop --}}
+            <div class="hidden md:grid md:grid-cols-[130px_1fr_1fr_110px_100px] gap-4 items-center px-4 py-3.5 border-b border-gray-100 last:border-0 hover:bg-gray-50/60 transition-colors">
                 <div>
                     <a href="{{ route('processos.show', $processo) }}" class="text-sm font-medium text-gray-800 hover:text-brand-600">
                         {{ $processo->numero_processo }}
                     </a>
-                    @if (isset($processo->calculoPP))
-                        @php
-                            $corPPBadge = match($processo->calculoPP['estado']) {
-                                'vencido' => 'bg-red-50 text-red-700',
-                                'proximo' => 'bg-orange-50 text-orange-700',
-                                'sem_prazo' => 'bg-amber-50 text-amber-700',
-                                'dentro_prazo' => 'bg-green-50 text-green-700',
-                                default => 'bg-gray-100 text-gray-600',
-                            };
-                        @endphp
+                    @if ($corPPBadge)
                         <div class="mt-1">
                             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium {{ $corPPBadge }}">
                                 <i data-lucide="timer" class="h-2.5 w-2.5"></i>
@@ -84,9 +129,9 @@
                 <span class="text-sm text-gray-600">{{ $processo->recluso->nome_completo }}</span>
                 <span class="text-sm text-gray-600 truncate">{{ $processo->crime_descricao }}</span>
                 <span class="text-sm text-gray-500">{{ $processo->data_abertura->format('d/m/Y') }}</span>
-                <div class="flex items-center gap-2 md:justify-end">
+                <div class="flex items-center gap-2 justify-end">
                     <a href="{{ route('processos.show', $processo) }}" class="h-8 w-8 flex items-center justify-center rounded-full bg-blue-500 hover:bg-blue-600 text-white transition-colors" title="Ver">
-                        <i data-lucide="eye" class="h-3.5 w-3.5"></i>
+                        <i data-lucide="eye" class="h-3.5 w-3.5 pointer-events-none"></i>
                     </a>
                     @can('update', $processo)
                     <button type="button"
@@ -107,7 +152,7 @@
                 </div>
             </div>
         @empty
-            <div class="px-4 py-12 text-center text-sm text-gray-500">Nenhum processo judicial encontrado.</div>
+            <div class="px-4 py-12 text-center text-sm text-gray-500 bg-white rounded-xl border border-gray-200 md:border-0 md:bg-transparent">Nenhum processo judicial encontrado.</div>
         @endforelse
     </div>
 
@@ -158,7 +203,6 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    // ===== Modal: Novo Processo =====
     (function () {
         const btnAbrir = document.getElementById('btn-abrir-modal-processo');
         const modal = document.getElementById('modal-novo-processo');
@@ -208,7 +252,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     })();
 
-    // ===== Modal: Editar Processo (delegacao de eventos - robusto a ordem de carregamento) =====
     (function () {
         const modal = document.getElementById('modal-editar-processo');
         const btnFechar = document.getElementById('btn-fechar-modal-editar');
@@ -242,8 +285,6 @@ document.addEventListener('DOMContentLoaded', function () {
             if (e.target === modal) fecharModalEditar();
         });
 
-        // Delegacao: um so listener no documento, funciona independentemente da ordem
-        // em que os botoes .js-btn-editar-processo foram inseridos no DOM.
         document.addEventListener('click', function (e) {
             const btn = e.target.closest('.js-btn-editar-processo');
             if (!btn) return;
