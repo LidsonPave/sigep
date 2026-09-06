@@ -23,7 +23,7 @@
                 </span>
             </button>
 
-            <div id="bell-dropdown" class="hidden absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-xl border border-gray-200 shadow-lg overflow-hidden z-30">
+            <div id="bell-dropdown" class="hidden fixed sm:absolute left-1/2 sm:left-auto -translate-x-1/2 sm:translate-x-0 right-auto sm:right-0 top-16 sm:top-auto sm:mt-2 w-[calc(100vw-1.5rem)] sm:w-80 max-w-sm bg-white rounded-xl border border-gray-200 shadow-lg overflow-hidden z-30">
                 <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between bg-gray-50/60">
                     <p class="text-sm font-semibold text-gray-800">Alertas</p>
                     <span class="text-xs text-gray-500">{{ $alertasCount }} pendente(s)</span>
