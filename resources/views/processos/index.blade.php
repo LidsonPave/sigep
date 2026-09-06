@@ -89,9 +89,11 @@
                         <i data-lucide="eye" class="h-3.5 w-3.5"></i>
                     </a>
                     @can('update', $processo)
-                    <a href="{{ route('processos.edit', $processo) }}" class="h-8 w-8 flex items-center justify-center rounded-full bg-amber-400 hover:bg-amber-500 text-white transition-colors" title="Editar">
+                    <button type="button" class="btn-editar-processo-modal h-8 w-8 flex items-center justify-center rounded-full bg-amber-400 hover:bg-amber-500 text-white transition-colors" title="Editar"
+                            data-url="{{ route('processos.editarModal', $processo) }}"
+                            data-nome="{{ $processo->numero_processo }} — {{ $processo->recluso->nome_completo }}">
                         <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
-                    </a>
+                    </button>
                     @endcan
                     @can('delete', $processo)
                     <form method="POST" action="{{ route('processos.destroy', $processo) }}" onsubmit="return confirm('Eliminar este processo?');">
@@ -216,3 +218,115 @@
 })();
 </script>
 @endsection
+
+{{-- Modal: Editar Processo Judicial --}}
+<div id="modal-editar-processo" class="hidden fixed inset-0 z-40 flex items-start sm:items-center justify-center bg-gray-900/40 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white w-full sm:max-w-2xl rounded-2xl shadow-xl flex flex-col max-h-[95vh]">
+        <div class="px-5 sm:px-6 py-4 border-b border-gray-100 flex items-start justify-between shrink-0">
+            <div class="min-w-0">
+                <h2 class="text-base font-semibold text-gray-800">Editar Processo Judicial</h2>
+                <p id="editar-processo-subtitulo" class="text-xs text-gray-500 mt-0.5">&nbsp;</p>
+            </div>
+            <button type="button" id="btn-fechar-modal-editar" class="h-8 w-8 shrink-0 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors">
+                <i data-lucide="x" class="h-5 w-5"></i>
+            </button>
+        </div>
+        <div id="editar-processo-corpo" class="px-5 sm:px-6 py-5 overflow-y-auto">
+            <div class="py-10 text-center text-sm text-gray-400">A carregar...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    const modal = document.getElementById('modal-editar-processo');
+    const btnFechar = document.getElementById('btn-fechar-modal-editar');
+    const corpo = document.getElementById('editar-processo-corpo');
+    const subtitulo = document.getElementById('editar-processo-subtitulo');
+    if (!modal || !corpo) return;
+
+    function fecharModalEditar() {
+        modal.classList.add('hidden');
+        corpo.innerHTML = '<div class="py-10 text-center text-sm text-gray-400">A carregar...</div>';
+    }
+
+    btnFechar?.addEventListener('click', fecharModalEditar);
+    modal.addEventListener('click', function (e) {
+        if (e.target === modal) fecharModalEditar();
+    });
+
+    async function abrirModalEditar(url, nomeProcesso) {
+        modal.classList.remove('hidden');
+        if (subtitulo) subtitulo.textContent = nomeProcesso || '';
+        corpo.innerHTML = '<div class="py-10 text-center text-sm text-gray-400">A carregar...</div>';
+
+        try {
+            const resp = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+            const html = await resp.text();
+            corpo.innerHTML = html;
+            if (window.lucide) lucide.createIcons();
+            if (window.flatpickr) {
+                flatpickr(corpo.querySelectorAll('.data-pt-processo'), { dateFormat: 'Y-m-d', altInput: true, altFormat: 'd/m/Y', maxDate: 'today' });
+            }
+        } catch (err) {
+            corpo.innerHTML = '<div class="py-10 text-center text-sm text-red-500">Não foi possível carregar o formulário. Tenta novamente.</div>';
+        }
+    }
+
+    document.querySelectorAll('.btn-editar-processo-modal').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            abrirModalEditar(btn.dataset.url, btn.dataset.nome);
+        });
+    });
+
+    corpo.addEventListener('click', function (e) {
+        if (e.target.closest('.processo-form-cancelar-edicao')) {
+            fecharModalEditar();
+        }
+    });
+
+    corpo.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const form = e.target;
+        const btnGuardar = form.querySelector('.processo-form-guardar-edicao');
+        const btnTexto = form.querySelector('.processo-form-guardar-edicao-texto');
+
+        form.querySelectorAll('[id^="erro-"]').forEach(function (el) { el.textContent = ''; });
+
+        if (btnGuardar) btnGuardar.disabled = true;
+        if (btnTexto) btnTexto.textContent = 'A guardar...';
+
+        try {
+            const formData = new FormData(form);
+            const resp = await fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                headers: { 'Accept': 'application/json' },
+                redirect: 'manual',
+            });
+
+            if (resp.type === 'opaqueredirect' || (resp.status >= 300 && resp.status < 400)) {
+                window.location.reload();
+                return;
+            }
+
+            if (resp.status === 422) {
+                const dados = await resp.json();
+                Object.keys(dados.errors || {}).forEach(function (campo) {
+                    const el = form.querySelector('#erro-' + campo);
+                    if (el) el.textContent = dados.errors[campo][0];
+                });
+                if (btnGuardar) btnGuardar.disabled = false;
+                if (btnTexto) btnTexto.textContent = 'Guardar';
+                return;
+            }
+
+            window.location.reload();
+        } catch (err) {
+            if (btnGuardar) btnGuardar.disabled = false;
+            if (btnTexto) btnTexto.textContent = 'Guardar';
+        }
+    });
+})();
+</script>

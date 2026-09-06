@@ -27,8 +27,8 @@
            class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm mt-2 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 {{ old('crime_outro', $processo->crime_outro ?? null) ? '' : 'hidden' }}"
            {{ old('crime_outro', $processo->crime_outro ?? null) ? '' : 'disabled' }}>
 
-    @error('crime_id')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
-    @error('crime_outro')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+    <p id="erro-crime_id">@error('crime_id')<span class="text-xs text-red-600 mt-1 block">{{ $message }}</span>@enderror</p>
+    <p id="erro-crime_outro">@error('crime_outro')<span class="text-xs text-red-600 mt-1 block">{{ $message }}</span>@enderror</p>
 </div>
 
 <script>

@@ -63,6 +63,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/processos/criar', [ProcessoJudicialController::class, 'create'])->name('processos.create');
         Route::post('/processos', [ProcessoJudicialController::class, 'store'])->name('processos.store');
         Route::get('/processos/{processo}/editar', [ProcessoJudicialController::class, 'edit'])->name('processos.edit');
+        Route::get('/processos/{processo}/editar-modal', [ProcessoJudicialController::class, 'editarModal'])->name('processos.editarModal');
         Route::put('/processos/{processo}', [ProcessoJudicialController::class, 'update'])->name('processos.update');
         Route::post('/processos/{processo}/alterar-situacao', [ProcessoJudicialController::class, 'alterarSituacao'])->name('processos.alterarSituacao');
         Route::get('/processos/{processo}/alterar-situacao', function (\App\Models\ProcessoJudicial $processo) {

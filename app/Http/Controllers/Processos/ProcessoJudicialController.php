@@ -189,6 +189,19 @@ class ProcessoJudicialController extends Controller
         return view('processos.edit', compact('processo', 'crimes'));
     }
 
+    /**
+     * Devolve so o fragmento do formulario de edicao, para o modal na listagem injetar via JS.
+     * Nao altera nenhuma regra de negocio: mesma autorizacao, mesmos dados do metodo edit() normal.
+     */
+    public function editarModal(ProcessoJudicial $processo): View
+    {
+        $this->authorize('update', $processo);
+
+        $crimes = Crime::orderBy('nome')->get();
+
+        return view('processos.partials.form-edicao-fragmento', compact('processo', 'crimes'));
+    }
+
     public function update(ProcessoJudicialRequest $request, ProcessoJudicial $processo): RedirectResponse
     {
         $this->authorize('update', $processo);
