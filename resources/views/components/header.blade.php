@@ -6,63 +6,66 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
         </button>
-        <div>
-            <p class="text-sm font-medium text-gray-800">@yield('page-title', 'Dashboard')</p>
-            <p class="text-xs text-gray-400">@yield('breadcrumb', 'SIGEP')</p>
+        <div class="min-w-0">
+            <p class="text-base font-semibold text-gray-800 leading-tight truncate">@yield('page-title', 'Dashboard')</p>
+            <p class="text-xs text-gray-400 mt-0.5 truncate">@yield('breadcrumb', 'SIGEP')</p>
         </div>
     </div>
 
-    <div class="flex items-center gap-1">
+    <div class="flex items-center gap-1.5 sm:gap-2">
         @can('consultar')
         <div class="relative">
-            <button id="bell-toggle" type="button" class="relative inline-flex items-center justify-center h-9 w-9 rounded-full hover:bg-gray-50 transition-colors">
+            <button id="bell-toggle" type="button" class="relative inline-flex items-center justify-center h-10 w-10 rounded-full hover:bg-gray-50 transition-colors">
                 <span class="sr-only">Alertas</span>
                 <i data-lucide="bell" class="h-5 w-5 text-gray-500"></i>
-                <span id="bell-badge" class="absolute -top-0.5 -right-0.5 h-4 min-w-[16px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center {{ $alertasCount > 0 ? '' : 'hidden' }}">
+                <span id="bell-badge" class="absolute top-1 right-1 h-4 min-w-[16px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white {{ $alertasCount > 0 ? '' : 'hidden' }}">
                     {{ $alertasCount > 99 ? '99+' : $alertasCount }}
                 </span>
             </button>
 
-            <div id="bell-dropdown" class="hidden absolute right-0 mt-2 w-72 bg-white rounded-lg border border-gray-200 shadow-lg py-1.5 z-30">
-                <div class="px-3.5 py-2 border-b border-gray-100 flex items-center justify-between">
-                    <p class="text-sm font-semibold text-gray-700">Alertas</p>
-                    <span class="text-xs text-gray-400">{{ $alertasCount }} pendente(s)</span>
+            <div id="bell-dropdown" class="hidden absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-xl border border-gray-200 shadow-lg overflow-hidden z-30">
+                <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between bg-gray-50/60">
+                    <p class="text-sm font-semibold text-gray-800">Alertas</p>
+                    <span class="text-xs text-gray-500">{{ $alertasCount }} pendente(s)</span>
                 </div>
 
-                @forelse ($alertasRecentes as $pp)
-                    @php
-                        $corAlertaSino = match($pp->calculo['estado']) {
-                            'vencido' => 'bg-red-500',
-                            'proximo' => 'bg-orange-500',
-                            default => 'bg-amber-400',
-                        };
-                    @endphp
-                    <a href="{{ route('prisao-preventiva.show', $pp) }}" class="flex items-start gap-2.5 px-3.5 py-2 hover:bg-gray-50 transition-colors">
-                        <span class="h-2 w-2 rounded-full {{ $corAlertaSino }} mt-1.5 shrink-0"></span>
-                        <div class="min-w-0">
-                            <p class="text-sm text-gray-700 truncate">{{ $pp->processo->recluso->nome_completo }}</p>
-                            <p class="text-xs text-gray-400 truncate">{{ $pp->calculo['estadoLabel'] }}</p>
-                        </div>
-                    </a>
-                @empty
-                    <div class="px-3.5 py-4 text-center text-sm text-gray-400">Sem alertas pendentes.</div>
-                @endforelse
+                <div class="max-h-80 overflow-y-auto">
+                    @forelse ($alertasRecentes as $pp)
+                        @php
+                            $corAlertaSino = match($pp->calculo['estado']) {
+                                'vencido' => 'bg-red-50 text-red-700',
+                                'proximo' => 'bg-orange-50 text-orange-700',
+                                default => 'bg-amber-50 text-amber-700',
+                            };
+                        @endphp
+                        <a href="{{ route('prisao-preventiva.show', $pp) }}" class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-gray-50 transition-colors border-b border-gray-50 last:border-0">
+                            <div class="min-w-0">
+                                <p class="text-sm font-medium text-gray-800 truncate">{{ $pp->processo->recluso->nome_completo }}</p>
+                                <p class="text-xs text-gray-400 truncate">{{ $pp->processo->numero_processo }}</p>
+                            </div>
+                            <span class="inline-flex shrink-0 items-center px-2 py-0.5 rounded-full text-[11px] font-medium {{ $corAlertaSino }}">
+                                {{ $pp->calculo['estadoLabel'] }}
+                            </span>
+                        </a>
+                    @empty
+                        <div class="px-4 py-6 text-center text-sm text-gray-400">Sem alertas pendentes.</div>
+                    @endforelse
+                </div>
 
-                <div class="px-3.5 pt-1.5 mt-1 border-t border-gray-100">
-                    <a href="{{ route('alertas.index') }}" class="block text-center text-sm text-brand-600 hover:text-brand-700 font-medium py-1.5">
+                <div class="px-4 py-2.5 border-t border-gray-100 bg-gray-50/60">
+                    <a href="{{ route('alertas.index') }}" class="flex items-center justify-center gap-1.5 text-sm text-brand-600 hover:text-brand-700 font-medium py-1">
                         Ver todos os alertas
+                        <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
                     </a>
                 </div>
             </div>
         </div>
         @endcan
 
+        <div class="h-8 w-px bg-gray-200 hidden sm:block"></div>
+
         <div class="relative">
-            <button id="user-menu-toggle" type="button" class="flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-gray-50 transition-colors">
-                <div class="hidden sm:block text-right">
-                    <p class="text-sm font-medium text-gray-700">{{ auth()->user()->name ?? 'Utilizador' }}</p>
-                    <p class="text-xs text-gray-400">{{ auth()->user()->role?->nome ?? 'Perfil' }}</p>
-                </div>
+            <button id="user-menu-toggle" type="button" class="flex items-center gap-2.5 rounded-lg pl-1 pr-2 py-1 hover:bg-gray-50 transition-colors">
                 @if (auth()->user()?->foto)
                     <img src="{{ Storage::url(auth()->user()->foto) }}" class="h-9 w-9 rounded-full object-cover shrink-0">
                 @else
@@ -70,17 +73,30 @@
                         {{ auth()->user() ? strtoupper(substr(auth()->user()->name,0,1)) : 'U' }}
                     </div>
                 @endif
+                <div class="hidden sm:block text-left">
+                    <p class="text-sm font-medium text-gray-700 leading-tight">{{ auth()->user()->name ?? 'Utilizador' }}</p>
+                    <p class="text-xs text-gray-400 leading-tight">{{ auth()->user()->role?->nome ?? 'Perfil' }}</p>
+                </div>
                 <i data-lucide="chevron-down" class="hidden sm:block h-4 w-4 text-gray-400"></i>
             </button>
 
-            <div id="user-menu-dropdown" class="hidden absolute right-0 mt-2 w-52 bg-white rounded-lg border border-gray-200 shadow-lg py-1.5 z-30">
-                <div class="px-3.5 py-2 border-b border-gray-100 sm:hidden">
-                    <p class="text-sm font-medium text-gray-700">{{ auth()->user()->name ?? 'Utilizador' }}</p>
-                    <p class="text-xs text-gray-400">{{ auth()->user()->role?->nome ?? 'Perfil' }}</p>
+            <div id="user-menu-dropdown" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-xl border border-gray-200 shadow-lg overflow-hidden z-30">
+                <div class="px-4 py-3.5 border-b border-gray-100 bg-gray-50/60 flex items-center gap-3">
+                    @if (auth()->user()?->foto)
+                        <img src="{{ Storage::url(auth()->user()->foto) }}" class="h-10 w-10 rounded-full object-cover shrink-0">
+                    @else
+                        <div class="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 text-sm font-medium shrink-0">
+                            {{ auth()->user() ? strtoupper(substr(auth()->user()->name,0,1)) : 'U' }}
+                        </div>
+                    @endif
+                    <div class="min-w-0">
+                        <p class="text-sm font-medium text-gray-800 truncate">{{ auth()->user()->name ?? 'Utilizador' }}</p>
+                        <p class="text-xs text-gray-500 truncate">{{ auth()->user()->role?->nome ?? 'Perfil' }}</p>
+                    </div>
                 </div>
-                <form method="POST" action="{{ route('logout') }}">
+                <form method="POST" action="{{ route('logout') }}" class="py-1.5">
                     @csrf
-                    <button type="submit" class="w-full flex items-center gap-2.5 px-3.5 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">
+                    <button type="submit" class="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">
                         <i data-lucide="log-out" class="h-4 w-4"></i>
                         Sair
                     </button>
@@ -125,7 +141,6 @@
         badge.classList.add('hidden');
     }
 
-    // Ao carregar a pagina: se a contagem actual (do servidor) for igual a ultima vista POR ESTE utilizador, mantem escondido.
     if (badge && !badge.classList.contains('hidden')) {
         const visto = localStorage.getItem(CHAVE_VISTO);
         if (visto !== null && visto === badge.textContent.trim()) {
@@ -149,8 +164,6 @@
         });
     }
 
-    // Verificar em CADA carregamento de pagina (nao so no login) se ha alertas criticos novos
-    // desde a ultima vez que este utilizador foi avisado, e mostrar toast se sim.
     (function verificarNoCarregamento() {
         const vencidosAgora = {{ $alertasVencidosCount }};
         const ultimoAvisado = localStorage.getItem(CHAVE_TOAST_VENCIDOS);
