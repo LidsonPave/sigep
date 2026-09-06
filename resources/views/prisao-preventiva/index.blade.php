@@ -7,27 +7,51 @@
 @section('content')
 <div class="space-y-4">
     <div>
-        <h1 class="text-lg font-semibold text-gray-800">Prisão Preventiva</h1>
-        <p class="text-sm text-gray-500">{{ $registos->count() }} processo(s) em acompanhamento</p>
+        <h1 class="text-xl font-bold text-gray-900">Prisão Preventiva</h1>
+        <p class="text-sm text-gray-500 mt-0.5">{{ $registos->count() }} processo(s) em acompanhamento</p>
     </div>
 
-    <div class="flex flex-wrap gap-2">
-        @php
-            $contagens = ['vencido' => 0, 'proximo' => 0, 'dentro_prazo' => 0, 'sem_prazo' => 0];
-            foreach ($registos as $r) { $contagens[$r->calculo['estado']] = ($contagens[$r->calculo['estado']] ?? 0) + 1; }
-        @endphp
-        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-red-50 text-red-700">
-            <i data-lucide="alert-circle" class="h-3.5 w-3.5"></i> {{ $contagens['vencido'] }} Vencido(s)
-        </span>
-        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-50 text-amber-700">
-            <i data-lucide="alert-triangle" class="h-3.5 w-3.5"></i> {{ $contagens['proximo'] }} Próximo(s)
-        </span>
-        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-green-50 text-green-700">
-            <i data-lucide="check-circle" class="h-3.5 w-3.5"></i> {{ $contagens['dentro_prazo'] }} Dentro do Prazo
-        </span>
-        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-gray-100 text-gray-600">
-            <i data-lucide="info" class="h-3.5 w-3.5"></i> {{ $contagens['sem_prazo'] }} Sem Prazo
-        </span>
+    @php
+        $contagens = ['vencido' => 0, 'proximo' => 0, 'dentro_prazo' => 0, 'sem_prazo' => 0];
+        foreach ($registos as $r) { $contagens[$r->calculo['estado']] = ($contagens[$r->calculo['estado']] ?? 0) + 1; }
+    @endphp
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white rounded-xl border border-gray-200 p-3.5 flex items-center gap-3">
+            <div class="h-10 w-10 rounded-full bg-red-50 flex items-center justify-center shrink-0">
+                <i data-lucide="alert-circle" class="h-5 w-5 text-red-600"></i>
+            </div>
+            <div class="min-w-0">
+                <p class="text-xl font-bold text-gray-900 leading-none">{{ $contagens['vencido'] }}</p>
+                <p class="text-xs text-gray-500 mt-1 truncate">Vencido(s)</p>
+            </div>
+        </div>
+        <div class="bg-white rounded-xl border border-gray-200 p-3.5 flex items-center gap-3">
+            <div class="h-10 w-10 rounded-full bg-orange-50 flex items-center justify-center shrink-0">
+                <i data-lucide="alert-triangle" class="h-5 w-5 text-orange-600"></i>
+            </div>
+            <div class="min-w-0">
+                <p class="text-xl font-bold text-gray-900 leading-none">{{ $contagens['proximo'] }}</p>
+                <p class="text-xs text-gray-500 mt-1 truncate">Próximo(s)</p>
+            </div>
+        </div>
+        <div class="bg-white rounded-xl border border-gray-200 p-3.5 flex items-center gap-3">
+            <div class="h-10 w-10 rounded-full bg-green-50 flex items-center justify-center shrink-0">
+                <i data-lucide="check-circle" class="h-5 w-5 text-green-600"></i>
+            </div>
+            <div class="min-w-0">
+                <p class="text-xl font-bold text-gray-900 leading-none">{{ $contagens['dentro_prazo'] }}</p>
+                <p class="text-xs text-gray-500 mt-1 truncate">Dentro do Prazo</p>
+            </div>
+        </div>
+        <div class="bg-white rounded-xl border border-gray-200 p-3.5 flex items-center gap-3">
+            <div class="h-10 w-10 rounded-full bg-amber-50 flex items-center justify-center shrink-0">
+                <i data-lucide="info" class="h-5 w-5 text-amber-600"></i>
+            </div>
+            <div class="min-w-0">
+                <p class="text-xl font-bold text-gray-900 leading-none">{{ $contagens['sem_prazo'] }}</p>
+                <p class="text-xs text-gray-500 mt-1 truncate">Sem Prazo</p>
+            </div>
+        </div>
     </div>
 
     <div class="bg-white rounded-xl border border-gray-200 p-4">
@@ -35,70 +59,71 @@
             <div class="relative flex-1">
                 <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"></i>
                 <input type="text" name="q" value="{{ request('q') }}" placeholder="Pesquisar por nome do recluso..."
-                       class="w-full rounded-lg border border-gray-300 pl-10 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                       class="w-full rounded-lg border border-gray-300 pl-10 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
             </div>
-            <select name="estado" class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+            <select name="estado" class="rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
                 <option value="">Todos os estados</option>
                 <option value="vencido" {{ request('estado') === 'vencido' ? 'selected' : '' }}>Vencido</option>
                 <option value="proximo" {{ request('estado') === 'proximo' ? 'selected' : '' }}>Próximo do Vencimento</option>
                 <option value="dentro_prazo" {{ request('estado') === 'dentro_prazo' ? 'selected' : '' }}>Dentro do Prazo</option>
                 <option value="sem_prazo" {{ request('estado') === 'sem_prazo' ? 'selected' : '' }}>Sem Prazo Definido</option>
             </select>
-            <button type="submit" class="inline-flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-4 py-2 rounded-lg transition-colors">
+            <button type="submit" class="inline-flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-4 py-2.5 rounded-lg transition-colors min-h-[44px]">
                 <i data-lucide="filter" class="h-4 w-4"></i> Filtrar
             </button>
         </form>
     </div>
 
-    <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <div class="hidden lg:grid lg:grid-cols-[1.3fr_1fr_1.2fr_100px_150px_90px] gap-4 px-4 py-3 bg-gray-50 border-b border-gray-200 text-xs font-medium text-gray-500 uppercase tracking-wide">
-            <span>Recluso / Processo</span>
-            <span>Acusação / Crime</span>
-            <span>Fase Atual</span>
-            <span>Início</span>
-            <span>Estado</span>
-            <span class="text-right">Ações</span>
+    @if ($registos->isEmpty())
+        <div class="bg-white rounded-xl border border-gray-200 px-4 py-12 text-center text-sm text-gray-500">
+            Nenhum processo em acompanhamento ainda.<br>
+            <span class="text-xs text-gray-400">Abre um Processo Judicial e usa "Iniciar Acompanhamento de Prisão Preventiva".</span>
         </div>
+    @else
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            @foreach ($registos as $pp)
+                @php
+                    $corBadge = match($pp->calculo['estado']) {
+                        'vencido' => 'bg-red-50 text-red-700',
+                        'proximo' => 'bg-orange-50 text-orange-700',
+                        'dentro_prazo' => 'bg-green-50 text-green-700',
+                        default => 'bg-amber-50 text-amber-700',
+                    };
+                    $corFaixa = match($pp->calculo['estado']) {
+                        'vencido' => 'bg-red-500',
+                        'proximo' => 'bg-orange-500',
+                        'dentro_prazo' => 'bg-green-500',
+                        default => 'bg-amber-400',
+                    };
+                @endphp
+                <a href="{{ route('prisao-preventiva.show', $pp) }}"
+                   class="group flex bg-white rounded-xl border border-gray-200 overflow-hidden hover:shadow-md hover:border-gray-300 transition-all">
+                    <div class="w-1.5 shrink-0 {{ $corFaixa }}"></div>
+                    <div class="flex-1 p-4 min-w-0">
+                        <div class="flex items-start justify-between gap-2">
+                            <h3 class="text-base font-semibold text-gray-900 truncate">{{ $pp->processo->recluso->nome_completo }}</h3>
+                            <i data-lucide="chevron-right" class="h-4 w-4 text-gray-300 group-hover:text-gray-500 shrink-0 mt-1 transition-colors"></i>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-0.5 truncate">{{ $pp->processo->numero_processo }} &middot; {{ $pp->processo->crime_descricao }}</p>
 
-        @forelse ($registos as $pp)
-            @php
-                $corBadge = match($pp->calculo['estado']) {
-                    'vencido' => 'bg-red-50 text-red-700',
-                    'proximo' => 'bg-amber-50 text-amber-700',
-                    'dentro_prazo' => 'bg-green-50 text-green-700',
-                    default => 'bg-gray-100 text-gray-600',
-                };
-                $corFaixa = match($pp->calculo['estado']) {
-                    'vencido' => 'bg-red-500',
-                    'proximo' => 'bg-amber-500',
-                    'dentro_prazo' => 'bg-green-500',
-                    default => 'bg-gray-300',
-                };
-            @endphp
-            <a href="{{ route('prisao-preventiva.show', $pp) }}" class="flex border-b border-gray-100 last:border-0 hover:bg-gray-50/60 transition-colors">
-                <div class="w-1 shrink-0 {{ $corFaixa }}"></div>
-                <div class="flex-1 flex flex-col lg:grid lg:grid-cols-[1.3fr_1fr_1.2fr_100px_150px_90px] gap-1 lg:gap-4 lg:items-center px-4 py-3">
-                    <div>
-                        <p class="text-sm font-medium text-gray-800">{{ $pp->processo->recluso->nome_completo }}</p>
-                        <p class="text-xs text-gray-400">{{ $pp->processo->numero_processo }}</p>
+                        <div class="flex items-center gap-1.5 mt-3 text-xs text-gray-600">
+                            <i data-lucide="git-branch" class="h-3.5 w-3.5 text-gray-400 shrink-0"></i>
+                            <span class="truncate">{{ $pp->calculo['fase'] }}</span>
+                        </div>
+
+                        <div class="flex items-center justify-between mt-3 pt-3 border-t border-gray-50">
+                            <span class="inline-flex items-center gap-1 text-xs text-gray-400">
+                                <i data-lucide="calendar" class="h-3.5 w-3.5"></i>
+                                {{ $pp->data_inicio->format('d/m/Y') }}
+                            </span>
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold {{ $corBadge }}">
+                                {{ $pp->calculo['estadoLabel'] }}
+                            </span>
+                        </div>
                     </div>
-                    <p class="text-sm text-gray-600">{{ $pp->processo->crime_descricao }}</p>
-                    <p class="text-sm text-gray-600">{{ $pp->calculo['fase'] }}</p>
-                    <p class="text-sm text-gray-500">{{ $pp->data_inicio->format('d/m/Y') }}</p>
-                    <span class="inline-flex w-fit items-center px-2.5 py-1 rounded-full text-xs font-medium {{ $corBadge }}">
-                        {{ $pp->calculo['estadoLabel'] }}
-                    </span>
-                    <div class="hidden lg:flex justify-end">
-                        <i data-lucide="chevron-right" class="h-4 w-4 text-gray-300"></i>
-                    </div>
-                </div>
-            </a>
-        @empty
-            <div class="px-4 py-12 text-center text-sm text-gray-500">
-                Nenhum processo em acompanhamento ainda.<br>
-                <span class="text-xs text-gray-400">Abre um Processo Judicial e usa "Iniciar Acompanhamento de Prisão Preventiva".</span>
-            </div>
-        @endforelse
-    </div>
+                </a>
+            @endforeach
+        </div>
+    @endif
 </div>
 @endsection
