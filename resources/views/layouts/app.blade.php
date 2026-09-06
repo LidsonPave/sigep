@@ -7,7 +7,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="h-full font-sans antialiased text-gray-800">
-    <div class="min-h-screen flex">
+    <div class="flex lg:min-h-screen">
         @include('components.sidebar')
 
         <div class="flex-1 flex flex-col min-w-0">
