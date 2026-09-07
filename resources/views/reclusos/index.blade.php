@@ -179,7 +179,7 @@
 </div>
 
 {{-- Modal: Novo Recluso --}}
-<div id="modal-novo-recluso" class="{{ $errors->any() ? '' : 'hidden' }} fixed inset-0 z-40 flex items-center justify-center bg-gray-900/40 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+<div id="modal-novo-recluso" class="{{ $errors->any() ? '' : 'hidden' }} fixed inset-0 z-40 flex items-start sm:items-center justify-center bg-gray-900/40 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
     <div class="bg-white w-full sm:max-w-3xl rounded-2xl shadow-xl flex flex-col max-h-[95vh]">
         <div class="px-5 sm:px-6 py-4 border-b border-gray-100 flex items-start justify-between shrink-0">
             <div class="min-w-0">
@@ -206,7 +206,7 @@
 </div>
 
 {{-- Modal: Editar Recluso --}}
-<div id="modal-editar-recluso" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-gray-900/40 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+<div id="modal-editar-recluso" class="hidden fixed inset-0 z-40 flex items-start sm:items-center justify-center bg-gray-900/40 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
     <div class="bg-white w-full sm:max-w-3xl rounded-2xl shadow-xl flex flex-col max-h-[95vh]">
         <div class="px-5 sm:px-6 py-4 border-b border-gray-100 flex items-start justify-between shrink-0">
             <div class="min-w-0">
