@@ -24,123 +24,142 @@
         </div>
     </div>
 
-    {{-- Coluna dos dados --}}
-    <div class="md:col-span-2 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="sm:col-span-2">
-                <label class="block text-sm font-medium text-gray-700 mb-1">Nome Completo *</label>
-                <input type="text" name="nome_completo" value="{{ old('nome_completo', $recluso->nome_completo ?? '') }}"
-                       class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
-                <p id="erro-nome_completo">@error('nome_completo')<span class="text-xs text-red-600 mt-1 block">{{ $message }}</span>@enderror</p>
-            </div>
+    {{-- Coluna dos dados, organizada por grupos --}}
+    <div class="md:col-span-2 space-y-6">
 
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">BI *</label>
-                <input type="text" name="bi" value="{{ old('bi', $recluso->bi ?? '') }}"
-                       class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
-                <p id="erro-bi">@error('bi')<span class="text-xs text-red-600 mt-1 block">{{ $message }}</span>@enderror</p>
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Data de Nascimento *</label>
-                <input type="date" name="data_nascimento" value="{{ old('data_nascimento', isset($recluso) ? $recluso->data_nascimento->format('Y-m-d') : '') }}"
-                       class="data-pt-recluso w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
-                <p id="erro-data_nascimento">@error('data_nascimento')<span class="text-xs text-red-600 mt-1 block">{{ $message }}</span>@enderror</p>
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Sexo *</label>
-                <select name="sexo" class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
-                    <option value="">Selecione</option>
-                    @foreach (['Masculino', 'Feminino'] as $opcao)
-                        <option value="{{ $opcao }}" {{ old('sexo', $recluso->sexo ?? '') === $opcao ? 'selected' : '' }}>{{ $opcao }}</option>
-                    @endforeach
-                </select>
-                <p id="erro-sexo">@error('sexo')<span class="text-xs text-red-600 mt-1 block">{{ $message }}</span>@enderror</p>
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Nacionalidade *</label>
-                <input type="text" name="nacionalidade" value="{{ old('nacionalidade', $recluso->nacionalidade ?? '') }}"
-                       class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
-                <p id="erro-nacionalidade">@error('nacionalidade')<span class="text-xs text-red-600 mt-1 block">{{ $message }}</span>@enderror</p>
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Nome do Pai</label>
-                <input type="text" name="nome_pai" value="{{ old('nome_pai', $recluso->nome_pai ?? '') }}"
-                       class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Nome da Mãe</label>
-                <input type="text" name="nome_mae" value="{{ old('nome_mae', $recluso->nome_mae ?? '') }}"
-                       class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Contacto</label>
-                <input type="text" name="contacto" value="{{ old('contacto', $recluso->contacto ?? '') }}"
-                       class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Data de Entrada *</label>
-                <input type="date" name="data_entrada" value="{{ old('data_entrada', isset($recluso) ? $recluso->data_entrada->format('Y-m-d') : now()->format('Y-m-d')) }}"
-                       class="data-pt-recluso w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
-                <p id="erro-data_entrada">@error('data_entrada')<span class="text-xs text-red-600 mt-1 block">{{ $message }}</span>@enderror</p>
-            </div>
-
-            @if (!isset($recluso))
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Situação Jurídica Inicial *</label>
-                <select name="situacao_juridica_id" class="js-situacao-select w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500"
-                        onchange="filtrarCelasRecluso(this)">
-                    <option value="">Selecione</option>
-                    @foreach ($situacoes as $situacao)
-                        <option value="{{ $situacao->id }}" {{ old('situacao_juridica_id') == $situacao->id ? 'selected' : '' }}>
-                            {{ $situacao->nome }}
-                        </option>
-                    @endforeach
-                </select>
-                <p class="text-xs text-gray-400 mt-1">Um novo recluso entra sempre sob custódia. "Libertado" só é registado depois, via processo judicial.</p>
-                <p id="erro-situacao_juridica_id">@error('situacao_juridica_id')<span class="text-xs text-red-600 mt-1 block">{{ $message }}</span>@enderror</p>
-            </div>
-            @else
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Situação Jurídica</label>
-                <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-500">
-                    {{ $recluso->situacaoJuridica?->nome }} <span class="text-xs">(alterar apenas via Processo Judicial)</span>
+        {{-- IDENTIFICACAO --}}
+        <div>
+            <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Identificação</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="sm:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nome Completo <span class="text-red-500">*</span></label>
+                    <input type="text" name="nome_completo" value="{{ old('nome_completo', $recluso->nome_completo ?? '') }}" placeholder="Ex: Armando Júlio Cossa"
+                           class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                    <p id="erro-nome_completo">@error('nome_completo')<span class="text-xs text-red-600 mt-1 block">{{ $message }}</span>@enderror</p>
                 </div>
-            </div>
-            @endif
 
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">
-                    Cela @unless(isset($recluso))<span class="text-red-500">*</span>@endunless
-                </label>
-                <select name="cela_id" class="js-cela-select w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
-                    <option value="">{{ isset($recluso) ? 'Sem cela (libertado / não internado)' : 'Selecione a cela' }}</option>
-                    @foreach ($blocos as $bloco)
-                        <optgroup label="Bloco {{ $bloco->nome }} ({{ $bloco->tipo_ocupacao }})" data-tipo="{{ $bloco->tipo_ocupacao }}">
-                            @foreach ($bloco->celas as $cela)
-                                <option value="{{ $cela->id }}" {{ old('cela_id', $recluso->cela_id ?? '') == $cela->id ? 'selected' : '' }}>
-                                    {{ $bloco->nome }}-{{ $cela->numero }} ({{ $cela->status }})
-                                </option>
-                            @endforeach
-                        </optgroup>
-                    @endforeach
-                </select>
-                @if (!isset($recluso))
-                    <p class="text-xs text-gray-400 mt-1">Obrigatória: um novo recluso entra sempre sob custódia numa cela.</p>
-                @endif
-                <p id="erro-cela_id">@error('cela_id')<span class="text-xs text-red-600 mt-1 block">{{ $message }}</span>@enderror</p>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">BI <span class="text-red-500">*</span></label>
+                    <input type="text" name="bi" value="{{ old('bi', $recluso->bi ?? '') }}" placeholder="Nº do Bilhete de Identidade"
+                           class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                    <p id="erro-bi">@error('bi')<span class="text-xs text-red-600 mt-1 block">{{ $message }}</span>@enderror</p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Data de Nascimento <span class="text-red-500">*</span></label>
+                    <input type="date" name="data_nascimento" value="{{ old('data_nascimento', isset($recluso) ? $recluso->data_nascimento->format('Y-m-d') : '') }}"
+                           class="data-pt-recluso w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                    <p id="erro-data_nascimento">@error('data_nascimento')<span class="text-xs text-red-600 mt-1 block">{{ $message }}</span>@enderror</p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Sexo <span class="text-red-500">*</span></label>
+                    <select name="sexo" class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                        <option value="">Selecione</option>
+                        @foreach (['Masculino', 'Feminino'] as $opcao)
+                            <option value="{{ $opcao }}" {{ old('sexo', $recluso->sexo ?? '') === $opcao ? 'selected' : '' }}>{{ $opcao }}</option>
+                        @endforeach
+                    </select>
+                    <p id="erro-sexo">@error('sexo')<span class="text-xs text-red-600 mt-1 block">{{ $message }}</span>@enderror</p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nacionalidade <span class="text-red-500">*</span></label>
+                    <input type="text" name="nacionalidade" value="{{ old('nacionalidade', $recluso->nacionalidade ?? '') }}" placeholder="Ex: Moçambicana"
+                           class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                    <p id="erro-nacionalidade">@error('nacionalidade')<span class="text-xs text-red-600 mt-1 block">{{ $message }}</span>@enderror</p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nome do Pai</label>
+                    <input type="text" name="nome_pai" value="{{ old('nome_pai', $recluso->nome_pai ?? '') }}" placeholder="Opcional"
+                           class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nome da Mãe</label>
+                    <input type="text" name="nome_mae" value="{{ old('nome_mae', $recluso->nome_mae ?? '') }}" placeholder="Opcional"
+                           class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Contacto</label>
+                    <input type="text" name="contacto" value="{{ old('contacto', $recluso->contacto ?? '') }}" placeholder="Opcional"
+                           class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                </div>
             </div>
         </div>
 
-        <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Observações</label>
-            <textarea name="observacoes" rows="3"
+        {{-- SITUACAO --}}
+        <div class="pt-5 border-t border-gray-100">
+            <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Situação</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                @if (!isset($recluso))
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Situação Jurídica Inicial <span class="text-red-500">*</span></label>
+                    <select name="situacao_juridica_id" class="js-situacao-select w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500"
+                            onchange="filtrarCelasRecluso(this)">
+                        <option value="">Selecione</option>
+                        @foreach ($situacoes as $situacao)
+                            <option value="{{ $situacao->id }}" {{ old('situacao_juridica_id') == $situacao->id ? 'selected' : '' }}>
+                                {{ $situacao->nome }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <p class="text-xs text-gray-400 mt-1">Um novo recluso entra sempre sob custódia. "Libertado" só é registado depois, via processo judicial.</p>
+                    <p id="erro-situacao_juridica_id">@error('situacao_juridica_id')<span class="text-xs text-red-600 mt-1 block">{{ $message }}</span>@enderror</p>
+                </div>
+                @else
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Situação Jurídica</label>
+                    <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-500">
+                        {{ $recluso->situacaoJuridica?->nome }}
+                    </div>
+                    <p class="text-xs text-gray-400 mt-1">Alterar apenas via Processo Judicial.</p>
+                </div>
+                @endif
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                        Cela @unless(isset($recluso))<span class="text-red-500">*</span>@endunless
+                    </label>
+                    <select name="cela_id" class="js-cela-select w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                        <option value="">{{ isset($recluso) ? 'Sem cela (libertado / não internado)' : 'Selecione a cela' }}</option>
+                        @foreach ($blocos as $bloco)
+                            <optgroup label="Bloco {{ $bloco->nome }} ({{ $bloco->tipo_ocupacao }})" data-tipo="{{ $bloco->tipo_ocupacao }}">
+                                @foreach ($bloco->celas as $cela)
+                                    <option value="{{ $cela->id }}" {{ old('cela_id', $recluso->cela_id ?? '') == $cela->id ? 'selected' : '' }}>
+                                        {{ $bloco->nome }}-{{ $cela->numero }} ({{ $cela->status }})
+                                    </option>
+                                @endforeach
+                            </optgroup>
+                        @endforeach
+                    </select>
+                    @if (!isset($recluso))
+                        <p class="text-xs text-gray-400 mt-1">Só mostra celas compatíveis com a situação escolhida acima.</p>
+                    @endif
+                    <p id="erro-cela_id">@error('cela_id')<span class="text-xs text-red-600 mt-1 block">{{ $message }}</span>@enderror</p>
+                </div>
+            </div>
+        </div>
+
+        {{-- ENTRADA --}}
+        <div class="pt-5 border-t border-gray-100">
+            <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Entrada</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Data de Entrada <span class="text-red-500">*</span></label>
+                    <input type="date" name="data_entrada" value="{{ old('data_entrada', isset($recluso) ? $recluso->data_entrada->format('Y-m-d') : now()->format('Y-m-d')) }}"
+                           class="data-pt-recluso w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                    <p id="erro-data_entrada">@error('data_entrada')<span class="text-xs text-red-600 mt-1 block">{{ $message }}</span>@enderror</p>
+                </div>
+            </div>
+        </div>
+
+        {{-- OBSERVACOES --}}
+        <div class="pt-5 border-t border-gray-100">
+            <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Observações</h3>
+            <textarea name="observacoes" rows="3" placeholder="Informações adicionais sobre o recluso (opcional)."
                       class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">{{ old('observacoes', $recluso->observacoes ?? '') }}</textarea>
         </div>
     </div>
@@ -150,7 +169,7 @@
     <button type="button" class="js-recluso-cancelar inline-flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-5 py-2.5 rounded-lg transition-colors min-h-[44px]">
         Cancelar
     </button>
-    <button type="submit" class="js-recluso-guardar inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition-colors shadow-sm min-h-[44px]">
+    <button type="submit" class="js-recluso-guardar inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-medium px-5 py-2.5 rounded-lg transition-colors shadow-sm min-h-[44px]">
         <i data-lucide="save" class="h-4 w-4"></i>
         <span class="js-recluso-guardar-texto">Guardar</span>
     </button>
@@ -158,10 +177,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/flatpickr" defer></script>
 <script>
-// Todas as funcoes abaixo sao escopadas ao FORM mais proximo (input.closest('form')),
-// nunca usam document.getElementById/querySelector global — assim funcionam correctamente
-// mesmo que este formulario apareca duas vezes na mesma pagina (modal de Criar + modal de Editar).
-
 function previewFotoRecluso(input) {
     const form = input.closest('form');
     if (!form) return;
@@ -199,8 +214,6 @@ function filtrarCelasRecluso(situacaoSelect) {
     }
 }
 
-// Inicializacao explicita para um formulario especifico (chamada pela pagina-mae quando o
-// formulario aparece: ao carregar a pagina para o modal de Criar, ou apos injetar o de Editar).
 function inicializarFormRecluso(form) {
     if (!form) return;
     const situacaoSelect = form.querySelector('.js-situacao-select');
@@ -208,10 +221,15 @@ function inicializarFormRecluso(form) {
     if (window.flatpickr) {
         flatpickr(form.querySelectorAll('.data-pt-recluso'), { dateFormat: 'Y-m-d', altInput: true, altFormat: 'd/m/Y', maxDate: 'today' });
     }
+
+    form.addEventListener('submit', function () {
+        const btn = form.querySelector('.js-recluso-guardar');
+        const texto = form.querySelector('.js-recluso-guardar-texto');
+        if (btn) btn.disabled = true;
+        if (texto) texto.textContent = 'A guardar...';
+    });
 }
 
-// Auto-inicializa o formulario que ja vem no carregamento normal da pagina
-// (paginas standalone create/edit, e o modal de Criar que fica sempre presente).
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('form').forEach(function (form) {
         if (form.querySelector('.js-situacao-select, .data-pt-recluso')) {
