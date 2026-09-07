@@ -109,6 +109,7 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:Administrador,Agente Prisional')->group(function () {
         Route::get('/reclusos/{recluso}/editar', [ReclusoController::class, 'edit'])->name('reclusos.edit');
+        Route::get('/reclusos/{recluso}/editar-modal', [ReclusoController::class, 'editarModal'])->name('reclusos.editarModal');
         Route::put('/reclusos/{recluso}', [ReclusoController::class, 'update'])->name('reclusos.update');
     });
 

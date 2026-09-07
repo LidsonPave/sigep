@@ -42,7 +42,19 @@ class ReclusoController extends Controller
         $reclusos = $query->orderBy('nome_completo')->paginate(15)->withQueryString();
         $situacoes = SituacaoJuridica::orderBy('nome')->get();
 
-        return view('reclusos.index', compact('reclusos', 'situacoes'));
+        // Dados extra so para o modal de "Novo Recluso", que agora vive nesta pagina
+        // em vez de uma rota separada (mesma logica que estava em create()).
+        $situacoesCriacao = SituacaoJuridica::where('nome', '!=', 'Libertado')->orderBy('nome')->get();
+        $blocosCriacao = Bloco::whereNotNull('tipo_ocupacao')
+            ->with(['celas' => fn ($q) => $q->orderBy('numero')])
+            ->orderBy('nome')
+            ->get();
+        $semCapacidadeCompativel = $blocosCriacao->isEmpty()
+            || $blocosCriacao->every(fn ($b) => $b->celas->isEmpty());
+
+        return view('reclusos.index', compact(
+            'reclusos', 'situacoes', 'situacoesCriacao', 'blocosCriacao', 'semCapacidadeCompativel'
+        ));
     }
 
     public function create(): View
@@ -143,6 +155,29 @@ class ReclusoController extends Controller
             ->get();
 
         return view('reclusos.edit', compact('recluso', 'blocos'));
+    }
+
+    /**
+     * Devolve so o fragmento do formulario de edicao, para o modal na listagem injetar via JS.
+     * Mesma autorizacao e mesmos dados do metodo edit() normal, nada de novo aqui.
+     */
+    public function editarModal(Recluso $recluso): View
+    {
+        $this->authorize('update', $recluso);
+
+        $situacaoAtual = $recluso->situacaoJuridica?->nome;
+
+        $blocos = Bloco::when($situacaoAtual && $situacaoAtual !== 'Libertado', function ($q) use ($situacaoAtual) {
+                $q->where('tipo_ocupacao', $situacaoAtual);
+            })
+            ->when(!$situacaoAtual || $situacaoAtual === 'Libertado', function ($q) {
+                $q->whereRaw('1 = 0');
+            })
+            ->with(['celas' => fn ($q) => $q->orderBy('numero')])
+            ->orderBy('nome')
+            ->get();
+
+        return view('reclusos.partials.form-edicao-fragmento', compact('recluso', 'blocos'));
     }
 
     public function update(ReclusoRequest $request, Recluso $recluso): RedirectResponse
