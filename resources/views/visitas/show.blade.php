@@ -13,7 +13,7 @@
         </div>
     @endif
 
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div class="flex items-center justify-between gap-3">
         <a href="{{ route('visitas.index') }}" class="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 px-2.5 py-1.5 -ml-2.5 rounded-lg transition-colors font-medium">
             <i data-lucide="arrow-left" class="h-4 w-4"></i>
             Voltar
