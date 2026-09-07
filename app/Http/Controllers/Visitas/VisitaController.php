@@ -30,7 +30,10 @@ class VisitaController extends Controller
 
         $visitas = $query->orderByDesc('data_visita')->orderByDesc('hora_entrada')->paginate(15)->withQueryString();
 
-        return view('visitas.index', compact('visitas'));
+        // So para o dropdown do modal de "Registar Visita", que agora vive nesta pagina.
+        $reclusos = Recluso::orderBy('nome_completo')->get();
+
+        return view('visitas.index', compact('visitas', 'reclusos'));
     }
 
     public function create(): View
@@ -115,6 +118,18 @@ class VisitaController extends Controller
         $visita->load('visitante');
 
         return view('visitas.edit', compact('visita'));
+    }
+
+    /**
+     * Devolve so o fragmento do formulario de edicao, para o modal na listagem injetar via JS.
+     */
+    public function editarModal(Visita $visita): View
+    {
+        $this->authorize('update', $visita);
+
+        $visita->load('visitante');
+
+        return view('visitas.partials._fragmento_edicao', compact('visita'));
     }
 
     public function update(VisitaRequest $request, Visita $visita): RedirectResponse

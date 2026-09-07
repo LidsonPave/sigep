@@ -85,6 +85,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/visitas/criar', [VisitaController::class, 'create'])->name('visitas.create');
         Route::post('/visitas', [VisitaController::class, 'store'])->name('visitas.store');
         Route::get('/visitas/{visita}/editar', [VisitaController::class, 'edit'])->name('visitas.edit');
+        Route::get('/visitas/{visita}/editar-modal', [VisitaController::class, 'editarModal'])->name('visitas.editarModal');
         Route::put('/visitas/{visita}', [VisitaController::class, 'update'])->name('visitas.update');
 
         Route::get('/celas/blocos/criar', [BlocoController::class, 'create'])->name('celas.blocos.create');
