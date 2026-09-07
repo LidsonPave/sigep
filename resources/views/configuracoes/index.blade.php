@@ -6,6 +6,10 @@
 
 @section('content')
 <div class="space-y-4 max-w-2xl">
+    <div>
+        <h1 class="text-xl font-bold text-gray-900">Configurações</h1>
+        <p class="text-sm text-gray-500 mt-0.5">O que pertence à instituição, e o que pertence só a ti.</p>
+    </div>
 
     @if ($podeGerirInstituicao)
         @if (session('success'))
@@ -16,82 +20,105 @@
         @endif
 
         <div class="bg-white rounded-xl border border-gray-200 p-4 sm:p-6">
-            <h2 class="text-sm font-semibold text-gray-700 mb-1">Dados da Instituição</h2>
-            <p class="text-xs text-gray-500 mb-5">Informações gerais e de contacto, usadas em documentos e relatórios gerados pelo sistema.</p>
+            <h2 class="text-sm font-bold text-gray-800 flex items-center gap-2">
+                <i data-lucide="building-2" class="h-4 w-4 text-gray-400"></i>
+                Configurações da Instituição
+            </h2>
+            <p class="text-xs text-gray-500 mt-1 mb-5">Informações institucionais, usadas em documentos e relatórios gerados pelo sistema.</p>
 
-            <form method="POST" action="{{ route('configuracoes.update') }}" enctype="multipart/form-data" class="space-y-4">
+            <form method="POST" action="{{ route('configuracoes.update') }}" enctype="multipart/form-data" class="space-y-5">
                 @csrf @method('PUT')
 
+                {{-- Identidade --}}
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Nome da Instituição *</label>
-                    <input type="text" name="nome_instituicao" value="{{ old('nome_instituicao', $configuracao->nome_instituicao) }}"
-                           class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
-                    @error('nome_instituicao')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Sigla</label>
-                    <input type="text" name="sigla" value="{{ old('sigla', $configuracao->sigla) }}" placeholder="Ex: SIGEP"
-                           class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
-                    @error('sigla')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Logótipo da Instituição</label>
-                    @if ($configuracao->logotipo)
-                        <div class="flex items-center gap-3 mb-2">
-                            <img src="{{ Storage::url($configuracao->logotipo) }}" class="h-14 w-14 rounded-lg object-contain border border-gray-200 bg-white p-1">
-                            <span class="text-xs text-gray-500">Logótipo atual — escolhe um novo ficheiro para substituir.</span>
+                    <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Identidade</h3>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <div class="shrink-0">
+                            <label class="block text-xs text-gray-500 mb-1.5">Logótipo</label>
+                            <div class="flex flex-col items-center gap-2">
+                                <div class="h-20 w-20 rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 flex items-center justify-center overflow-hidden">
+                                    @if ($configuracao->logotipo)
+                                        <img src="{{ Storage::url($configuracao->logotipo) }}" class="h-full w-full object-contain p-1.5">
+                                    @else
+                                        <i data-lucide="image" class="h-6 w-6 text-gray-300"></i>
+                                    @endif
+                                </div>
+                                <label class="text-xs text-brand-600 hover:text-brand-700 font-medium cursor-pointer">
+                                    {{ $configuracao->logotipo ? 'Substituir' : 'Carregar' }}
+                                    <input type="file" name="logotipo" accept="image/*" class="hidden">
+                                </label>
+                            </div>
+                            @error('logotipo')<p class="text-xs text-red-600 mt-1 text-center">{{ $message }}</p>@enderror
                         </div>
-                    @else
-                        <p class="text-xs text-gray-400 mb-2">Ainda não foi configurado. Enquanto não existir, os relatórios PDF mostram só o nome da instituição em texto.</p>
+                        <div class="flex-1 space-y-3">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Nome da Instituição <span class="text-red-500">*</span></label>
+                                <input type="text" name="nome_instituicao" value="{{ old('nome_instituicao', $configuracao->nome_instituicao) }}"
+                                       class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                                @error('nome_instituicao')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Sigla</label>
+                                <input type="text" name="sigla" value="{{ old('sigla', $configuracao->sigla) }}" placeholder="Ex: SIGEP"
+                                       class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                                @error('sigla')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+                            </div>
+                        </div>
+                    </div>
+                    @if (! $configuracao->logotipo)
+                        <p class="text-xs text-gray-400 mt-2">Enquanto não existir logótipo, os relatórios PDF mostram só o nome da instituição em texto.</p>
                     @endif
-                    <input type="file" name="logotipo" accept="image/*"
-                           class="w-full text-sm text-gray-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-brand-50 file:text-brand-700 file:text-sm file:font-medium hover:file:bg-brand-100">
-                    @error('logotipo')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
                 </div>
 
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Endereço</label>
-                    <input type="text" name="endereco" value="{{ old('endereco', $configuracao->endereco) }}"
-                           class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
-                    @error('endereco')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Telefone</label>
-                        <input type="text" name="telefone" value="{{ old('telefone', $configuracao->telefone) }}"
-                               class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
-                        @error('telefone')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+                {{-- Contacto --}}
+                <div class="pt-5 border-t border-gray-100">
+                    <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Contacto</h3>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Endereço</label>
+                            <input type="text" name="endereco" value="{{ old('endereco', $configuracao->endereco) }}"
+                                   class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                            @error('endereco')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Telefone</label>
+                                <input type="text" name="telefone" value="{{ old('telefone', $configuracao->telefone) }}"
+                                       class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                                @error('telefone')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">E-mail</label>
+                                <input type="email" name="email" value="{{ old('email', $configuracao->email) }}"
+                                       class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                                @error('email')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+                            </div>
+                        </div>
                     </div>
+                </div>
+
+                {{-- Parametros --}}
+                <div class="pt-5 border-t border-gray-100">
+                    <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Parâmetros Operacionais</h3>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">E-mail</label>
-                        <input type="email" name="email" value="{{ old('email', $configuracao->email) }}"
-                               class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
-                        @error('email')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Dias de Alerta — Próximo do Vencimento (Prisão Preventiva) <span class="text-red-500">*</span></label>
+                        <input type="number" name="dias_alerta_prisao_preventiva" min="1" max="90"
+                               value="{{ old('dias_alerta_prisao_preventiva', $configuracao->dias_alerta_prisao_preventiva) }}"
+                               class="w-32 rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                        <p class="text-xs text-gray-400 mt-1">Quantos dias antes do prazo legal terminar o sistema mostra "Próximo do Vencimento". Alerta operacional — nunca altera o prazo legal em si.</p>
+                        @error('dias_alerta_prisao_preventiva')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
                     </div>
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Dias de Alerta — Próximo do Vencimento (Prisão Preventiva) *</label>
-                    <input type="number" name="dias_alerta_prisao_preventiva" min="1" max="90"
-                           value="{{ old('dias_alerta_prisao_preventiva', $configuracao->dias_alerta_prisao_preventiva) }}"
-                           class="w-32 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
-                    <p class="text-xs text-gray-400 mt-1">Quantos dias antes do prazo legal terminar o sistema mostra "Próximo do Vencimento". É um alerta operacional — nunca altera o prazo legal em si.</p>
-                    @error('dias_alerta_prisao_preventiva')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Observações / Parâmetros Adicionais</label>
-                    <textarea name="observacoes" rows="3" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">{{ old('observacoes', $configuracao->observacoes) }}</textarea>
-                    @error('observacoes')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+                    <div class="mt-3">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Observações / Parâmetros Adicionais</label>
+                        <textarea name="observacoes" rows="3" placeholder="Opcional" class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">{{ old('observacoes', $configuracao->observacoes) }}</textarea>
+                        @error('observacoes')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+                    </div>
                 </div>
 
                 <div class="flex justify-end pt-4 border-t border-gray-100">
-                    <button type="submit" class="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg shadow-sm">
+                    <button type="submit" class="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg shadow-sm min-h-[44px]">
                         <i data-lucide="save" class="h-4 w-4"></i>
-                        Guardar Dados da Instituição
+                        Guardar Alterações
                     </button>
                 </div>
             </form>
@@ -111,8 +138,11 @@
     @endif
 
     <div class="bg-white rounded-xl border border-gray-200 p-4 sm:p-6">
-        <h2 class="text-sm font-semibold text-gray-700 mb-1">Preferências do Utilizador</h2>
-        <p class="text-xs text-gray-500 mb-5">Pessoais — afetam apenas a tua conta ({{ auth()->user()->name }}).</p>
+        <h2 class="text-sm font-bold text-gray-800 flex items-center gap-2">
+            <i data-lucide="user-cog" class="h-4 w-4 text-gray-400"></i>
+            Preferências do Utilizador
+        </h2>
+        <p class="text-xs text-gray-500 mt-1 mb-5">Pessoais — afetam apenas a tua conta ({{ auth()->user()->name }}).</p>
 
         <form method="POST" action="{{ route('preferencias.update') }}" class="space-y-5">
             @csrf @method('PUT')
@@ -121,7 +151,7 @@
                 <label class="block text-sm font-medium text-gray-700 mb-2">Tema</label>
                 <div class="grid grid-cols-3 gap-2">
                     @foreach (['claro' => 'Claro', 'escuro' => 'Escuro', 'automatico' => 'Automático'] as $valor => $rotulo)
-                        <label class="flex items-center justify-center gap-1.5 border border-gray-200 text-gray-600 rounded-lg px-3 py-2 text-sm cursor-pointer transition-colors hover:bg-gray-50 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-700">
+                        <label class="flex items-center justify-center gap-1.5 border border-gray-200 text-gray-600 rounded-lg px-3 py-2.5 text-sm cursor-pointer transition-colors hover:bg-gray-50 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-700">
                             <input type="radio" name="tema" value="{{ $valor }}" class="sr-only" {{ old('tema', $preferencia->tema) === $valor ? 'checked' : '' }}>
                             {{ $rotulo }}
                         </label>
@@ -135,7 +165,7 @@
                 <label class="block text-sm font-medium text-gray-700 mb-2">Tamanho da Fonte</label>
                 <div class="grid grid-cols-3 gap-2">
                     @foreach (['pequeno' => 'Pequeno', 'normal' => 'Normal', 'grande' => 'Grande'] as $valor => $rotulo)
-                        <label class="flex items-center justify-center gap-1.5 border border-gray-200 text-gray-600 rounded-lg px-3 py-2 text-sm cursor-pointer transition-colors hover:bg-gray-50 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-700">
+                        <label class="flex items-center justify-center gap-1.5 border border-gray-200 text-gray-600 rounded-lg px-3 py-2.5 text-sm cursor-pointer transition-colors hover:bg-gray-50 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-700">
                             <input type="radio" name="tamanho_fonte" value="{{ $valor }}" class="sr-only" {{ old('tamanho_fonte', $preferencia->tamanho_fonte) === $valor ? 'checked' : '' }}>
                             {{ $rotulo }}
                         </label>
@@ -165,8 +195,8 @@
             </div>
 
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Bloqueio Automático da Sessão *</label>
-                <select name="bloqueio_automatico_minutos" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Bloqueio Automático da Sessão <span class="text-red-500">*</span></label>
+                <select name="bloqueio_automatico_minutos" class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
                     @foreach ([5, 10, 15] as $min)
                         <option value="{{ $min }}" {{ old('bloqueio_automatico_minutos', $preferencia->bloqueio_automatico_minutos) == $min ? 'selected' : '' }}>{{ $min }} minutos</option>
                     @endforeach
@@ -176,9 +206,9 @@
             </div>
 
             <div class="flex justify-end pt-4 border-t border-gray-100">
-                <button type="submit" class="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg shadow-sm">
+                <button type="submit" class="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg shadow-sm min-h-[44px]">
                     <i data-lucide="save" class="h-4 w-4"></i>
-                    Guardar Preferências
+                    Guardar Alterações
                 </button>
             </div>
         </form>
