@@ -29,7 +29,10 @@ class MovimentacaoController extends Controller
 
         $movimentacoes = $query->orderByDesc('data_movimentacao')->paginate(15)->withQueryString();
 
-        return view('movimentacoes.index', compact('movimentacoes'));
+        // So para o dropdown do modal de "Nova Movimentacao", que agora vive nesta pagina.
+        $reclusos = Recluso::orderBy('nome_completo')->get();
+
+        return view('movimentacoes.index', compact('movimentacoes', 'reclusos'));
     }
 
     public function create(): View
@@ -70,6 +73,16 @@ class MovimentacaoController extends Controller
         $this->authorize('update', $movimentacao);
 
         return view('movimentacoes.edit', compact('movimentacao'));
+    }
+
+    /**
+     * Devolve so o fragmento do formulario de edicao, para o modal na listagem injetar via JS.
+     */
+    public function editarModal(Movimentacao $movimentacao): View
+    {
+        $this->authorize('update', $movimentacao);
+
+        return view('movimentacoes._fragmento_edicao', compact('movimentacao'));
     }
 
     public function update(MovimentacaoRequest $request, Movimentacao $movimentacao): RedirectResponse

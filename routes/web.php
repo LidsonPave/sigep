@@ -80,6 +80,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/movimentacoes/criar', [MovimentacaoController::class, 'create'])->name('movimentacoes.create');
         Route::post('/movimentacoes', [MovimentacaoController::class, 'store'])->name('movimentacoes.store');
         Route::get('/movimentacoes/{movimentacao}/editar', [MovimentacaoController::class, 'edit'])->name('movimentacoes.edit');
+        Route::get('/movimentacoes/{movimentacao}/editar-modal', [MovimentacaoController::class, 'editarModal'])->name('movimentacoes.editarModal');
         Route::put('/movimentacoes/{movimentacao}', [MovimentacaoController::class, 'update'])->name('movimentacoes.update');
 
         Route::get('/visitas/criar', [VisitaController::class, 'create'])->name('visitas.create');
