@@ -90,11 +90,13 @@ Route::middleware('auth')->group(function () {
         Route::get('/celas/blocos/criar', [BlocoController::class, 'create'])->name('celas.blocos.create');
         Route::post('/celas/blocos', [BlocoController::class, 'store'])->name('celas.blocos.store');
         Route::get('/celas/blocos/{bloco}/editar', [BlocoController::class, 'edit'])->name('celas.blocos.edit');
+        Route::get('/celas/blocos/{bloco}/editar-modal', [BlocoController::class, 'editarModal'])->name('celas.blocos.editarModal');
         Route::put('/celas/blocos/{bloco}', [BlocoController::class, 'update'])->name('celas.blocos.update');
 
         Route::get('/celas/celas/criar', [CelaController::class, 'create'])->name('celas.celas.create');
         Route::post('/celas/celas', [CelaController::class, 'store'])->name('celas.celas.store');
         Route::get('/celas/celas/{cela}/editar', [CelaController::class, 'edit'])->name('celas.celas.edit');
+        Route::get('/celas/celas/{cela}/editar-modal', [CelaController::class, 'editarModal'])->name('celas.celas.editarModal');
         Route::put('/celas/celas/{cela}', [CelaController::class, 'update'])->name('celas.celas.update');
     });
 

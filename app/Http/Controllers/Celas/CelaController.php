@@ -40,6 +40,19 @@ class CelaController extends Controller
         return view('celas.celas.edit', compact('cela', 'blocos'));
     }
 
+    /**
+     * Devolve so o fragmento do formulario de edicao, para o modal na listagem injetar via JS.
+     * Mesma autorizacao e mesmos dados do metodo edit() normal.
+     */
+    public function editarModal(Cela $cela): View
+    {
+        $this->authorize('update', $cela);
+
+        $blocos = Bloco::orderBy('nome')->get();
+
+        return view('celas.celas._fragmento_edicao', compact('cela', 'blocos'));
+    }
+
     public function update(CelaRequest $request, Cela $cela): RedirectResponse
     {
         $this->authorize('update', $cela);

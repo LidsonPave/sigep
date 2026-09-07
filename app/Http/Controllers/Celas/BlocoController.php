@@ -19,7 +19,10 @@ class BlocoController extends Controller
             ->orderBy('nome')
             ->get();
 
-        return view('celas.index', compact('blocos'));
+        // So para o dropdown do modal de "Nova Cela", que agora vive nesta pagina.
+        $blocosParaCriacaoCela = Bloco::orderBy('nome')->get();
+
+        return view('celas.index', compact('blocos', 'blocosParaCriacaoCela'));
     }
 
     public function create(): View
@@ -45,6 +48,16 @@ class BlocoController extends Controller
         $this->authorize('update', $bloco);
 
         return view('celas.blocos.edit', compact('bloco'));
+    }
+
+    /**
+     * Devolve so o fragmento do formulario de edicao, para o modal na listagem injetar via JS.
+     */
+    public function editarModal(Bloco $bloco): View
+    {
+        $this->authorize('update', $bloco);
+
+        return view('celas.blocos._fragmento_edicao', compact('bloco'));
     }
 
     public function update(BlocoRequest $request, Bloco $bloco): RedirectResponse
