@@ -14,16 +14,16 @@
     @endif
 
     <div class="flex items-center justify-between gap-3">
-        <a href="{{ route('processos.index') }}" class="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700 shrink-0">
+        <a href="{{ route('processos.index') }}" class="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 px-2.5 py-1.5 -ml-2.5 rounded-lg transition-colors font-medium shrink-0">
             <i data-lucide="arrow-left" class="h-4 w-4"></i>
             Voltar
         </a>
         @can('update', $processo)
-        <a href="{{ route('processos.edit', $processo) }}"
-           class="inline-flex items-center gap-1.5 bg-amber-400 hover:bg-amber-500 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-colors shadow-sm shrink-0">
-            <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
+        <button type="button" class="js-btn-editar-processo inline-flex items-center gap-1.5 bg-amber-400 hover:bg-amber-500 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors shadow-sm shrink-0 min-h-[40px]"
+                data-url="{{ route('processos.editarModal', $processo) }}" data-nome="{{ $processo->numero_processo }} — {{ $processo->recluso->nome_completo }}">
+            <i data-lucide="pencil" class="h-3.5 w-3.5 pointer-events-none"></i>
             Editar
-        </a>
+        </button>
         @endcan
     </div>
 
@@ -31,7 +31,7 @@
         <div class="flex items-start justify-between flex-wrap gap-3">
             <div>
                 <p class="text-xs text-gray-500">Nº do Processo</p>
-                <p class="text-lg font-semibold text-gray-800">{{ $processo->numero_processo }}</p>
+                <p class="text-xl font-bold text-gray-900">{{ $processo->numero_processo }}</p>
             </div>
             <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium
                 {{ match($processo->situacaoJuridica?->nome) {
@@ -195,7 +195,114 @@
     </div>
 </div>
 
+{{-- Modal: Editar Processo Judicial (mesma rota/fragmento ja usado na listagem) --}}
+<div id="modal-editar-processo" class="hidden fixed inset-0 z-40 flex items-start sm:items-center justify-center bg-gray-900/40 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white w-full sm:max-w-2xl rounded-2xl shadow-xl flex flex-col max-h-[95vh]">
+        <div class="px-5 sm:px-6 py-4 border-b border-gray-100 flex items-start justify-between shrink-0">
+            <div class="min-w-0">
+                <h2 class="text-base font-semibold text-gray-800">Editar Processo Judicial</h2>
+                <p id="editar-processo-subtitulo-show" class="text-xs text-gray-500 mt-0.5">&nbsp;</p>
+            </div>
+            <button type="button" id="btn-fechar-modal-editar-processo-show" class="h-8 w-8 shrink-0 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors">
+                <i data-lucide="x" class="h-5 w-5 pointer-events-none"></i>
+            </button>
+        </div>
+        <div id="editar-processo-show-corpo" class="px-5 sm:px-6 py-5 overflow-y-auto">
+            <div class="py-10 text-center text-sm text-gray-400">A carregar...</div>
+        </div>
+    </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/flatpickr" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const modal = document.getElementById('modal-editar-processo');
+    const btnFechar = document.getElementById('btn-fechar-modal-editar-processo-show');
+    const corpo = document.getElementById('editar-processo-show-corpo');
+    const subtitulo = document.getElementById('editar-processo-subtitulo-show');
+    if (!modal || !corpo) return;
+
+    // Esta pagina nao tem um modal "Novo Processo" que defina previamente as funcoes do
+    // formulario partilhado (ex.: toggle do campo "crime outro") - por isso, ao injetar o
+    // fragmento via innerHTML, os seus <script> nao executam sozinhos. Corrigido recriando-os.
+    function reexecutarScripts(container) {
+        container.querySelectorAll('script').forEach(function (oldScript) {
+            const newScript = document.createElement('script');
+            Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+            newScript.textContent = oldScript.textContent;
+            oldScript.parentNode.replaceChild(newScript, oldScript);
+        });
+    }
+
+    function fechar() {
+        modal.classList.add('hidden');
+        corpo.innerHTML = '<div class="py-10 text-center text-sm text-gray-400">A carregar...</div>';
+    }
+
+    async function abrir(url, nome) {
+        modal.classList.remove('hidden');
+        if (subtitulo) subtitulo.textContent = nome || '';
+        corpo.innerHTML = '<div class="py-10 text-center text-sm text-gray-400">A carregar...</div>';
+        try {
+            const resp = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+            corpo.innerHTML = await resp.text();
+            reexecutarScripts(corpo);
+            if (window.lucide) lucide.createIcons();
+            if (window.flatpickr) {
+                flatpickr(corpo.querySelectorAll('.data-pt-processo'), { dateFormat: 'Y-m-d', altInput: true, altFormat: 'd/m/Y', maxDate: 'today' });
+            }
+        } catch (err) {
+            corpo.innerHTML = '<div class="py-10 text-center text-sm text-red-500">Não foi possível carregar o formulário. Tenta novamente.</div>';
+        }
+    }
+
+    document.querySelectorAll('.js-btn-editar-processo').forEach(function (btn) {
+        btn.addEventListener('click', function () { abrir(btn.dataset.url, btn.dataset.nome); });
+    });
+
+    btnFechar.addEventListener('click', fechar);
+    modal.addEventListener('click', function (e) {
+        if (e.target === modal) fechar();
+        if (e.target.closest('.processo-form-cancelar-edicao')) fechar();
+    });
+
+    corpo.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const form = e.target;
+        const btnGuardar = form.querySelector('.processo-form-guardar-edicao');
+        const btnTexto = form.querySelector('.processo-form-guardar-edicao-texto');
+
+        form.querySelectorAll('[id^="erro-"]').forEach(el => el.textContent = '');
+        if (btnGuardar) btnGuardar.disabled = true;
+        if (btnTexto) btnTexto.textContent = 'A guardar...';
+
+        try {
+            const resp = await fetch(form.action, {
+                method: 'POST', body: new FormData(form),
+                headers: { 'Accept': 'application/json' }, redirect: 'manual',
+            });
+            if (resp.type === 'opaqueredirect' || (resp.status >= 300 && resp.status < 400)) {
+                window.location.reload();
+                return;
+            }
+            if (resp.status === 422) {
+                const dados = await resp.json();
+                Object.keys(dados.errors || {}).forEach(function (campo) {
+                    const el = form.querySelector('#erro-' + campo);
+                    if (el) el.textContent = dados.errors[campo][0];
+                });
+                if (btnGuardar) btnGuardar.disabled = false;
+                if (btnTexto) btnTexto.textContent = 'Guardar';
+                return;
+            }
+            window.location.reload();
+        } catch (err) {
+            if (btnGuardar) btnGuardar.disabled = false;
+            if (btnTexto) btnTexto.textContent = 'Guardar';
+        }
+    });
+});
+</script>
 <script>
 (function () {
     const select = document.getElementById('nova_situacao_select');
