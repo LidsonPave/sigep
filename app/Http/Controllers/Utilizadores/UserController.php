@@ -20,7 +20,10 @@ class UserController extends Controller
 
         $users = User::with('role')->orderBy('name')->paginate(15);
 
-        return view('utilizadores.index', compact('users'));
+        // So para o dropdown do modal de "Novo Utilizador", que agora vive nesta pagina.
+        $roles = Role::orderBy('nome')->get();
+
+        return view('utilizadores.index', compact('users', 'roles'));
     }
 
     public function create(): View
@@ -60,6 +63,18 @@ class UserController extends Controller
         $roles = Role::orderBy('nome')->get();
 
         return view('utilizadores.edit', compact('user', 'roles'));
+    }
+
+    /**
+     * Devolve so o fragmento do formulario de edicao, para o modal na listagem injetar via JS.
+     */
+    public function editarModal(User $user): View
+    {
+        $this->authorize('update', $user);
+
+        $roles = Role::orderBy('nome')->get();
+
+        return view('utilizadores.partials._fragmento_edicao', compact('user', 'roles'));
     }
 
     public function update(UserRequest $request, User $user): RedirectResponse

@@ -122,6 +122,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/utilizadores/criar', [UserController::class, 'create'])->name('utilizadores.create');
         Route::post('/utilizadores', [UserController::class, 'store'])->name('utilizadores.store');
         Route::get('/utilizadores/{user}/editar', [UserController::class, 'edit'])->name('utilizadores.edit');
+        Route::get('/utilizadores/{user}/editar-modal', [UserController::class, 'editarModal'])->name('utilizadores.editarModal');
         Route::put('/utilizadores/{user}', [UserController::class, 'update'])->name('utilizadores.update');
         Route::delete('/utilizadores/{user}', [UserController::class, 'destroy'])->name('utilizadores.destroy');
 
