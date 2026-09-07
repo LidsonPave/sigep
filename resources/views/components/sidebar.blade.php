@@ -13,7 +13,7 @@
         </div>
     </div>
 
-    <nav class="flex-1 overflow-y-auto py-5 px-2.5 space-y-1.5 text-sm">
+    <nav class="overflow-y-auto py-5 px-2.5 space-y-1.5 text-sm">
         <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-md {{ request()->routeIs('dashboard') ? 'bg-navy-700 text-white' : 'text-gray-300 hover:bg-white/5 hover:text-white' }}">
             <i data-lucide="layout-dashboard" class="h-5 w-5 shrink-0"></i>
             <span>Dashboard</span>
