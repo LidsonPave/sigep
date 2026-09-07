@@ -8,7 +8,6 @@
 <div class="space-y-4 max-w-2xl">
     <div>
         <h1 class="text-xl font-bold text-gray-900">Configurações</h1>
-        <p class="text-sm text-gray-500 mt-0.5">O que pertence à instituição, e o que pertence só a ti.</p>
     </div>
 
     @if ($podeGerirInstituicao)

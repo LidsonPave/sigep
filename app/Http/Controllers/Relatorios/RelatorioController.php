@@ -18,10 +18,14 @@ use Illuminate\View\View;
 
 class RelatorioController extends Controller
 {
+    public function __construct(private \App\Services\PrisaoPreventivaCalculoService $calculoServicePP)
+    {
+    }
+
     /**
-     * Tipos de relatorio disponiveis (Prisao Preventiva fica de fora: sem dados/modulo ainda).
+     * Tipos de relatorio disponiveis.
      */
-    private const TIPOS_VALIDOS = ['reclusos', 'processos', 'visitas', 'movimentacoes', 'celas'];
+    private const TIPOS_VALIDOS = ['reclusos', 'processos', 'visitas', 'movimentacoes', 'celas', 'prisao-preventiva'];
 
     public function index(Request $request): View
     {
@@ -81,6 +85,7 @@ class RelatorioController extends Controller
             'visitas' => 'Relatório de Visitas',
             'movimentacoes' => 'Relatório de Movimentações',
             'celas' => 'Relatório de Ocupação das Celas',
+            'prisao-preventiva' => 'Relatório de Prisão Preventiva',
             default => 'Relatório',
         };
     }
@@ -99,6 +104,7 @@ class RelatorioController extends Controller
             'visitas' => $this->dadosVisitas($request, $filtros),
             'movimentacoes' => $this->dadosMovimentacoes($request, $filtros),
             'celas' => $this->dadosCelas($request, $filtros),
+            'prisao-preventiva' => $this->dadosPrisaoPreventiva($request, $filtros),
             default => [collect(), []],
         };
     }
@@ -198,6 +204,31 @@ class RelatorioController extends Controller
         }
 
         return [$query->orderByDesc('data_movimentacao')->get(), $filtros];
+    }
+
+    private function dadosPrisaoPreventiva(Request $request, array $filtros): array
+    {
+        $query = \App\Models\PrisaoPreventiva::with(['processo.recluso', 'processo.crime']);
+
+        if ($dataInicio = $request->input('data_inicio')) {
+            $query->whereDate('data_inicio', '>=', $dataInicio);
+        }
+        if ($dataFim = $request->input('data_fim')) {
+            $query->whereDate('data_inicio', '<=', $dataFim);
+        }
+        if ($dataInicio || $dataFim) {
+            $filtros['Período (início da prisão preventiva)'] = $this->formatarPeriodo($dataInicio, $dataFim);
+        }
+
+        $resultados = $query->orderByDesc('data_inicio')->get();
+
+        // Estado/fase sao valores calculados (nao guardados na base de dados) - anexamos aqui,
+        // reutilizando o mesmo Service ja usado em todo o resto do sistema, sem duplicar logica.
+        $resultados->each(function ($pp) {
+            $pp->calculo = $this->calculoServicePP->calcular($pp);
+        });
+
+        return [$resultados, $filtros];
     }
 
     private function dadosCelas(Request $request, array $filtros): array
