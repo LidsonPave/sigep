@@ -18,11 +18,11 @@
     </a>
 
     {{-- Identidade do caso --}}
-    <div class="bg-white rounded-xl border border-gray-200 p-4 sm:p-5 flex items-center gap-3.5">
+    <div class="bg-white rounded-xl border border-gray-200 p-5 flex items-center gap-4">
         @if ($prisaoPreventiva->processo->recluso->fotografia)
-            <img src="{{ Storage::url($prisaoPreventiva->processo->recluso->fotografia) }}" class="h-12 w-12 rounded-full object-cover shrink-0">
+            <img src="{{ Storage::url($prisaoPreventiva->processo->recluso->fotografia) }}" class="h-16 w-16 rounded-full object-cover shrink-0 ring-2 ring-gray-50">
         @else
-            <div class="h-12 w-12 rounded-full bg-navy-900 flex items-center justify-center text-white font-semibold shrink-0">
+            <div class="h-16 w-16 rounded-full bg-navy-900 flex items-center justify-center text-white font-semibold text-lg shrink-0 ring-2 ring-gray-50">
                 {{ strtoupper(substr($prisaoPreventiva->processo->recluso->nome_completo, 0, 1)) }}
             </div>
         @endif
@@ -92,7 +92,7 @@
         Registar Acontecimento
     </button>
 
-    <div id="modal-acontecimento" class="{{ $errors->any() ? '' : 'hidden' }} fixed inset-0 z-40 flex items-start sm:items-center justify-center bg-gray-900/40 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div id="modal-acontecimento" class="{{ $errors->any() ? '' : 'hidden' }} fixed inset-0 z-40 flex items-center justify-center bg-gray-900/40 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
         <div class="bg-white w-full sm:max-w-lg rounded-2xl shadow-xl flex flex-col max-h-[95vh]">
             <div class="px-5 py-4 border-b border-gray-100 flex items-start justify-between shrink-0">
                 <div class="min-w-0">
