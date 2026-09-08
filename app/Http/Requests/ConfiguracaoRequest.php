@@ -24,4 +24,18 @@ class ConfiguracaoRequest extends FormRequest
             'dias_alerta_prisao_preventiva' => ['required', 'integer', 'min:1', 'max:90'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'nome_instituicao' => 'nome da instituição',
+            'sigla' => 'sigla',
+            'logotipo' => 'logótipo',
+            'endereco' => 'endereço',
+            'telefone' => 'telefone',
+            'email' => 'e-mail',
+            'observacoes' => 'observações',
+            'dias_alerta_prisao_preventiva' => 'dias de alerta',
+        ];
+    }
 }

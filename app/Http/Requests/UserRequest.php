@@ -28,6 +28,18 @@ class UserRequest extends FormRequest
         ];
     }
 
+    public function attributes(): array
+    {
+        return [
+            'name' => 'nome',
+            'email' => 'e-mail',
+            'foto' => 'fotografia',
+            'role_id' => 'perfil',
+            'status' => 'estado',
+            'password' => 'palavra-passe',
+        ];
+    }
+
     public function messages(): array
     {
         return [

@@ -26,6 +26,15 @@ class PrisaoPreventivaRequest extends FormRequest
         return $rules;
     }
 
+    public function attributes(): array
+    {
+        return [
+            'data_inicio' => 'data de início',
+            'categoria_especial' => 'categoria especial',
+            'processo_id' => 'processo',
+        ];
+    }
+
     public function messages(): array
     {
         return [

@@ -59,6 +59,19 @@ class ProcessoJudicialRequest extends FormRequest
         }
     }
 
+    public function attributes(): array
+    {
+        return [
+            'crime_id' => 'crime',
+            'crime_outro' => 'outro crime',
+            'numero_processo' => 'número do processo',
+            'tribunal' => 'tribunal',
+            'data_abertura' => 'data de abertura',
+            'observacoes' => 'observações',
+            'recluso_id' => 'recluso',
+        ];
+    }
+
     public function messages(): array
     {
         return [

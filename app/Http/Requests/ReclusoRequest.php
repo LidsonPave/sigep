@@ -91,6 +91,25 @@ class ReclusoRequest extends FormRequest
         });
     }
 
+    public function attributes(): array
+    {
+        return [
+            'nome_completo' => 'nome completo',
+            'nome_pai' => 'nome do pai',
+            'nome_mae' => 'nome da mãe',
+            'bi' => 'BI',
+            'data_nascimento' => 'data de nascimento',
+            'sexo' => 'sexo',
+            'nacionalidade' => 'nacionalidade',
+            'contacto' => 'contacto',
+            'fotografia' => 'fotografia',
+            'situacao_juridica_id' => 'situação jurídica',
+            'cela_id' => 'cela',
+            'data_entrada' => 'data de entrada',
+            'observacoes' => 'observações',
+        ];
+    }
+
     public function messages(): array
     {
         return [

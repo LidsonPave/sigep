@@ -22,4 +22,15 @@ class PreferenciaUtilizadorRequest extends FormRequest
             'bloqueio_automatico_minutos' => ['required', Rule::in([5, 10, 15])],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'tema' => 'tema',
+            'tamanho_fonte' => 'tamanho da fonte',
+            'alertas_visuais' => 'alertas visuais',
+            'som_alertas_criticos' => 'som para alertas críticos',
+            'bloqueio_automatico_minutos' => 'bloqueio automático da sessão',
+        ];
+    }
 }

@@ -49,6 +49,21 @@ class RegistarAcontecimentoRequest extends FormRequest
         return $rules;
     }
 
+    public function attributes(): array
+    {
+        return [
+            'tipo_acontecimento' => 'tipo de acontecimento',
+            'data_deducao_acusacao' => 'data de dedução da acusação',
+            'data_notificacao_acusacao' => 'data de notificação da acusação',
+            'ha_audiencia_preliminar' => 'audiência preliminar',
+            'data_despacho_pronuncia' => 'data do despacho de pronúncia',
+            'data_declaracao_complexidade' => 'data da declaração de complexidade',
+            'data_sentenca_1a_instancia' => 'data da sentença de 1ª instância',
+            'pena_fixada_meses' => 'pena fixada',
+            'em_recurso' => 'em recurso',
+        ];
+    }
+
     /**
      * Validacoes de sequencia (leves): o acontecimento nao pode ser anterior ao inicio
      * da prisao preventiva, nem anterior a um acontecimento anterior ja registado.

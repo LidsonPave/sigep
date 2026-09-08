@@ -29,6 +29,17 @@ class CelaRequest extends FormRequest
         ];
     }
 
+    public function attributes(): array
+    {
+        return [
+            'bloco_id' => 'bloco',
+            'numero' => 'número',
+            'capacidade_maxima' => 'capacidade máxima',
+            'status' => 'estado',
+            'descricao' => 'descrição',
+        ];
+    }
+
     public function messages(): array
     {
         return [

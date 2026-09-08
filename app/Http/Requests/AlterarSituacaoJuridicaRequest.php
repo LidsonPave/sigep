@@ -71,6 +71,16 @@ class AlterarSituacaoJuridicaRequest extends FormRequest
         });
     }
 
+    public function attributes(): array
+    {
+        return [
+            'nova_situacao_juridica_id' => 'nova situação jurídica',
+            'cela_id' => 'cela',
+            'data_alteracao' => 'data da alteração',
+            'observacoes' => 'observações',
+        ];
+    }
+
     public function messages(): array
     {
         return [

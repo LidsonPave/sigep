@@ -164,18 +164,54 @@
         });
     }
 
+    // Toast critico auto-contido: nao depende de nenhuma funcao definida noutro ficheiro
+    // (a causa do bug anterior era exactamente essa dependencia - este script corre antes
+    // de mostrarToast() estar definida mais abaixo na pagina, por isso falhava sempre).
+    function exibirToastCriticoVencidos(mensagem, link) {
+        let container = document.getElementById('toast-container');
+        if (!container) {
+            container = document.createElement('div');
+            container.id = 'toast-container';
+            container.className = 'fixed top-4 right-4 z-50 flex flex-col gap-2 w-[calc(100%-2rem)] sm:w-auto sm:max-w-sm';
+            document.body.appendChild(container);
+        }
+
+        const toast = document.createElement('div');
+        toast.className = 'bg-red-600 text-white rounded-lg shadow-lg px-4 py-3 flex items-start gap-2.5 opacity-0 -translate-y-2 transition-all duration-300';
+        toast.innerHTML =
+            '<i data-lucide="alert-triangle" class="h-4 w-4 mt-0.5 shrink-0"></i>' +
+            '<div class="flex-1 min-w-0">' +
+                '<p class="text-sm">' + mensagem + '</p>' +
+                (link ? '<a href="' + link + '" class="text-xs underline opacity-90 hover:opacity-100">Ver detalhes</a>' : '') +
+            '</div>' +
+            '<button type="button" class="toast-fechar shrink-0 opacity-70 hover:opacity-100">' +
+                '<i data-lucide="x" class="h-3.5 w-3.5"></i>' +
+            '</button>';
+
+        container.appendChild(toast);
+        if (window.lucide) lucide.createIcons();
+        toast.querySelector('.toast-fechar').addEventListener('click', () => toast.remove());
+        requestAnimationFrame(() => toast.classList.remove('opacity-0', '-translate-y-2'));
+        setTimeout(() => {
+            toast.classList.add('opacity-0');
+            setTimeout(() => toast.remove(), 300);
+        }, 6000);
+    }
+
+    // Aviso critico: uma vez por sessao de navegador (nao por sempre), sempre que houver
+    // pelo menos 1 processo vencido. sessionStorage limpa-se sozinho ao fechar o separador/
+    // browser, por isso o aviso volta a aparecer na proxima vez que o utilizador entrar de novo.
     (function verificarNoCarregamento() {
         const vencidosAgora = {{ $alertasVencidosCount }};
-        const ultimoAvisado = localStorage.getItem(CHAVE_TOAST_VENCIDOS);
+        const jaAvisadoNestaSessao = sessionStorage.getItem(CHAVE_TOAST_VENCIDOS);
 
-        if (ultimoAvisado !== null && vencidosAgora > parseInt(ultimoAvisado, 10) && window.mostrarToast) {
-            window.mostrarToast(
+        if (vencidosAgora > 0 && !jaAvisadoNestaSessao) {
+            exibirToastCriticoVencidos(
                 'Existem ' + vencidosAgora + ' processo(s) com prazo de prisão preventiva vencido.',
-                'critico',
                 '{{ route('alertas.index') }}'
             );
+            sessionStorage.setItem(CHAVE_TOAST_VENCIDOS, '1');
         }
-        localStorage.setItem(CHAVE_TOAST_VENCIDOS, String(vencidosAgora));
     })();
 
     let ultimoVencidos = {{ $alertasVencidosCount }};
@@ -197,13 +233,12 @@
                 }
             }
 
-            if (dados.vencidos > ultimoVencidos && window.mostrarToast) {
-                window.mostrarToast(
+            if (dados.vencidos > ultimoVencidos) {
+                exibirToastCriticoVencidos(
                     'Existem ' + dados.vencidos + ' processo(s) com prazo de prisão preventiva vencido.',
-                    'critico',
                     '{{ route('alertas.index') }}'
                 );
-                localStorage.setItem(CHAVE_TOAST_VENCIDOS, String(dados.vencidos));
+                sessionStorage.setItem(CHAVE_TOAST_VENCIDOS, '1');
             }
             ultimoVencidos = dados.vencidos;
         } catch (e) {

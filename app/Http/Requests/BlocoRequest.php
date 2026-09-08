@@ -23,6 +23,15 @@ class BlocoRequest extends FormRequest
         ];
     }
 
+    public function attributes(): array
+    {
+        return [
+            'nome' => 'nome',
+            'tipo_ocupacao' => 'tipo de ocupação',
+            'descricao' => 'descrição',
+        ];
+    }
+
     public function messages(): array
     {
         return [

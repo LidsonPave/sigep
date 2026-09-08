@@ -30,6 +30,19 @@ class MovimentacaoRequest extends FormRequest
         return $rules;
     }
 
+    public function attributes(): array
+    {
+        return [
+            'tipo' => 'tipo',
+            'descricao' => 'descrição',
+            'origem' => 'origem',
+            'destino' => 'destino',
+            'data_movimentacao' => 'data da movimentação',
+            'observacoes' => 'observações',
+            'recluso_id' => 'recluso',
+        ];
+    }
+
     public function messages(): array
     {
         return [

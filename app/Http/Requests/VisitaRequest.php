@@ -82,6 +82,22 @@ class VisitaRequest extends FormRequest
         });
     }
 
+    public function attributes(): array
+    {
+        return [
+            'visitante_id' => 'visitante',
+            'visitante_nome' => 'nome do visitante',
+            'visitante_documento' => 'documento do visitante',
+            'visitante_contacto' => 'contacto do visitante',
+            'visitante_parentesco' => 'parentesco',
+            'data_visita' => 'data da visita',
+            'hora_entrada' => 'hora de entrada',
+            'hora_saida' => 'hora de saída',
+            'observacoes' => 'observações',
+            'recluso_id' => 'recluso',
+        ];
+    }
+
     public function messages(): array
     {
         return [
