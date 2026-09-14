@@ -39,6 +39,10 @@ class ReclusoController extends Controller
             $query->where('situacao_juridica_id', $situacaoId);
         }
 
+        if ($sexo = $request->input('sexo')) {
+            $query->where('sexo', $sexo);
+        }
+
         $reclusos = $query->orderBy('nome_completo')->paginate(15)->withQueryString();
         $situacoes = SituacaoJuridica::orderBy('nome')->get();
 
