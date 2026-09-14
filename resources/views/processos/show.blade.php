@@ -123,8 +123,7 @@
         </h3>
         <p class="text-xs text-gray-500 mb-4">Situação atual: <strong>{{ $processo->situacaoJuridica?->nome }}</strong></p>
 
-        <form method="POST" action="{{ route('processos.alterarSituacao', $processo) }}" class="space-y-4"
-              onsubmit="return confirm('Confirma a alteração da situação jurídica? Esta ação regista histórico e movimentação, e pode libertar ou transferir o recluso.');">
+        <form method="POST" action="{{ route('processos.alterarSituacao', $processo) }}" id="form-alterar-situacao" class="space-y-4">
             @csrf
 
             <div>
@@ -318,6 +317,23 @@ document.addEventListener('DOMContentLoaded', function () {
 })();
 
 document.addEventListener('DOMContentLoaded', function () {
+    // Confirmacao da Alteracao de Situacao Juridica, via modal partilhado do SIGEP
+    // (window.confirmarAcao, definido em layouts/app.blade.php) em vez do confirm()
+    // nativo do browser - esta e a acao mais sensivel do sistema (pode libertar
+    // ou transferir o recluso), por isso mereceu ser a primeira a ser melhorada.
+    const formAlterarSituacao = document.getElementById('form-alterar-situacao');
+    if (formAlterarSituacao) {
+        formAlterarSituacao.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const confirmado = await window.confirmarAcao(
+                'Confirma a alteração da situação jurídica? Esta ação regista histórico e movimentação, e pode libertar ou transferir o recluso.'
+            );
+            if (confirmado) {
+                formAlterarSituacao.submit();
+            }
+        });
+    }
+
     if (window.flatpickr) {
         flatpickr('.data-hora-pt', {
             dateFormat: 'Y-m-d H:i',

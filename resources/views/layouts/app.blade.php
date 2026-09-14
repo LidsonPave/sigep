@@ -6,8 +6,63 @@
     <title>@yield('title', 'SIGEP') - Sistema de Gestão Penal</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script>
+        // Definida aqui no <head>, corre imediatamente ao carregar - fica disponivel
+        // para qualquer script do resto da pagina, sem depender de ordem de carregamento
+        // (licao aprendida com o bug do toast). So manipula o DOM quando e chamada, altura
+        // em que o modal (definido logo no inicio do <body>) ja existe garantidamente.
+        window.confirmarAcao = function (mensagem) {
+            return new Promise(function (resolve) {
+                const modal = document.getElementById('modal-confirmacao-global');
+                const msgEl = document.getElementById('modal-confirmacao-mensagem');
+                const btnCancelar = document.getElementById('modal-confirmacao-cancelar');
+                const btnConfirmar = document.getElementById('modal-confirmacao-confirmar');
+
+                if (!modal || !msgEl || !btnCancelar || !btnConfirmar) {
+                    resolve(window.confirm(mensagem)); // rede de seguranca, nunca deve ser preciso
+                    return;
+                }
+
+                msgEl.textContent = mensagem;
+                modal.classList.remove('hidden');
+                if (window.lucide) lucide.createIcons();
+
+                function limpar() {
+                    modal.classList.add('hidden');
+                    btnCancelar.removeEventListener('click', aoCancelar);
+                    btnConfirmar.removeEventListener('click', aoConfirmar);
+                }
+                function aoCancelar() { limpar(); resolve(false); }
+                function aoConfirmar() { limpar(); resolve(true); }
+                btnCancelar.addEventListener('click', aoCancelar);
+                btnConfirmar.addEventListener('click', aoConfirmar);
+            });
+        };
+    </script>
 </head>
 <body class="h-full font-sans antialiased text-gray-800">
+    {{-- Modal de confirmacao partilhado por toda a app (window.confirmarAcao) --}}
+    <div id="modal-confirmacao-global" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-gray-900/40 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl p-5">
+            <div class="flex items-start gap-3">
+                <div class="h-10 w-10 rounded-full bg-amber-50 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="h-5 w-5 text-amber-600"></i>
+                </div>
+                <div class="flex-1 min-w-0 pt-1.5">
+                    <p id="modal-confirmacao-mensagem" class="text-sm text-gray-700"></p>
+                </div>
+            </div>
+            <div class="flex gap-3 justify-end mt-5">
+                <button type="button" id="modal-confirmacao-cancelar" class="inline-flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-5 py-2.5 rounded-lg min-h-[44px]">
+                    Cancelar
+                </button>
+                <button type="button" id="modal-confirmacao-confirmar" class="inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg shadow-sm min-h-[44px]">
+                    Confirmar
+                </button>
+            </div>
+        </div>
+    </div>
+
     <div class="flex lg:min-h-screen">
         @include('components.sidebar')
 
