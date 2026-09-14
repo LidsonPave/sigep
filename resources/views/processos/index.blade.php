@@ -224,13 +224,13 @@ document.addEventListener('DOMContentLoaded', function () {
         window.fecharModalNovoProcesso = fecharModalDireto;
 
         btnAbrir.addEventListener('click', abrirModal);
-        btnFechar.addEventListener('click', function () {
-            if (formTocado && !confirm('Tens a certeza que queres fechar? Os dados preenchidos serão perdidos.')) return;
+        btnFechar.addEventListener('click', async function () {
+            if (formTocado && !(await window.confirmarAcao('Tens a certeza que queres fechar? Os dados preenchidos serão perdidos.'))) return;
             fecharModalDireto();
         });
-        modal.addEventListener('click', function (e) {
+        modal.addEventListener('click', async function (e) {
             if (e.target !== modal) return;
-            if (formTocado && !confirm('Tens a certeza que queres fechar? Os dados preenchidos serão perdidos.')) return;
+            if (formTocado && !(await window.confirmarAcao('Tens a certeza que queres fechar? Os dados preenchidos serão perdidos.'))) return;
             fecharModalDireto();
         });
 

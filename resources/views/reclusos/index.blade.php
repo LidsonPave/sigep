@@ -250,8 +250,8 @@ document.addEventListener('DOMContentLoaded', function () {
             formTocado = false;
             if (window.lucide) lucide.createIcons();
         }
-        function fecharModal() {
-            if (formTocado && !confirm('Tens a certeza que queres fechar? Os dados preenchidos serão perdidos.')) return;
+        async function fecharModal() {
+            if (formTocado && !(await window.confirmarAcao('Tens a certeza que queres fechar? Os dados preenchidos serão perdidos.'))) return;
             modal.classList.add('hidden');
         }
 
