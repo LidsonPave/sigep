@@ -100,7 +100,7 @@
                         </button>
                         @endcan
                         @can('delete', $processo)
-                        <form method="POST" action="{{ route('processos.destroy', $processo) }}" onsubmit="return confirm('Eliminar este processo?');">
+                        <form method="POST" action="{{ route('processos.destroy', $processo) }}" class="js-form-confirmar" data-confirmar-mensagem="Eliminar este processo?">
                             @csrf @method('DELETE')
                             <button type="submit" class="h-8 w-8 flex items-center justify-center rounded-full bg-red-500 hover:bg-red-600 text-white transition-colors" title="Eliminar">
                                 <i data-lucide="trash-2" class="h-3.5 w-3.5 pointer-events-none"></i>
@@ -142,7 +142,7 @@
                     </button>
                     @endcan
                     @can('delete', $processo)
-                    <form method="POST" action="{{ route('processos.destroy', $processo) }}" onsubmit="return confirm('Eliminar este processo?');">
+                    <form method="POST" action="{{ route('processos.destroy', $processo) }}" class="js-form-confirmar" data-confirmar-mensagem="Eliminar este processo?">
                         @csrf @method('DELETE')
                         <button type="submit" class="h-8 w-8 flex items-center justify-center rounded-full bg-red-500 hover:bg-red-600 text-white transition-colors" title="Eliminar">
                             <i data-lucide="trash-2" class="h-3.5 w-3.5 pointer-events-none"></i>

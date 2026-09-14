@@ -68,7 +68,7 @@
                         </button>
                         @endcan
                         @can('delete', $visita)
-                        <form method="POST" action="{{ route('visitas.destroy', $visita) }}" onsubmit="return confirm('Eliminar esta visita?');">
+                        <form method="POST" action="{{ route('visitas.destroy', $visita) }}" class="js-form-confirmar" data-confirmar-mensagem="Eliminar esta visita?">
                             @csrf @method('DELETE')
                             <button type="submit" class="h-8 w-8 flex items-center justify-center rounded-full bg-red-500 hover:bg-red-600 text-white transition-colors" title="Eliminar">
                                 <i data-lucide="trash-2" class="h-3.5 w-3.5 pointer-events-none"></i>
@@ -98,7 +98,7 @@
                     </button>
                     @endcan
                     @can('delete', $visita)
-                    <form method="POST" action="{{ route('visitas.destroy', $visita) }}" onsubmit="return confirm('Eliminar esta visita?');">
+                    <form method="POST" action="{{ route('visitas.destroy', $visita) }}" class="js-form-confirmar" data-confirmar-mensagem="Eliminar esta visita?">
                         @csrf @method('DELETE')
                         <button type="submit" class="h-8 w-8 flex items-center justify-center rounded-full bg-red-500 hover:bg-red-600 text-white transition-colors" title="Eliminar">
                             <i data-lucide="trash-2" class="h-3.5 w-3.5 pointer-events-none"></i>

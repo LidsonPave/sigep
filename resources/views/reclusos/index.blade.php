@@ -118,7 +118,7 @@
                         </button>
                         @endcan
                         @can('delete', $recluso)
-                        <form method="POST" action="{{ route('reclusos.destroy', $recluso) }}" onsubmit="return confirm('Tem a certeza que deseja eliminar este recluso? Esta ação pode ser revertida pelo Administrador.');">
+                        <form method="POST" action="{{ route('reclusos.destroy', $recluso) }}" class="js-form-confirmar" data-confirmar-mensagem="Tem a certeza que deseja eliminar este recluso? Esta ação pode ser revertida pelo Administrador.">
                             @csrf @method('DELETE')
                             <button type="submit" class="h-8 w-8 flex items-center justify-center rounded-full bg-red-500 hover:bg-red-600 text-white transition-colors" title="Eliminar">
                                 <i data-lucide="trash-2" class="h-3.5 w-3.5 pointer-events-none"></i>
@@ -161,7 +161,7 @@
                     </button>
                     @endcan
                     @can('delete', $recluso)
-                    <form method="POST" action="{{ route('reclusos.destroy', $recluso) }}" onsubmit="return confirm('Tem a certeza que deseja eliminar este recluso? Esta ação pode ser revertida pelo Administrador.');">
+                    <form method="POST" action="{{ route('reclusos.destroy', $recluso) }}" class="js-form-confirmar" data-confirmar-mensagem="Tem a certeza que deseja eliminar este recluso? Esta ação pode ser revertida pelo Administrador.">
                         @csrf @method('DELETE')
                         <button type="submit" class="h-8 w-8 flex items-center justify-center rounded-full bg-red-500 hover:bg-red-600 text-white transition-colors" title="Eliminar">
                             <i data-lucide="trash-2" class="h-3.5 w-3.5 pointer-events-none"></i>

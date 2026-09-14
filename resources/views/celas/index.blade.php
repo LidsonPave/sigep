@@ -70,7 +70,7 @@
                     </button>
                     @endcan
                     @can('delete', $bloco)
-                    <form method="POST" action="{{ route('celas.blocos.destroy', $bloco) }}" onsubmit="return confirm('Eliminar este bloco?');">
+                    <form method="POST" action="{{ route('celas.blocos.destroy', $bloco) }}" class="js-form-confirmar" data-confirmar-mensagem="Eliminar este bloco?">
                         @csrf @method('DELETE')
                         <button type="submit" class="h-8 w-8 flex items-center justify-center rounded-full bg-red-500 hover:bg-red-600 text-white transition-colors" title="Eliminar bloco">
                             <i data-lucide="trash-2" class="h-3.5 w-3.5 pointer-events-none"></i>
@@ -123,7 +123,7 @@
                             </button>
                             @endcan
                             @can('delete', $cela)
-                            <form method="POST" action="{{ route('celas.celas.destroy', $cela) }}" onsubmit="return confirm('Eliminar esta cela?');">
+                            <form method="POST" action="{{ route('celas.celas.destroy', $cela) }}" class="js-form-confirmar" data-confirmar-mensagem="Eliminar esta cela?">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="h-8 w-8 flex items-center justify-center rounded-full bg-red-500 hover:bg-red-600 text-white transition-colors" title="Eliminar cela">
                                     <i data-lucide="trash-2" class="h-3.5 w-3.5 pointer-events-none"></i>

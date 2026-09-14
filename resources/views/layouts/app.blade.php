@@ -148,5 +148,29 @@
             reiniciarTemporizador();
         })();
     </script>
+
+    <script>
+        // Ouvinte global partilhado por toda a app: qualquer formulario com a
+        // classe 'js-form-confirmar' passa a usar o modal bonito (window.confirmarAcao)
+        // em vez do confirm() nativo do browser, sem precisar de JS proprio em cada
+        // ficheiro. A mensagem vem do atributo data-confirmar-mensagem do proprio form.
+        // Funciona tambem em formularios injetados depois (ex.: modais de edicao via
+        // AJAX), porque o ouvinte esta no document, nao no formulario em si.
+        document.addEventListener('submit', async function (e) {
+            const form = e.target;
+            if (!(form instanceof HTMLFormElement) || !form.classList.contains('js-form-confirmar')) {
+                return;
+            }
+
+            e.preventDefault();
+            const mensagem = form.dataset.confirmarMensagem || 'Tem a certeza?';
+            const confirmado = await window.confirmarAcao(mensagem);
+            if (confirmado) {
+                // form.submit() nao volta a disparar o evento 'submit' (comportamento
+                // nativo do browser), por isso nao ha risco de ciclo infinito aqui.
+                form.submit();
+            }
+        }, true);
+    </script>
 </body>
 </html>
