@@ -51,8 +51,10 @@ $reclusosGerados = [];
 
 // --- Cela A-01 (cela_id=1, Preventivo): 6 -> 20 (CHEIA). Faltam 14. ---
 for ($i = 1; $i <= 14; $i++) {
-    $sexo = $i % 2 === 0 ? 'Feminino' : 'Masculino';
-    $nome = gerarNome($i, $sexo === 'Masculino' ? $primeirosM : $primeirosF, $meios, $apelidos);
+    // A-01 e um bloco Masculino - todos os reclusos aqui tem de ser Masculino,
+    // para bater certo com a regra de compatibilidade sexo+bloco do sistema.
+    $sexo = 'Masculino';
+    $nome = gerarNome($i, $primeirosM, $meios, $apelidos);
     $bi = '9' . str_pad((string) (100000000 + $i), 11, '0', STR_PAD_LEFT) . 'A';
 
     $recluso = Recluso::firstOrCreate(
@@ -86,8 +88,9 @@ for ($i = 1; $i <= 14; $i++) {
 
 // --- Cela B-02 (cela_id=5, Condenado): 1 -> 19 (QUASE CHEIA). Faltam 18. ---
 for ($i = 15; $i <= 32; $i++) {
-    $sexo = $i % 2 === 0 ? 'Feminino' : 'Masculino';
-    $nome = gerarNome($i, $sexo === 'Masculino' ? $primeirosM : $primeirosF, $meios, $apelidos);
+    // B-02 e um bloco Masculino - mesma razao do loop anterior.
+    $sexo = 'Masculino';
+    $nome = gerarNome($i, $primeirosM, $meios, $apelidos);
     $bi = '9' . str_pad((string) (100000000 + $i), 11, '0', STR_PAD_LEFT) . 'A';
 
     $recluso = Recluso::firstOrCreate(
