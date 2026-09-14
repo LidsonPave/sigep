@@ -193,7 +193,7 @@
                 </div>
                 <div class="flex-1 min-w-0">
                     <div class="flex items-center justify-between gap-2">
-                        <p class="text-sm font-medium text-gray-800 truncate">{{ $mov->recluso->nome_completo }}</p>
+                        <p class="text-sm font-medium text-gray-800 truncate">{{ $mov->recluso?->nome_completo ?? 'Recluso removido' }}</p>
                         <span class="text-xs text-gray-400 shrink-0">{{ \Carbon\Carbon::parse($mov->data_movimentacao)->format('d/m/Y H:i') }}</span>
                     </div>
                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-blue-50 text-blue-700 mt-1">

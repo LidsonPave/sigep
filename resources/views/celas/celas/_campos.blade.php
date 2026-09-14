@@ -4,7 +4,7 @@
         <option value="">Selecione</option>
         @foreach ($blocos as $b)
             <option value="{{ $b->id }}" {{ old('bloco_id', $cela->bloco_id ?? '') == $b->id ? 'selected' : '' }}>
-                Bloco {{ $b->nome }} ({{ $b->tipo_ocupacao }})
+                Bloco {{ $b->nome }} — {{ $b->sexo }} · {{ $b->tipo_ocupacao }}
             </option>
         @endforeach
     </select>

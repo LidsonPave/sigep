@@ -42,15 +42,25 @@
 
     @forelse ($blocos as $bloco)
         <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
-            <div class="flex items-center justify-between px-4 sm:px-5 py-3.5 bg-gray-50 border-b border-gray-200">
-                <div class="flex items-center gap-3">
+            @php
+                $capacidadeBloco = $bloco->celas->sum('capacidade_maxima');
+                $ocupacaoBloco = $bloco->celas->sum('reclusos_count');
+                $vagasBloco = max($capacidadeBloco - $ocupacaoBloco, 0);
+            @endphp
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 sm:px-5 py-3.5 bg-gray-50 border-b border-gray-200">
+                <div class="flex items-center gap-3 min-w-0">
                     <div class="h-10 w-10 rounded-lg flex items-center justify-center shrink-0 {{ $bloco->tipo_ocupacao === 'Preventivo' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700' }}">
                         <i data-lucide="building-2" class="h-5 w-5"></i>
                     </div>
-                    <div>
-                        <p class="text-sm font-bold text-gray-900">Bloco {{ $bloco->nome }} — {{ $bloco->tipo_ocupacao }}</p>
-                        <p class="text-xs text-gray-500 mt-0.5">{{ $bloco->celas_count }} cela(s)</p>
+                    <div class="min-w-0">
+                        <p class="text-sm font-bold text-gray-900">Bloco {{ $bloco->nome }}</p>
+                        <p class="text-xs text-gray-500 mt-0.5">{{ $bloco->sexo ?? '—' }} &middot; {{ $bloco->tipo_ocupacao ?? '—' }} &middot; {{ $bloco->celas_count }} cela(s)</p>
                     </div>
+                </div>
+                <div class="flex items-center gap-3 text-xs text-gray-500 shrink-0 pl-[52px] sm:pl-0">
+                    <span>Capacidade: <strong class="text-gray-700">{{ $capacidadeBloco }}</strong></span>
+                    <span>Ocupação: <strong class="text-gray-700">{{ $ocupacaoBloco }}</strong></span>
+                    <span>Vagas: <strong class="{{ $vagasBloco > 0 ? 'text-green-600' : 'text-red-600' }}">{{ $vagasBloco }}</strong></span>
                 </div>
                 <div class="flex items-center gap-1.5">
                     @can('update', $bloco)

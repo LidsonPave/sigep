@@ -47,7 +47,8 @@ class AlterarSituacaoJuridicaRequest extends FormRequest
                 return;
             }
 
-            // Decisao D + F: transicao para Condenado exige nova cela compativel (bloco Condenado).
+            // Decisao D + F: transicao para Condenado exige nova cela compativel (sexo + bloco Condenado).
+            // Logica centralizada no CompatibilidadeAlocacaoService (mesma usada em ReclusoRequest).
             if ($novaSituacao === 'Condenado') {
                 $celaId = $this->input('cela_id');
 
@@ -58,14 +59,16 @@ class AlterarSituacaoJuridicaRequest extends FormRequest
 
                 $cela = Cela::with('bloco')->find($celaId);
 
-                if (! $cela || ! $cela->bloco || $cela->bloco->tipo_ocupacao !== 'Condenado') {
-                    $validator->errors()->add('cela_id', 'A cela escolhida tem de pertencer a um bloco Condenado.');
+                if (! $cela) {
+                    $validator->errors()->add('cela_id', 'Esta cela não é compatível com o sexo ou a situação jurídica do recluso.');
                     return;
                 }
 
-                $ocupacaoAtual = $cela->reclusos()->where('id', '!=', $processo->recluso_id)->count();
-                if ($ocupacaoAtual >= $cela->capacidade_maxima) {
-                    $validator->errors()->add('cela_id', "Esta cela já atingiu a capacidade máxima ({$cela->capacidade_maxima}). Escolha outra.");
+                $resultado = app(\App\Services\CompatibilidadeAlocacaoService::class)
+                    ->podeAlocar($cela, $processo->recluso->sexo, 'Condenado', $processo->recluso_id);
+
+                if (! $resultado['compativel']) {
+                    $validator->errors()->add('cela_id', $resultado['motivo']);
                 }
             }
         });

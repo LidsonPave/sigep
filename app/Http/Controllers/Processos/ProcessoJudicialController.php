@@ -103,7 +103,9 @@ class ProcessoJudicialController extends Controller
         $transicoesPermitidas = ProcessoJudicial::transicoesPermitidas()[$situacaoAtual] ?? [];
         $situacoes = SituacaoJuridica::whereIn('nome', $transicoesPermitidas)->orderBy('nome')->get();
 
-        $celasCondenado = Cela::whereHas('bloco', fn ($q) => $q->where('tipo_ocupacao', 'Condenado'))
+        // Celas compativeis com o sexo do recluso, em bloco Condenado (mesma
+        // regra do CompatibilidadeAlocacaoService, aqui so para popular o dropdown).
+        $celasCondenado = Cela::whereHas('bloco', fn ($q) => $q->where('tipo_ocupacao', 'Condenado')->where('sexo', $processo->recluso->sexo))
             ->with('bloco')
             ->orderBy('numero')
             ->get();

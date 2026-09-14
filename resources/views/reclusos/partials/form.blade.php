@@ -54,7 +54,8 @@
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Sexo <span class="text-red-500">*</span></label>
-                    <select name="sexo" class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                    <select name="sexo" class="js-sexo-select w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500"
+                            onchange="atualizarFiltroCelas(this.closest('form'))">
                         <option value="">Selecione</option>
                         @foreach (['Masculino', 'Feminino'] as $opcao)
                             <option value="{{ $opcao }}" {{ old('sexo', $recluso->sexo ?? '') === $opcao ? 'selected' : '' }}>{{ $opcao }}</option>
@@ -98,7 +99,7 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Situação Jurídica Inicial <span class="text-red-500">*</span></label>
                     <select name="situacao_juridica_id" class="js-situacao-select w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500"
-                            onchange="filtrarCelasRecluso(this)">
+                            onchange="atualizarFiltroCelas(this.closest('form'))">
                         <option value="">Selecione</option>
                         @foreach ($situacoes as $situacao)
                             <option value="{{ $situacao->id }}" {{ old('situacao_juridica_id') == $situacao->id ? 'selected' : '' }}>
@@ -123,10 +124,11 @@
                     <label class="block text-sm font-medium text-gray-700 mb-1">
                         Cela @unless(isset($recluso))<span class="text-red-500">*</span>@endunless
                     </label>
-                    <select name="cela_id" class="js-cela-select w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+                    <select name="cela_id" class="js-cela-select w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500"
+                            data-situacao-fixa="{{ $recluso->situacaoJuridica?->nome ?? '' }}">
                         <option value="">{{ isset($recluso) ? 'Sem cela (libertado / não internado)' : 'Selecione a cela' }}</option>
                         @foreach ($blocos as $bloco)
-                            <optgroup label="Bloco {{ $bloco->nome }} ({{ $bloco->tipo_ocupacao }})" data-tipo="{{ $bloco->tipo_ocupacao }}">
+                            <optgroup label="Bloco {{ $bloco->nome }} — {{ $bloco->sexo }} · {{ $bloco->tipo_ocupacao }}" data-tipo="{{ $bloco->tipo_ocupacao }}" data-sexo="{{ $bloco->sexo }}">
                                 @foreach ($bloco->celas as $cela)
                                     <option value="{{ $cela->id }}" {{ old('cela_id', $recluso->cela_id ?? '') == $cela->id ? 'selected' : '' }}>
                                         {{ $bloco->nome }}-{{ $cela->numero }} ({{ $cela->status }})
@@ -136,7 +138,7 @@
                         @endforeach
                     </select>
                     @if (!isset($recluso))
-                        <p class="text-xs text-gray-400 mt-1">Só mostra celas compatíveis com a situação escolhida acima.</p>
+                        <p class="text-xs text-gray-400 mt-1">Só mostra celas compatíveis com o sexo e a situação escolhidos acima.</p>
                     @endif
                     <p id="erro-cela_id">@error('cela_id')<span class="text-xs text-red-600 mt-1 block">{{ $message }}</span>@enderror</p>
                 </div>
@@ -192,18 +194,29 @@ function previewFotoRecluso(input) {
     }
 }
 
-function filtrarCelasRecluso(situacaoSelect) {
-    const form = situacaoSelect.closest('form');
+function atualizarFiltroCelas(form) {
     if (!form) return;
     const celaSelect = form.querySelector('.js-cela-select');
     if (!celaSelect) return;
 
-    const situacaoNome = situacaoSelect.options[situacaoSelect.selectedIndex]?.text?.trim();
-    const optgroups = celaSelect.querySelectorAll('optgroup');
+    // Sexo e situacao sao criterios independentes (nao substituem um ao outro) - uma
+    // cela so fica disponivel se bater certo com os DOIS ao mesmo tempo.
+    const sexoSelect = form.querySelector('.js-sexo-select');
+    const situacaoSelect = form.querySelector('.js-situacao-select');
 
+    const sexoEscolhido = sexoSelect ? sexoSelect.value : '';
+    // Em edicao nao ha select de situacao (fica fixa) - usa o valor gravado no proprio select de cela.
+    const situacaoNome = situacaoSelect
+        ? (situacaoSelect.options[situacaoSelect.selectedIndex]?.text?.trim() || '')
+        : (celaSelect.dataset.situacaoFixa || '');
+
+    const optgroups = celaSelect.querySelectorAll('optgroup');
     optgroups.forEach(og => {
         const tipo = og.getAttribute('data-tipo');
-        const compativel = !situacaoNome || tipo === situacaoNome;
+        const sexo = og.getAttribute('data-sexo');
+        const compativelSituacao = !situacaoNome || tipo === situacaoNome;
+        const compativelSexo = !sexoEscolhido || sexo === sexoEscolhido;
+        const compativel = compativelSituacao && compativelSexo;
         og.hidden = !compativel;
         og.querySelectorAll('option').forEach(opt => { opt.disabled = !compativel; });
     });
@@ -216,8 +229,7 @@ function filtrarCelasRecluso(situacaoSelect) {
 
 function inicializarFormRecluso(form) {
     if (!form) return;
-    const situacaoSelect = form.querySelector('.js-situacao-select');
-    if (situacaoSelect) filtrarCelasRecluso(situacaoSelect);
+    atualizarFiltroCelas(form);
     if (window.flatpickr) {
         flatpickr(form.querySelectorAll('.data-pt-recluso'), { dateFormat: 'Y-m-d', altInput: true, altFormat: 'd/m/Y', maxDate: 'today' });
     }

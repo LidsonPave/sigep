@@ -85,7 +85,7 @@
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0 flex items-center gap-2 flex-wrap">
                             <a href="{{ route('movimentacoes.show', $mov) }}" class="text-sm font-semibold text-gray-900 hover:text-brand-600">
-                                {{ $mov->recluso->nome_completo }}
+                                {{ $mov->recluso?->nome_completo ?? 'Recluso removido' }}
                             </a>
                             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium {{ $corBadge }}">
                                 {{ $mov->tipo }}
@@ -97,7 +97,7 @@
                             </a>
                             @can('update', $mov)
                             <button type="button" class="js-btn-editar-mov h-8 w-8 flex items-center justify-center rounded-full bg-amber-400 hover:bg-amber-500 text-white transition-colors" title="Editar"
-                                    data-url="{{ route('movimentacoes.editarModal', $mov) }}" data-nome="{{ $mov->recluso->nome_completo }}">
+                                    data-url="{{ route('movimentacoes.editarModal', $mov) }}" data-nome="{{ $mov->recluso?->nome_completo ?? 'Recluso removido' }}">
                                 <i data-lucide="pencil" class="h-3.5 w-3.5 pointer-events-none"></i>
                             </button>
                             @endcan

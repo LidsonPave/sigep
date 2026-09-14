@@ -4,7 +4,7 @@
     <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Recluso</label>
         <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-500">
-            {{ $movimentacao->recluso->nome_completo }} ({{ $movimentacao->recluso->bi }})
+            {{ $movimentacao->recluso?->nome_completo ?? 'Recluso removido' }}{{ $movimentacao->recluso ? ' (' . $movimentacao->recluso->bi . ')' : '' }}
         </div>
     </div>
 

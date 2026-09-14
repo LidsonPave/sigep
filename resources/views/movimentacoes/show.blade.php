@@ -20,7 +20,7 @@
         </a>
         @can('update', $movimentacao)
         <button type="button" class="js-btn-editar-mov inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-500 text-white text-sm font-medium px-4 py-2.5 rounded-lg transition-colors justify-center shadow-sm min-h-[44px]"
-                data-url="{{ route('movimentacoes.editarModal', $movimentacao) }}" data-nome="{{ $movimentacao->recluso->nome_completo }}">
+                data-url="{{ route('movimentacoes.editarModal', $movimentacao) }}" data-nome="{{ $movimentacao->recluso?->nome_completo ?? 'Recluso removido' }}">
             <i data-lucide="pencil" class="h-4 w-4 pointer-events-none"></i>
             Editar
         </button>
@@ -31,9 +31,13 @@
         <div class="flex items-start justify-between flex-wrap gap-3 mb-4">
             <div>
                 <p class="text-xs text-gray-500">Recluso</p>
+                @if ($movimentacao->recluso)
                 <a href="{{ route('reclusos.show', $movimentacao->recluso) }}" class="text-xl font-bold text-gray-900 hover:text-brand-600">
                     {{ $movimentacao->recluso->nome_completo }}
                 </a>
+                @else
+                <p class="text-xl font-bold text-gray-400">Recluso removido</p>
+                @endif
             </div>
             <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700">
                 {{ $movimentacao->tipo }}
@@ -79,7 +83,7 @@
         <div class="px-5 sm:px-6 py-4 border-b border-gray-100 flex items-start justify-between shrink-0">
             <div class="min-w-0">
                 <h2 class="text-base font-semibold text-gray-800">Editar Movimentação</h2>
-                <p class="text-xs text-gray-500 mt-0.5">{{ $movimentacao->recluso->nome_completo }}</p>
+                <p class="text-xs text-gray-500 mt-0.5">{{ $movimentacao->recluso?->nome_completo ?? 'Recluso removido' }}</p>
             </div>
             <button type="button" id="btn-fechar-modal-editar-mov-show" class="h-8 w-8 shrink-0 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors">
                 <i data-lucide="x" class="h-5 w-5 pointer-events-none"></i>

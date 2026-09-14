@@ -45,7 +45,10 @@ class ReclusoController extends Controller
         // Dados extra so para o modal de "Novo Recluso", que agora vive nesta pagina
         // em vez de uma rota separada (mesma logica que estava em create()).
         $situacoesCriacao = SituacaoJuridica::where('nome', '!=', 'Libertado')->orderBy('nome')->get();
-        $blocosCriacao = Bloco::whereNotNull('tipo_ocupacao')
+        // Todos os blocos ja classificados (sexo + tipo definidos). O JS do formulario
+        // filtra visualmente pelas duas dimensoes (sexo + situacao) - nao precisamos de
+        // pre-filtrar aqui, ja que ainda nao sabemos o sexo escolhido neste momento.
+        $blocosCriacao = Bloco::whereNotNull('sexo')->whereNotNull('tipo_ocupacao')
             ->with(['celas' => fn ($q) => $q->orderBy('numero')])
             ->orderBy('nome')
             ->get();
@@ -65,9 +68,9 @@ class ReclusoController extends Controller
         // so Preventivo/Condenado sao situacoes validas no cadastro inicial.
         $situacoes = SituacaoJuridica::where('nome', '!=', 'Libertado')->orderBy('nome')->get();
 
-        // Decisao D: so blocos ja classificados (Preventivo/Condenado) entram nas opcoes.
-        // O JS do formulario filtra dinamicamente conforme a situacao escolhida.
-        $blocos = Bloco::whereNotNull('tipo_ocupacao')
+        // Decisao D: so blocos ja classificados (sexo + tipo) entram nas opcoes.
+        // O JS do formulario filtra dinamicamente conforme sexo e situacao escolhidos.
+        $blocos = Bloco::whereNotNull('sexo')->whereNotNull('tipo_ocupacao')
             ->with(['celas' => fn ($q) => $q->orderBy('numero')])
             ->orderBy('nome')
             ->get();
@@ -140,16 +143,9 @@ class ReclusoController extends Controller
     {
         $this->authorize('update', $recluso);
 
-        // Decisao D: em edicao, a situacao juridica nao muda aqui (Decisao B), por isso
-        // so mostramos blocos compativeis com a situacao atual do recluso.
-        $situacaoAtual = $recluso->situacaoJuridica?->nome;
-
-        $blocos = Bloco::when($situacaoAtual && $situacaoAtual !== 'Libertado', function ($q) use ($situacaoAtual) {
-                $q->where('tipo_ocupacao', $situacaoAtual);
-            })
-            ->when(!$situacaoAtual || $situacaoAtual === 'Libertado', function ($q) {
-                $q->whereRaw('1 = 0'); // Libertado nao deve ter opcoes de cela.
-            })
+        // Decisao D: em edicao, a situacao juridica nao muda aqui (Decisao B). O sexo pode
+        // ser corrigido, por isso o JS do formulario filtra pelas duas dimensoes ao vivo.
+        $blocos = Bloco::whereNotNull('sexo')->whereNotNull('tipo_ocupacao')
             ->with(['celas' => fn ($q) => $q->orderBy('numero')])
             ->orderBy('nome')
             ->get();
@@ -165,14 +161,7 @@ class ReclusoController extends Controller
     {
         $this->authorize('update', $recluso);
 
-        $situacaoAtual = $recluso->situacaoJuridica?->nome;
-
-        $blocos = Bloco::when($situacaoAtual && $situacaoAtual !== 'Libertado', function ($q) use ($situacaoAtual) {
-                $q->where('tipo_ocupacao', $situacaoAtual);
-            })
-            ->when(!$situacaoAtual || $situacaoAtual === 'Libertado', function ($q) {
-                $q->whereRaw('1 = 0');
-            })
+        $blocos = Bloco::whereNotNull('sexo')->whereNotNull('tipo_ocupacao')
             ->with(['celas' => fn ($q) => $q->orderBy('numero')])
             ->orderBy('nome')
             ->get();

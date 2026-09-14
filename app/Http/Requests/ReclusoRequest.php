@@ -57,34 +57,26 @@ class ReclusoRequest extends FormRequest
                 }
             }
 
-            // Decisao D: isolamento fisico entre preventivos e condenados.
+            // Decisao D: isolamento fisico entre sexo + situacao juridica.
+            // Logica centralizada no CompatibilidadeAlocacaoService (reutilizada
+            // tambem em AlterarSituacaoJuridicaRequest, ReclusoController e
+            // ProcessoJudicialController) - nao duplicar esta verificacao aqui.
             $celaId = $this->input('cela_id');
             if ($celaId) {
                 $cela = Cela::with('bloco')->find($celaId);
 
+                $sexo = $this->input('sexo');
                 $situacaoNome = $isCreate
                     ? SituacaoJuridica::find($this->input('situacao_juridica_id'))?->nome
                     : $this->route('recluso')?->situacaoJuridica?->nome;
 
-                if ($cela && $cela->bloco && $situacaoNome && $cela->bloco->tipo_ocupacao !== $situacaoNome) {
-                    $validator->errors()->add(
-                        'cela_id',
-                        "Esta cela pertence a um bloco destinado a {$cela->bloco->tipo_ocupacao}s, incompatível com a situação ({$situacaoNome}) do recluso. Escolha uma cela de um bloco {$situacaoNome}."
-                    );
-                }
-
-                // Capacidade operacional definida pelo Administrador para esta cela.
                 if ($cela) {
                     $reclusoAtualId = $this->route('recluso')?->id;
-                    $ocupacaoAtual = $cela->reclusos()
-                        ->when($reclusoAtualId, fn ($q) => $q->where('id', '!=', $reclusoAtualId))
-                        ->count();
+                    $resultado = app(\App\Services\CompatibilidadeAlocacaoService::class)
+                        ->podeAlocar($cela, $sexo, $situacaoNome, $reclusoAtualId);
 
-                    if ($ocupacaoAtual >= $cela->capacidade_maxima) {
-                        $validator->errors()->add(
-                            'cela_id',
-                            "Esta cela já atingiu a capacidade máxima definida ({$cela->capacidade_maxima} reclusos). Escolha outra cela."
-                        );
+                    if (! $resultado['compativel']) {
+                        $validator->errors()->add('cela_id', $resultado['motivo']);
                     }
                 }
             }
