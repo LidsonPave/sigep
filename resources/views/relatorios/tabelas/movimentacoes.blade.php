@@ -10,7 +10,7 @@
     <tbody>
         @forelse ($resultados as $m)
         <tr class="border-b border-gray-50">
-            <td class="py-2 pr-3 font-medium text-gray-800">{{ $m->recluso->nome_completo }}</td>
+            <td class="py-2 pr-3 font-medium text-gray-800">{{ $m->recluso?->nome_completo ?? 'Recluso removido' }}</td>
             <td class="py-2 pr-3 text-gray-600">{{ $m->tipo }}</td>
             <td class="py-2 pr-3 text-gray-600">{{ $m->descricao }}</td>
             <td class="py-2 pr-3 text-gray-600">{{ \Carbon\Carbon::parse($m->data_movimentacao)->format('d/m/Y H:i') }}</td>

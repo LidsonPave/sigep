@@ -11,7 +11,7 @@
     <tbody>
         @forelse ($resultados as $pp)
         <tr class="border-b border-gray-50">
-            <td class="py-2 pr-3 font-medium text-gray-800">{{ $pp->processo->recluso->nome_completo }}</td>
+            <td class="py-2 pr-3 font-medium text-gray-800">{{ $pp->processo->recluso?->nome_completo ?? 'Recluso removido' }}</td>
             <td class="py-2 pr-3 text-gray-600">{{ $pp->processo->numero_processo }}</td>
             <td class="py-2 pr-3 text-gray-600">{{ $pp->calculo['fase'] }}</td>
             <td class="py-2 pr-3 text-gray-600">{{ $pp->data_inicio->format('d/m/Y') }}</td>

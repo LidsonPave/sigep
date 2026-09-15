@@ -24,7 +24,7 @@
     <tbody>
         @forelse ($resultados as $m)
         <tr>
-            <td>{{ $m->recluso->nome_completo }}</td>
+            <td>{{ $m->recluso?->nome_completo ?? 'Recluso removido' }}</td>
             <td><span class="badge badge-blue">{{ $m->tipo }}</span></td>
             <td>{{ $m->descricao }}</td>
             <td>{{ $m->origem ?? '—' }}</td>

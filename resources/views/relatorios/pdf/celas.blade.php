@@ -41,6 +41,39 @@
     </tbody>
 </table>
 
+@php
+    $totalCelasResumo = $resultados->count();
+    $capacidadeTotalResumo = $resultados->sum('capacidade_maxima');
+    $ocupacaoTotalResumo = $resultados->sum('reclusos_count');
+    $vagasTotalResumo = max($capacidadeTotalResumo - $ocupacaoTotalResumo, 0);
+    $taxaOcupacaoResumo = $capacidadeTotalResumo > 0 ? round(($ocupacaoTotalResumo / $capacidadeTotalResumo) * 100, 1) : 0;
+@endphp
+
+<table class="resumo-caixa">
+    <tr>
+        <td>
+            <div class="resumo-numero">{{ $totalCelasResumo }}</div>
+            <div class="resumo-rotulo">Total de Celas</div>
+        </td>
+        <td>
+            <div class="resumo-numero">{{ $capacidadeTotalResumo }}</div>
+            <div class="resumo-rotulo">Capacidade Total</div>
+        </td>
+        <td>
+            <div class="resumo-numero">{{ $ocupacaoTotalResumo }}</div>
+            <div class="resumo-rotulo">Ocupação</div>
+        </td>
+        <td>
+            <div class="resumo-numero">{{ $vagasTotalResumo }}</div>
+            <div class="resumo-rotulo">Vagas Disponíveis</div>
+        </td>
+        <td>
+            <div class="resumo-numero {{ $taxaOcupacaoResumo >= 90 ? 'alerta' : '' }}">{{ $taxaOcupacaoResumo }}%</div>
+            <div class="resumo-rotulo">Taxa de Ocupação</div>
+        </td>
+    </tr>
+</table>
+
 @include('relatorios.pdf._rodape')
 </body>
 </html>

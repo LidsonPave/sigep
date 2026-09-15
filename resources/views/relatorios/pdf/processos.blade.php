@@ -33,7 +33,7 @@
         @endphp
         <tr>
             <td>{{ $p->numero_processo }}</td>
-            <td>{{ $p->recluso->nome_completo }}</td>
+            <td>{{ $p->recluso?->nome_completo ?? 'Recluso removido' }}</td>
             <td>{{ $p->crime_descricao }}</td>
             <td>{{ $p->tribunal }}</td>
             <td>{{ $p->data_abertura->format('d/m/Y') }}</td>

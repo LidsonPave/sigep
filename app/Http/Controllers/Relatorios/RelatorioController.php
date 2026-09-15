@@ -273,7 +273,14 @@ class RelatorioController extends Controller
             \imagepng($imagem, $cache);
         }
 
-        return $cache;
+        // Base64 embutido directamente no HTML, em vez de um caminho de ficheiro (file://):
+        // com isPhpEnabled=true (necessario para a numeracao de paginas no rodape), o
+        // dompdf bloqueia por seguranca a leitura de ficheiros locais - mas base64 nao
+        // conta como "ler um ficheiro" e por isso nao e afectado por essa restricao.
+        // Esta era a causa raiz real do logotipo nunca aparecer nos PDFs.
+        $conteudoCache = file_get_contents($cache);
+
+        return 'data:image/png;base64,' . base64_encode($conteudoCache);
     }
 
     private function formatarPeriodo(?string $inicio, ?string $fim): string

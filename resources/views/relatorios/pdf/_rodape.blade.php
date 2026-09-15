@@ -1,16 +1,26 @@
 <div class="rodape-fixo">
-    SIGEP — Sistema de Gestão Penal<br>
-    Documento gerado pelo sistema em {{ $geradoEm->format('d/m/Y \à\s H:i') }}
+    <table class="rodape-tabela">
+        <tr>
+            <td>
+                <strong>SIGEP — Sistema de Gestão Penal</strong><br>
+                {{ $configuracao->nome_instituicao }}
+                @if ($configuracao->endereco) &middot; {{ $configuracao->endereco }} @endif
+            </td>
+            <td class="rodape-direita">
+                Documento gerado em {{ $geradoEm->format('d/m/Y \à\s H:i') }}
+            </td>
+        </tr>
+    </table>
 </div>
 
 <script type="text/php">
 if (isset($pdf)) {
     $texto = "Página {PAGE_NUM} de {PAGE_COUNT}";
-    $fonte = $fontMetrics->getFont("Helvetica");
-    $tamanho = 8;
+    $fonte = $fontMetrics->getFont("Helvetica", "bold");
+    $tamanho = 7.5;
     $largura = $fontMetrics->getTextWidth($texto, $fonte, $tamanho);
-    $x = ($pdf->get_width() - $largura) / 2;
-    $y = $pdf->get_height() - 22;
-    $pdf->page_text($x, $y, $texto, $fonte, $tamanho, array(0.58, 0.64, 0.72));
+    $x = $pdf->get_width() - 32 - $largura;
+    $y = $pdf->get_height() - 44;
+    $pdf->page_text($x, $y, $texto, $fonte, $tamanho, array(0.12, 0.23, 0.54));
 }
 </script>

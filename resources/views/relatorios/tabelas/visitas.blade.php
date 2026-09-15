@@ -12,7 +12,7 @@
         @forelse ($resultados as $v)
         <tr class="border-b border-gray-50">
             <td class="py-2 pr-3 text-gray-600">{{ $v->data_visita->format('d/m/Y') }}</td>
-            <td class="py-2 pr-3 font-medium text-gray-800">{{ $v->recluso->nome_completo }}</td>
+            <td class="py-2 pr-3 font-medium text-gray-800">{{ $v->recluso?->nome_completo ?? 'Recluso removido' }}</td>
             <td class="py-2 pr-3 text-gray-600">{{ $v->visitante->nome_completo }}</td>
             <td class="py-2 pr-3 text-gray-600">{{ substr($v->hora_entrada, 0, 5) }}</td>
             <td class="py-2 pr-3 text-gray-600">{{ $v->hora_saida ? substr($v->hora_saida, 0, 5) : '—' }}</td>

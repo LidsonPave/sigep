@@ -32,7 +32,7 @@
             };
         @endphp
         <tr>
-            <td>{{ $pp->processo->recluso->nome_completo }}</td>
+            <td>{{ $pp->processo->recluso?->nome_completo ?? 'Recluso removido' }}</td>
             <td>{{ $pp->processo->numero_processo }}</td>
             <td>{{ $pp->calculo['fase'] }}</td>
             <td>{{ $pp->data_inicio->format('d/m/Y') }}</td>

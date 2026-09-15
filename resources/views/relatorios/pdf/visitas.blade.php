@@ -25,7 +25,7 @@
         @forelse ($resultados as $v)
         <tr>
             <td>{{ $v->data_visita->format('d/m/Y') }}</td>
-            <td>{{ $v->recluso->nome_completo }}</td>
+            <td>{{ $v->recluso?->nome_completo ?? 'Recluso removido' }}</td>
             <td>{{ $v->visitante->nome_completo }}</td>
             <td>{{ $v->visitante->documento }}</td>
             <td>{{ substr($v->hora_entrada, 0, 5) }}</td>

@@ -12,7 +12,7 @@
         @forelse ($resultados as $p)
         <tr class="border-b border-gray-50">
             <td class="py-2 pr-3 font-medium text-gray-800">{{ $p->numero_processo }}</td>
-            <td class="py-2 pr-3 text-gray-600">{{ $p->recluso->nome_completo }}</td>
+            <td class="py-2 pr-3 text-gray-600">{{ $p->recluso?->nome_completo ?? 'Recluso removido' }}</td>
             <td class="py-2 pr-3 text-gray-600">{{ $p->crime_descricao }}</td>
             <td class="py-2 pr-3 text-gray-600">{{ $p->tribunal }}</td>
             <td class="py-2 pr-3 text-gray-600">{{ $p->situacaoJuridica?->nome }}</td>
