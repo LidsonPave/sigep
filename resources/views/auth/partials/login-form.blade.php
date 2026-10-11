@@ -1,47 +1,33 @@
-<h2 class="text-xl font-semibold text-slate-800 mb-1">Entrar</h2>
-<p class="text-sm text-slate-500 mb-7">Faça login para acessar o sistema</p>
+<h2 id="login-title" class="login-form-title">Bem-vindo de volta</h2>
+<p class="login-form-intro">Introduza os seus dados para aceder ao sistema.</p>
 
 @if ($errors->any())
-    <div class="mb-5 rounded-xl bg-red-50 border border-red-100 px-4 py-3 text-sm text-red-700 flex items-start gap-2.5">
-        <i data-lucide="alert-circle" class="h-4 w-4 mt-0.5 shrink-0"></i>
+    <div class="login-error" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3v1"/></svg>
         <span>{{ $errors->first() }}</span>
     </div>
 @endif
 
-<form method="POST" action="{{ route('login.attempt') }}" class="space-y-5">
+<form method="POST" action="{{ route('login.attempt') }}" class="login-form">
     @csrf
     <div>
-        <label for="email" class="block text-sm font-medium text-slate-700 mb-1.5">E-mail</label>
-        <div class="relative">
-            <i data-lucide="mail" class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-[18px] w-[18px] text-slate-400"></i>
-            <input type="email" name="email" id="email" value="{{ old('email') }}" required autofocus
-                   placeholder="exemplo@email.com"
-                   class="w-full rounded-xl border border-slate-200 bg-slate-50/60 pl-10 pr-3 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 focus:bg-white transition-all">
+        <label for="email" class="login-field-label">E-mail institucional</label>
+        <div class="login-field-wrap">
+            <svg class="login-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
+            <input type="email" name="email" id="email" value="{{ old('email') }}" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="exemplo@email.com" class="login-input" @error('email') aria-invalid="true" @enderror>
         </div>
     </div>
-
     <div>
-        <label for="password" class="block text-sm font-medium text-slate-700 mb-1.5">Palavra-passe</label>
-        <div class="relative">
-            <i data-lucide="lock" class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-[18px] w-[18px] text-slate-400"></i>
-            <input type="password" name="password" id="password" required
-                   placeholder="••••••••"
-                   class="w-full rounded-xl border border-slate-200 bg-slate-50/60 pl-10 pr-10 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 focus:bg-white transition-all">
-            <button type="button" id="togglePassword" tabindex="-1"
-                    class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
-                <i data-lucide="eye" id="eyeIcon" class="h-[18px] w-[18px]"></i>
+        <label for="password" class="login-field-label">Palavra-passe</label>
+        <div class="login-field-wrap">
+            <svg class="login-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            <input type="password" name="password" id="password" required autocomplete="current-password" placeholder="••••••••" class="login-input login-password">
+            <button type="button" id="togglePassword" class="login-password-toggle" aria-label="Mostrar palavra-passe" aria-pressed="false" aria-controls="password">
+                <svg data-eye-open viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg data-eye-closed hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 3 18 18M10.6 5.1 12 5c6 0 10 7 10 7a19 19 0 0 1-4 4M6.6 6.6A21 21 0 0 0 2 12s4 7 10 7a13 13 0 0 0 5.4-1.4M10 10a3 3 0 0 0 4 4"/></svg>
             </button>
         </div>
     </div>
-
-    <label class="flex items-center gap-2 text-sm text-slate-600 select-none">
-        <input type="checkbox" name="remember" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500/40">
-        Lembrar-me
-    </label>
-
-    <button type="submit"
-            class="w-full bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 text-white text-sm font-semibold py-3 rounded-xl transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-600/35 hover:-translate-y-0.5 flex items-center justify-center gap-2">
-        Entrar
-        <i data-lucide="arrow-right" class="h-4 w-4"></i>
-    </button>
+    <label class="login-remember"><input type="checkbox" name="remember" value="1" {{ old('remember') ? 'checked' : '' }}>Lembrar-me</label>
+    <button type="submit" class="login-submit">Entrar<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
 </form>
