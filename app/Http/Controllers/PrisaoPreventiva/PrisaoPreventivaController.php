@@ -5,24 +5,33 @@ namespace App\Http\Controllers\PrisaoPreventiva;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PrisaoPreventivaRequest;
 use App\Http\Requests\RegistarAcontecimentoRequest;
-use App\Models\ProcessoJudicial;
+use App\Models\Cela;
 use App\Models\PrisaoPreventiva;
+use App\Models\ProcessoJudicial;
+use App\Models\Recluso;
 use App\Services\PrisaoPreventivaCalculoService;
+use App\Services\PrisaoPreventivaEncerramentoService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class PrisaoPreventivaController extends Controller
 {
-    public function __construct(private PrisaoPreventivaCalculoService $calculoService)
-    {
-    }
+    public function __construct(private PrisaoPreventivaCalculoService $calculoService) {}
 
     public function index(Request $request): View
     {
         $this->authorize('viewAny', PrisaoPreventiva::class);
 
         $query = PrisaoPreventiva::with(['processo.recluso', 'processo.crime']);
+        $acompanhamento = $request->input('acompanhamento', $request->input('estado') === 'encerrado' ? 'encerrados' : 'ativos');
+        if ($acompanhamento === 'encerrados') {
+            $query->whereNotNull('data_fim');
+        } elseif ($acompanhamento !== 'todos') {
+            $query->whereNull('data_fim');
+        }
 
         if ($busca = $request->input('q')) {
             $query->whereHas('processo.recluso', fn ($r) => $r->where('nome_completo', 'like', "%{$busca}%"));
@@ -30,6 +39,7 @@ class PrisaoPreventivaController extends Controller
 
         $registos = $query->get()->map(function (PrisaoPreventiva $pp) {
             $pp->calculo = $this->calculoService->calcular($pp);
+
             return $pp;
         });
 
@@ -60,7 +70,17 @@ class PrisaoPreventivaController extends Controller
     {
         $this->authorize('create', PrisaoPreventiva::class);
 
-        $pp = PrisaoPreventiva::create($request->validated());
+        $pp = DB::transaction(function () use ($request) {
+            $dados = $request->validated();
+            $processoInicial = ProcessoJudicial::findOrFail($dados['processo_id']);
+            Recluso::whereKey($processoInicial->recluso_id)->lockForUpdate()->firstOrFail();
+            $processo = ProcessoJudicial::whereKey($processoInicial->id)->lockForUpdate()->firstOrFail();
+            if ($processo->situacaoJuridica?->nome !== 'Preventivo' || $processo->prisaoPreventiva()->exists()) {
+                throw ValidationException::withMessages(['processo_id' => 'Só pode iniciar um acompanhamento num processo preventivo que ainda não tenha acompanhamento.']);
+            }
+
+            return PrisaoPreventiva::create($dados);
+        });
 
         return redirect()->route('prisao-preventiva.show', $pp)->with('success', 'Acompanhamento iniciado com sucesso.');
     }
@@ -69,10 +89,11 @@ class PrisaoPreventivaController extends Controller
     {
         $this->authorize('view', $prisaoPreventiva);
 
-        $prisaoPreventiva->load(['processo.recluso', 'processo.crime']);
+        $prisaoPreventiva->load(['processo.recluso', 'processo.crime', 'encerradoPor']);
+        $celasDisponiveis = Cela::whereHas('bloco', fn ($q) => $q->where('sexo', $prisaoPreventiva->processo->recluso->sexo))->with('bloco')->orderBy('numero')->get();
         $calculo = $this->calculoService->calcular($prisaoPreventiva);
 
-        return view('prisao-preventiva.show', compact('prisaoPreventiva', 'calculo'));
+        return view('prisao-preventiva.show', compact('prisaoPreventiva', 'calculo', 'celasDisponiveis'));
     }
 
     /**
@@ -83,6 +104,7 @@ class PrisaoPreventivaController extends Controller
     {
         $this->authorize('update', $prisaoPreventiva);
 
+        abort_if($prisaoPreventiva->encerrada, 409, 'Este acompanhamento já está encerrado.');
         $prisaoPreventiva->load(['processo.recluso']);
 
         return view('prisao-preventiva.edit', compact('prisaoPreventiva'));
@@ -92,7 +114,13 @@ class PrisaoPreventivaController extends Controller
     {
         $this->authorize('update', $prisaoPreventiva);
 
-        $prisaoPreventiva->update($request->validated());
+        DB::transaction(function () use ($request, $prisaoPreventiva) {
+            $pp = PrisaoPreventiva::whereKey($prisaoPreventiva->id)->lockForUpdate()->firstOrFail();
+            if ($pp->encerrada) {
+                throw ValidationException::withMessages(['data_inicio' => 'Este acompanhamento já está encerrado.']);
+            }
+            $pp->update($request->validated());
+        });
 
         return redirect()->route('prisao-preventiva.show', $prisaoPreventiva)->with('success', 'Dados iniciais atualizados com sucesso.');
     }
@@ -108,18 +136,27 @@ class PrisaoPreventivaController extends Controller
         $dados = $request->validated();
         $tipo = $dados['tipo_acontecimento'];
         unset($dados['tipo_acontecimento']);
+        if ($tipo === 'encerramento') {
+            app(PrisaoPreventivaEncerramentoService::class)->encerrar($prisaoPreventiva, $dados, $request->user());
 
+            return redirect()->route('prisao-preventiva.show', $prisaoPreventiva)->with('success', 'Acompanhamento encerrado. A situação jurídica e os alertas foram actualizados.');
+        }
         if ($tipo === 'notificacao_acusacao') {
-            $dados['ha_audiencia_preliminar'] = $request->boolean('ha_audiencia_preliminar', true);
+            $dados['ha_audiencia_preliminar'] = $request->boolean('ha_audiencia_preliminar');
         }
         if ($tipo === 'excepcional_complexidade') {
             $dados['excepcional_complexidade'] = true;
         }
         if ($tipo === 'condenacao_1a_instancia') {
-            $dados['em_recurso'] = $request->boolean('em_recurso', true);
+            $dados['em_recurso'] = $request->boolean('em_recurso');
         }
-
-        $prisaoPreventiva->update($dados);
+        DB::transaction(function () use ($prisaoPreventiva, $dados) {
+            $pp = PrisaoPreventiva::whereKey($prisaoPreventiva->id)->lockForUpdate()->firstOrFail();
+            if ($pp->encerrada) {
+                throw ValidationException::withMessages(['tipo_acontecimento' => 'Este acompanhamento já está encerrado.']);
+            }
+            $pp->update($dados);
+        });
 
         return redirect()->route('prisao-preventiva.show', $prisaoPreventiva)->with('success', 'Acontecimento registado com sucesso.');
     }

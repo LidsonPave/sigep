@@ -8,7 +8,7 @@
 <div class="space-y-4">
     <div>
         <h1 class="text-xl font-bold text-gray-900">Prisão Preventiva</h1>
-        <p class="text-sm text-gray-500 mt-0.5">{{ $registos->count() }} processo(s) em acompanhamento</p>
+        <p class="text-sm text-gray-500 mt-0.5">{{ $registos->count() }} acompanhamento(s) encontrado(s)</p>
     </div>
 
     @php
@@ -61,6 +61,11 @@
                 <input type="text" name="q" value="{{ request('q') }}" placeholder="Pesquisar por nome do recluso..."
                        class="w-full rounded-lg border border-gray-300 pl-10 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
             </div>
+            <select name="acompanhamento" class="rounded-lg border border-gray-300 px-3 py-2.5 text-sm">
+                @foreach (['ativos' => 'Activos', 'encerrados' => 'Encerrados', 'todos' => 'Todos os acompanhamentos'] as $valor => $rotulo)
+                    <option value="{{ $valor }}" {{ request('acompanhamento', request('estado') === 'encerrado' ? 'encerrados' : 'ativos') === $valor ? 'selected' : '' }}>{{ $rotulo }}</option>
+                @endforeach
+            </select>
             <select name="estado" class="rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
                 <option value="">Todos os estados</option>
                 <option value="vencido" {{ request('estado') === 'vencido' ? 'selected' : '' }}>Vencido</option>
@@ -76,7 +81,7 @@
 
     @if ($registos->isEmpty())
         <div class="bg-white rounded-xl border border-gray-200 px-4 py-12 text-center text-sm text-gray-500">
-            Nenhum processo em acompanhamento ainda.<br>
+            Nenhum acompanhamento corresponde aos filtros seleccionados.<br>
             <span class="text-xs text-gray-400">Abre um Processo Judicial e usa "Iniciar Acompanhamento de Prisão Preventiva".</span>
         </div>
     @else
@@ -87,12 +92,14 @@
                         'vencido' => 'bg-red-50 text-red-700',
                         'proximo' => 'bg-orange-50 text-orange-700',
                         'dentro_prazo' => 'bg-green-50 text-green-700',
+                        'encerrado' => 'bg-gray-100 text-gray-600',
                         default => 'bg-amber-50 text-amber-700',
                     };
                     $corFaixa = match($pp->calculo['estado']) {
                         'vencido' => 'bg-red-500',
                         'proximo' => 'bg-orange-500',
                         'dentro_prazo' => 'bg-green-500',
+                        'encerrado' => 'bg-gray-400',
                         default => 'bg-amber-400',
                     };
                 @endphp

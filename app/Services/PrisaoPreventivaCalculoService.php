@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Configuracao;
 use App\Models\PrisaoPreventiva;
 use Carbon\Carbon;
+use Illuminate\Support\Collection;
 
 class PrisaoPreventivaCalculoService
 {
@@ -14,6 +15,16 @@ class PrisaoPreventivaCalculoService
      */
     public function calcular(PrisaoPreventiva $pp): array
     {
+        if ($pp->encerrada) {
+            return [
+                'fase' => 'Acompanhamento encerrado', 'limiteMeses' => null, 'dataLimite' => null,
+                'dataReferencia' => $pp->data_fim,
+                'diasDecorridos' => max(0, $this->diasEntre($pp->data_inicio, $pp->data_fim)),
+                'diasRestantes' => null, 'estado' => 'encerrado', 'estadoLabel' => 'Encerrado',
+                'notaExtra' => $pp->motivo_encerramento_label,
+            ];
+        }
+
         if ($pp->em_recurso && $pp->data_sentenca_1a_instancia && $pp->pena_fixada_meses) {
             return $this->calcularFaseRecurso($pp);
         }
@@ -33,14 +44,16 @@ class PrisaoPreventivaCalculoService
      * Todos os acompanhamentos de prisao preventiva, com o calculo de fase/estado ja anexado.
      * Base reutilizada pelo Dashboard, pelo sino de alertas no cabecalho, e pela pagina de Alertas.
      */
-    public function todosComCalculo(): \Illuminate\Support\Collection
+    public function todosComCalculo(): Collection
     {
         $ordem = ['vencido' => 0, 'proximo' => 1, 'sem_prazo' => 2, 'dentro_prazo' => 3];
 
-        return \App\Models\PrisaoPreventiva::with(['processo.recluso', 'processo.crime'])
+        return PrisaoPreventiva::with(['processo.recluso', 'processo.crime'])
+            ->whereNull('data_fim')
             ->get()
             ->map(function ($pp) {
                 $pp->calculo = $this->calcular($pp);
+
                 return $pp;
             })
             ->sortBy(fn ($pp) => $ordem[$pp->calculo['estado']] ?? 4)
@@ -82,6 +95,7 @@ class PrisaoPreventivaCalculoService
         if ($pp->categoria_especial !== 'nenhuma') {
             return 6;
         }
+
         return 4;
     }
 
@@ -106,6 +120,7 @@ class PrisaoPreventivaCalculoService
         if ($pp->categoria_especial !== 'nenhuma') {
             return 10;
         }
+
         return 4;
     }
 

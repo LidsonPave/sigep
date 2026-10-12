@@ -13,6 +13,12 @@
         </div>
     @endif
 
+    @if ($errors->any())
+    <div class="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700" role="alert">
+        @foreach ($errors->all() as $erro)<p>{{ $erro }}</p>@endforeach
+    </div>
+    @endif
+
     <div class="flex items-center justify-between gap-3">
         <a href="{{ route('processos.index') }}" class="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 px-2.5 py-1.5 -ml-2.5 rounded-lg transition-colors font-medium shrink-0">
             <i data-lucide="arrow-left" class="h-4 w-4"></i>
@@ -141,18 +147,33 @@
             </div>
 
             <div id="nova-cela-field" class="hidden">
-                <label class="block text-sm font-medium text-gray-700 mb-1">Nova Cela (bloco Condenado) *</label>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Cela após a alteração (se necessária)</label>
                 <select name="cela_id" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
-                    <option value="">Selecione</option>
-                    @foreach ($celasCondenado as $cela)
+                    <option value="">Manter a cela actual, se compatível</option>
+                    @foreach ($celasDisponiveis as $cela)
                         <option value="{{ $cela->id }}" {{ old('cela_id') == $cela->id ? 'selected' : '' }}>
-                            {{ $cela->bloco->nome }}-{{ $cela->numero }}
+                            {{ $cela->bloco->nome }}-{{ $cela->numero }} · {{ $cela->bloco->tipo_ocupacao }}
                         </option>
                     @endforeach
                 </select>
-                <p class="text-xs text-gray-400 mt-1">A cela atual está num bloco Preventivo e fica incompatível com a nova situação — é necessário transferir.</p>
+                <p class="text-xs text-gray-400 mt-1">Seleccione uma cela compatível se a situação resultante exigir transferência. A libertação deste processo não altera outros processos activos.</p>
                 @error('cela_id')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
             </div>
+
+            @if ($processo->prisaoPreventiva && ! $processo->prisaoPreventiva->encerrada)
+            <div id="sentenca-definitiva-field" class="hidden">
+                <label class="flex items-start gap-2 text-sm text-gray-600">
+                    <input type="checkbox" name="sentenca_definitiva" id="sentenca-definitiva-check" value="1" {{ old('sentenca_definitiva') ? 'checked' : '' }} class="mt-1">
+                    A sentença condenatória transitou em julgado (decisão definitiva).
+                </label>
+                <p class="text-xs text-gray-400 mt-1">A sentença de primeira instância, por si só, não encerra o acompanhamento.</p>
+            </div>
+            <div id="referencia-encerramento-field" class="hidden">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Referência da decisão que termina a preventiva *</label>
+                <input type="text" name="referencia_encerramento" maxlength="255" value="{{ old('referencia_encerramento') }}" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" placeholder="Número do despacho, mandado ou decisão">
+                @error('referencia_encerramento')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+            </div>
+            @endif
 
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Data/Hora da Alteração *</label>
@@ -310,9 +331,18 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function toggle() {
         const nome = select.options[select.selectedIndex]?.dataset?.nome;
-        celaField.classList.toggle('hidden', nome !== 'Condenado');
+        celaField.classList.toggle('hidden', ! nome);
+        const definitivoField = document.getElementById('sentenca-definitiva-field');
+        const definitivo = document.getElementById('sentenca-definitiva-check');
+        const referenciaField = document.getElementById('referencia-encerramento-field');
+        definitivoField?.classList.toggle('hidden', nome !== 'Condenado');
+        if (definitivo) definitivo.disabled = nome !== 'Condenado';
+        const precisaReferencia = nome === 'Libertado' || (nome === 'Condenado' && definitivo?.checked);
+        referenciaField?.classList.toggle('hidden', ! precisaReferencia);
+        if (referenciaField) { const input = referenciaField.querySelector('input'); input.disabled = ! precisaReferencia; input.required = !! precisaReferencia; }
     }
     select.addEventListener('change', toggle);
+    document.getElementById('sentenca-definitiva-check')?.addEventListener('change', toggle);
     document.addEventListener('DOMContentLoaded', toggle);
 })();
 

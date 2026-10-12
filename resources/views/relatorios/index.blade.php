@@ -65,12 +65,23 @@
                         </div>
                         @endif
 
+                        @if ($tipo === 'prisao-preventiva')
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Acompanhamentos</label>
+                            <select name="acompanhamento" class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm">
+                                @foreach (['todos' => 'Todos', 'ativos' => 'Activos', 'encerrados' => 'Encerrados'] as $valor => $rotulo)
+                                    <option value="{{ $valor }}" {{ request('acompanhamento', 'todos') === $valor ? 'selected' : '' }}>{{ $rotulo }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        @endif
+
                         @if ($tipo === 'movimentacoes')
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Tipo de Movimentação</label>
                             <select name="tipo_movimentacao" class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
                                 <option value="">Todos</option>
-                                @foreach (['Entrada', 'Saída Temporária', 'Regresso de Saída', 'Transferência Interna', 'Transferência', 'Alteração Jurídica', 'Libertação', 'Outro'] as $tipoMov)
+                                @foreach (['Entrada', 'Saída Temporária', 'Regresso de Saída', 'Transferência Interna', 'Transferência', 'Alteração Jurídica', 'Libertação', 'Término da Prisão Preventiva', 'Outro'] as $tipoMov)
                                     <option value="{{ $tipoMov }}" {{ request('tipo_movimentacao') === $tipoMov ? 'selected' : '' }}>{{ $tipoMov }}</option>
                                 @endforeach
                             </select>

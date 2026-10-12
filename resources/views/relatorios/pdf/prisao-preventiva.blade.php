@@ -37,7 +37,9 @@
             <td>{{ $pp->calculo['fase'] }}</td>
             <td>{{ $pp->data_inicio->format('d/m/Y') }}</td>
             <td>{{ $pp->calculo['dataLimite'] ? $pp->calculo['dataLimite']->format('d/m/Y') : '—' }}</td>
-            <td><span class="badge {{ $classeBadge }}">{{ $pp->calculo['estadoLabel'] }}</span></td>
+            <td><span class="badge {{ $classeBadge }}">{{ $pp->calculo['estadoLabel'] }}</span>
+                @if ($pp->encerrada)<div style="font-size:8px; margin-top:3px;">Término: {{ $pp->data_fim->format('d/m/Y') }}</div>@endif
+            </td>
         </tr>
         @empty
         <tr><td colspan="6" style="text-align:center; color:#9ca3af;">Nenhum registo encontrado.</td></tr>
@@ -46,6 +48,7 @@
 </table>
 
 @php
+    $encerradosResumo = $resultados->filter(fn ($pp) => $pp->encerrada)->count();
     $totalResumo = $resultados->count();
     $vencidosResumo = $resultados->filter(fn ($pp) => $pp->calculo['estado'] === 'vencido')->count();
     $proximosResumo = $resultados->filter(fn ($pp) => $pp->calculo['estado'] === 'proximo')->count();
@@ -75,8 +78,21 @@
             <div class="resumo-numero">{{ $semPrazoResumo }}</div>
             <div class="resumo-rotulo">Sem Prazo Definido</div>
         </td>
+        <td><div class="resumo-numero">{{ $encerradosResumo }}</div><div class="resumo-rotulo">Encerrados</div></td>
     </tr>
 </table>
+
+@if ($encerradosResumo > 0)
+<h3 style="font-size:11px; margin-top:18px;">Encerramentos registados</h3>
+<table class="tabela-dados">
+    <thead><tr><th>Processo</th><th>Término</th><th>Motivo</th><th>Referência da decisão</th></tr></thead>
+    <tbody>
+    @foreach ($resultados->filter(fn ($pp) => $pp->encerrada) as $pp)
+    <tr><td>{{ $pp->processo->numero_processo }}</td><td>{{ $pp->data_fim->format('d/m/Y') }}</td><td>{{ $pp->motivo_encerramento_label }}</td><td>{{ $pp->referencia_encerramento }}</td></tr>
+    @endforeach
+    </tbody>
+</table>
+@endif
 
 @include('relatorios.pdf._rodape')
 </body>

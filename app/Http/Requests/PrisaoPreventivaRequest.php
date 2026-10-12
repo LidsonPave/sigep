@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class PrisaoPreventivaRequest extends FormRequest
 {
@@ -20,10 +21,19 @@ class PrisaoPreventivaRequest extends FormRequest
         ];
 
         if ($this->isMethod('post')) {
-            $rules['processo_id'] = ['required', 'exists:processos_judiciais,id'];
+            $rules['processo_id'] = ['required', 'exists:processos_judiciais,id', 'unique:prisoes_preventivas,processo_id'];
         }
 
         return $rules;
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function ($validator) {
+            if ($this->route('prisaoPreventiva')?->encerrada) {
+                $validator->errors()->add('data_inicio', 'Este acompanhamento já está encerrado.');
+            }
+        });
     }
 
     public function attributes(): array

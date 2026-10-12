@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\PrisaoPreventiva;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -22,10 +23,19 @@ class RegistarAcontecimentoRequest extends FormRequest
                 'despacho_pronuncia',
                 'excepcional_complexidade',
                 'condenacao_1a_instancia',
+                'encerramento',
             ])],
         ];
 
         switch ($this->input('tipo_acontecimento')) {
+            case 'encerramento':
+                $rules['data_fim'] = ['required', 'date_format:Y-m-d', 'before_or_equal:today'];
+                $rules['motivo_encerramento'] = ['required', Rule::in(array_keys(PrisaoPreventiva::MOTIVOS_ENCERRAMENTO))];
+                $rules['referencia_encerramento'] = ['required', 'string', 'max:255'];
+                $rules['observacoes_encerramento'] = ['nullable', 'string', 'max:3000'];
+                $rules['cela_id'] = ['nullable', 'exists:celas,id'];
+                $rules['confirmar_encerramento'] = ['accepted'];
+                break;
             case 'deducao_acusacao':
                 $rules['data_deducao_acusacao'] = ['required', 'date', 'before_or_equal:today'];
                 break;
@@ -52,6 +62,12 @@ class RegistarAcontecimentoRequest extends FormRequest
     public function attributes(): array
     {
         return [
+            'data_fim' => 'data de término',
+            'motivo_encerramento' => 'motivo do término',
+            'referencia_encerramento' => 'referência da decisão',
+            'observacoes_encerramento' => 'observações do término',
+            'cela_id' => 'cela',
+            'confirmar_encerramento' => 'confirmação do término',
             'tipo_acontecimento' => 'tipo de acontecimento',
             'data_deducao_acusacao' => 'data de dedução da acusação',
             'data_notificacao_acusacao' => 'data de notificação da acusação',
@@ -72,6 +88,11 @@ class RegistarAcontecimentoRequest extends FormRequest
     {
         $validator->after(function (Validator $validator) {
             $pp = $this->route('prisaoPreventiva');
+            if ($pp?->encerrada) {
+                $validator->errors()->add('tipo_acontecimento', 'Este acompanhamento já está encerrado.');
+
+                return;
+            }
             $tipo = $this->input('tipo_acontecimento');
             $campoData = match ($tipo) {
                 'deducao_acusacao' => 'data_deducao_acusacao',

@@ -5,12 +5,16 @@ namespace App\Http\Controllers\Relatorios;
 use App\Http\Controllers\Controller;
 use App\Models\Bloco;
 use App\Models\Cela;
+use App\Models\Configuracao;
 use App\Models\Movimentacao;
+use App\Models\PrisaoPreventiva;
 use App\Models\ProcessoJudicial;
 use App\Models\Recluso;
 use App\Models\SituacaoJuridica;
 use App\Models\Visita;
+use App\Services\PrisaoPreventivaCalculoService;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
@@ -18,9 +22,7 @@ use Illuminate\View\View;
 
 class RelatorioController extends Controller
 {
-    public function __construct(private \App\Services\PrisaoPreventivaCalculoService $calculoServicePP)
-    {
-    }
+    public function __construct(private PrisaoPreventivaCalculoService $calculoServicePP) {}
 
     /**
      * Tipos de relatorio disponiveis.
@@ -60,10 +62,10 @@ class RelatorioController extends Controller
 
         [$resultados, $filtrosAplicados] = $this->obterDados($tipo, $request);
 
-        $configuracao = \App\Models\Configuracao::atual();
+        $configuracao = Configuracao::atual();
         $logotipoPdfPath = $this->logotipoParaPdf($configuracao);
 
-        $pdf = Pdf::loadView('relatorios.pdf.' . $tipo, [
+        $pdf = Pdf::loadView('relatorios.pdf.'.$tipo, [
             'resultados' => $resultados,
             'filtrosAplicados' => $filtrosAplicados,
             'configuracao' => $configuracao,
@@ -72,7 +74,7 @@ class RelatorioController extends Controller
             'geradoEm' => now(),
         ])->setPaper('a4', 'portrait')->setOptions(['isPhpEnabled' => true]);
 
-        $nomeFicheiro = 'relatorio-' . $tipo . '-' . now()->format('Y-m-d_His') . '.pdf';
+        $nomeFicheiro = 'relatorio-'.$tipo.'-'.now()->format('Y-m-d_His').'.pdf';
 
         return $pdf->download($nomeFicheiro);
     }
@@ -208,7 +210,14 @@ class RelatorioController extends Controller
 
     private function dadosPrisaoPreventiva(Request $request, array $filtros): array
     {
-        $query = \App\Models\PrisaoPreventiva::with(['processo.recluso', 'processo.crime']);
+        $query = PrisaoPreventiva::with(['processo.recluso', 'processo.crime']);
+        if ($request->input('acompanhamento') === 'ativos') {
+            $query->whereNull('data_fim');
+            $filtros['Acompanhamentos'] = 'Activos';
+        } elseif ($request->input('acompanhamento') === 'encerrados') {
+            $query->whereNotNull('data_fim');
+            $filtros['Acompanhamentos'] = 'Encerrados';
+        }
 
         if ($dataInicio = $request->input('data_inicio')) {
             $query->whereDate('data_inicio', '>=', $dataInicio);
@@ -251,13 +260,13 @@ class RelatorioController extends Controller
      * bruto e corrompe). Convertemos para PNG uma unica vez (cache), reaproveitando enquanto
      * o logotipo nao mudar (comparando datas de modificacao dos dois ficheiros).
      */
-    private function logotipoParaPdf(\App\Models\Configuracao $configuracao): ?string
+    private function logotipoParaPdf(Configuracao $configuracao): ?string
     {
         if (! $configuracao->logotipo) {
             return null;
         }
 
-        $origem = storage_path('app/public/' . $configuracao->logotipo);
+        $origem = storage_path('app/public/'.$configuracao->logotipo);
         if (! file_exists($origem)) {
             return null;
         }
@@ -280,19 +289,20 @@ class RelatorioController extends Controller
         // Esta era a causa raiz real do logotipo nunca aparecer nos PDFs.
         $conteudoCache = file_get_contents($cache);
 
-        return 'data:image/png;base64,' . base64_encode($conteudoCache);
+        return 'data:image/png;base64,'.base64_encode($conteudoCache);
     }
 
     private function formatarPeriodo(?string $inicio, ?string $fim): string
     {
-        $formatarData = fn ($d) => $d ? \Carbon\Carbon::parse($d)->format('d/m/Y') : null;
+        $formatarData = fn ($d) => $d ? Carbon::parse($d)->format('d/m/Y') : null;
 
         if ($inicio && $fim) {
-            return $formatarData($inicio) . ' a ' . $formatarData($fim);
+            return $formatarData($inicio).' a '.$formatarData($fim);
         }
         if ($inicio) {
-            return 'A partir de ' . $formatarData($inicio);
+            return 'A partir de '.$formatarData($inicio);
         }
-        return 'Até ' . $formatarData($fim);
+
+        return 'Até '.$formatarData($fim);
     }
 }

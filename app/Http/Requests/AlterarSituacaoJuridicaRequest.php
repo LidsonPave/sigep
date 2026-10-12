@@ -2,10 +2,10 @@
 
 namespace App\Http\Requests;
 
-use App\Models\Cela;
 use App\Models\ProcessoJudicial;
 use App\Models\SituacaoJuridica;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class AlterarSituacaoJuridicaRequest extends FormRequest
@@ -22,6 +22,13 @@ class AlterarSituacaoJuridicaRequest extends FormRequest
             'cela_id' => ['nullable', 'exists:celas,id'],
             'data_alteracao' => ['required', 'date', 'before_or_equal:now'],
             'observacoes' => ['nullable', 'string'],
+            'sentenca_definitiva' => ['nullable', 'boolean'],
+            'referencia_encerramento' => [Rule::requiredIf(function () {
+                $pp = $this->route('processo')?->prisaoPreventiva;
+                $novaSituacao = SituacaoJuridica::find($this->input('nova_situacao_juridica_id'))?->nome;
+
+                return $pp && ! $pp->encerrada && ($novaSituacao === 'Libertado' || ($novaSituacao === 'Condenado' && $this->boolean('sentenca_definitiva')));
+            }), 'nullable', 'string', 'max:255'],
         ];
     }
 
@@ -44,33 +51,10 @@ class AlterarSituacaoJuridicaRequest extends FormRequest
                     'nova_situacao_juridica_id',
                     "Transição não permitida: {$situacaoAtual} → {$novaSituacao}."
                 );
+
                 return;
             }
 
-            // Decisao D + F: transicao para Condenado exige nova cela compativel (sexo + bloco Condenado).
-            // Logica centralizada no CompatibilidadeAlocacaoService (mesma usada em ReclusoRequest).
-            if ($novaSituacao === 'Condenado') {
-                $celaId = $this->input('cela_id');
-
-                if (! $celaId) {
-                    $validator->errors()->add('cela_id', 'Selecione a nova cela (em bloco Condenado) para esta transição.');
-                    return;
-                }
-
-                $cela = Cela::with('bloco')->find($celaId);
-
-                if (! $cela) {
-                    $validator->errors()->add('cela_id', 'Esta cela não é compatível com o sexo ou a situação jurídica do recluso.');
-                    return;
-                }
-
-                $resultado = app(\App\Services\CompatibilidadeAlocacaoService::class)
-                    ->podeAlocar($cela, $processo->recluso->sexo, 'Condenado', $processo->recluso_id);
-
-                if (! $resultado['compativel']) {
-                    $validator->errors()->add('cela_id', $resultado['motivo']);
-                }
-            }
         });
     }
 
@@ -79,6 +63,8 @@ class AlterarSituacaoJuridicaRequest extends FormRequest
         return [
             'nova_situacao_juridica_id' => 'nova situação jurídica',
             'cela_id' => 'cela',
+            'sentenca_definitiva' => 'sentença definitiva',
+            'referencia_encerramento' => 'referência da decisão',
             'data_alteracao' => 'data da alteração',
             'observacoes' => 'observações',
         ];

@@ -40,18 +40,21 @@
     {{-- Estado atual: elemento visual mais importante da tela --}}
     @php
         $corEstado = match($calculo['estado']) {
+            'encerrado' => 'bg-gray-50 border-gray-200 text-gray-700',
             'vencido' => 'bg-red-50 border-red-200 text-red-800',
             'proximo' => 'bg-orange-50 border-orange-200 text-orange-800',
             'dentro_prazo' => 'bg-green-50 border-green-200 text-green-800',
             default => 'bg-amber-50 border-amber-200 text-amber-800',
         };
         $iconeEstado = match($calculo['estado']) {
+            'encerrado' => 'check-circle',
             'vencido' => 'alert-circle',
             'proximo' => 'alert-triangle',
             'dentro_prazo' => 'check-circle',
             default => 'info',
         };
         $iconeBgEstado = match($calculo['estado']) {
+            'encerrado' => 'bg-gray-100',
             'vencido' => 'bg-red-100',
             'proximo' => 'bg-orange-100',
             'dentro_prazo' => 'bg-green-100',
@@ -70,8 +73,8 @@
         </div>
         <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-current/15">
             <div>
-                <p class="text-[11px] uppercase tracking-wide opacity-60 font-medium">Limite</p>
-                <p class="text-base font-bold mt-0.5">{{ $calculo['dataLimite'] ? $calculo['dataLimite']->format('d/m/Y') : '—' }}</p>
+                <p class="text-[11px] uppercase tracking-wide opacity-60 font-medium">{{ $prisaoPreventiva->encerrada ? 'Data de término' : 'Limite' }}</p>
+                <p class="text-base font-bold mt-0.5">{{ $prisaoPreventiva->encerrada ? $prisaoPreventiva->data_fim->format('d/m/Y') : ($calculo['dataLimite'] ? $calculo['dataLimite']->format('d/m/Y') : '—') }}</p>
             </div>
             <div>
                 <p class="text-[11px] uppercase tracking-wide opacity-60 font-medium">
@@ -85,6 +88,7 @@
     </div>
 
     {{-- Registar Acontecimento: acao principal --}}
+    @if (! $prisaoPreventiva->encerrada)
     @can('update', $prisaoPreventiva)
     <button type="button" id="btn-abrir-modal-acontecimento"
             class="w-full inline-flex items-center justify-center gap-2 bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold px-4 py-3 rounded-xl shadow-sm transition-colors min-h-[48px]">
@@ -118,6 +122,7 @@
                             <option value="despacho_pronuncia" {{ old('tipo_acontecimento') === 'despacho_pronuncia' ? 'selected' : '' }}>Despacho de Pronúncia</option>
                             <option value="excepcional_complexidade" {{ old('tipo_acontecimento') === 'excepcional_complexidade' ? 'selected' : '' }}>Excepcional Complexidade Declarada</option>
                             <option value="condenacao_1a_instancia" {{ old('tipo_acontecimento') === 'condenacao_1a_instancia' ? 'selected' : '' }}>Condenação em 1ª Instância</option>
+                            <option value="encerramento" {{ old('tipo_acontecimento') === 'encerramento' ? 'selected' : '' }}>Término da Prisão Preventiva</option>
                         </select>
                         @error('tipo_acontecimento')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
                     </div>
@@ -165,6 +170,50 @@
                         </label>
                     </div>
 
+                    <div class="grupo-acontecimento hidden space-y-3" data-tipo="encerramento">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Data de término *</label>
+                            <input type="date" name="data_fim" value="{{ old('data_fim') }}" class="data-pt w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm">
+                            @error('data_fim')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Motivo do término *</label>
+                            <select name="motivo_encerramento" class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm">
+                                <option value="">Seleccione</option>
+                                @foreach (\App\Models\PrisaoPreventiva::MOTIVOS_ENCERRAMENTO as $valor => $rotulo)
+                                    <option value="{{ $valor }}" {{ old('motivo_encerramento') === $valor ? 'selected' : '' }}>{{ $rotulo }}</option>
+                                @endforeach
+                            </select>
+                            @error('motivo_encerramento')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Referência da decisão *</label>
+                            <input type="text" name="referencia_encerramento" maxlength="255" value="{{ old('referencia_encerramento') }}" placeholder="Número do despacho, mandado ou decisão" class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm">
+                            @error('referencia_encerramento')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Cela após a alteração (se necessária)</label>
+                            <select name="cela_id" class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm">
+                                <option value="">Manter a cela actual, se compatível</option>
+                                @foreach ($celasDisponiveis as $cela)
+                                    <option value="{{ $cela->id }}" {{ old('cela_id') == $cela->id ? 'selected' : '' }}>{{ $cela->bloco->nome }}-{{ $cela->numero }} · {{ $cela->bloco->tipo_ocupacao }}</option>
+                                @endforeach
+                            </select>
+                            <p class="text-xs text-gray-400 mt-1">Se houver outro processo activo, o recluso pode manter-se detido. Uma condenação definitiva pode exigir transferência.</p>
+                            @error('cela_id')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Observações</label>
+                            <textarea name="observacoes_encerramento" rows="2" maxlength="3000" class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm">{{ old('observacoes_encerramento') }}</textarea>
+                            @error('observacoes_encerramento')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+                        </div>
+                        <label class="flex items-start gap-2 text-sm text-gray-600">
+                            <input type="checkbox" name="confirmar_encerramento" value="1" {{ old('confirmar_encerramento') ? 'checked' : '' }} class="mt-1">
+                            Confirmo o término com base na decisão indicada. O acompanhamento ficará apenas disponível para consulta.
+                        </label>
+                        @error('confirmar_encerramento')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+                    </div>
+
                     <div class="flex gap-3 justify-end pt-4 mt-2 border-t border-gray-100">
                         <button type="button" id="btn-cancelar-modal-acontecimento" class="inline-flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-5 py-2.5 rounded-lg min-h-[44px]">
                             Cancelar
@@ -178,6 +227,22 @@
         </div>
     </div>
     @endcan
+    @endif
+
+    @if ($prisaoPreventiva->encerrada)
+    <div class="bg-white rounded-xl border border-gray-200 p-4 sm:p-5">
+        <h3 class="text-sm font-semibold text-gray-700 mb-3">Término da Prisão Preventiva</h3>
+        <dl class="space-y-3 text-sm">
+            <div><dt class="text-xs text-gray-500">Motivo</dt><dd class="text-gray-800">{{ $prisaoPreventiva->motivo_encerramento_label }}</dd></div>
+            <div><dt class="text-xs text-gray-500">Referência da decisão</dt><dd class="text-gray-800 break-words">{{ $prisaoPreventiva->referencia_encerramento }}</dd></div>
+            <div><dt class="text-xs text-gray-500">Registado por</dt><dd class="text-gray-800">{{ $prisaoPreventiva->encerradoPor?->name ?? 'Utilizador indisponível' }}</dd></div>
+            @if ($prisaoPreventiva->observacoes_encerramento)
+            <div><dt class="text-xs text-gray-500">Observações</dt><dd class="text-gray-800 break-words">{{ $prisaoPreventiva->observacoes_encerramento }}</dd></div>
+            @endif
+        </dl>
+        <p class="text-xs text-gray-500 mt-4">O histórico foi preservado. Este acompanhamento deixou de gerar alertas activos.</p>
+    </div>
+    @endif
 
     {{-- Linha do Tempo --}}
     @php
@@ -190,8 +255,12 @@
         if ($prisaoPreventiva->excepcional_complexidade) {
             $etapas->push(['titulo' => 'Excepcional Complexidade Declarada', 'data' => $prisaoPreventiva->data_declaracao_complexidade]);
         }
-        if ($prisaoPreventiva->em_recurso) {
-            $etapas->push(['titulo' => 'Sentença de 1ª Instância (Em Recurso)', 'data' => $prisaoPreventiva->data_sentenca_1a_instancia]);
+        if ($prisaoPreventiva->data_sentenca_1a_instancia) {
+            $etapas->push(['titulo' => 'Sentença de 1ª Instância'.($prisaoPreventiva->em_recurso ? ' (Em Recurso)' : ''), 'data' => $prisaoPreventiva->data_sentenca_1a_instancia]);
+        }
+        if ($prisaoPreventiva->encerrada) {
+            $etapas = $etapas->filter(fn ($etapa) => $etapa['data'])->values();
+            $etapas->push(['titulo' => 'Término da Prisão Preventiva', 'data' => $prisaoPreventiva->data_fim]);
         }
         $primeiroPendenteMarcado = false;
     @endphp
@@ -204,7 +273,7 @@
         @foreach ($etapas as $etapa)
             @php
                 $feito = (bool) $etapa['data'];
-                $atual = ! $feito && ! $primeiroPendenteMarcado;
+                $atual = ! $prisaoPreventiva->encerrada && ! $feito && ! $primeiroPendenteMarcado;
                 if ($atual) { $primeiroPendenteMarcado = true; }
             @endphp
             <div class="flex gap-3">
@@ -264,11 +333,13 @@
             @if ($prisaoPreventiva->observacoes)
                 <p class="text-sm text-gray-500 mt-3">{{ $prisaoPreventiva->observacoes }}</p>
             @endif
+            @if (! $prisaoPreventiva->encerrada)
             @can('update', $prisaoPreventiva)
             <a href="{{ route('prisao-preventiva.edit', $prisaoPreventiva) }}" class="inline-flex items-center gap-1.5 text-xs text-brand-600 hover:text-brand-700 font-medium mt-4">
                 <i data-lucide="pencil" class="h-3.5 w-3.5"></i> Editar Data de Início / Enquadramento
             </a>
             @endcan
+            @endif
         </div>
     </details>
 </div>
@@ -298,7 +369,7 @@ document.addEventListener('DOMContentLoaded', function () {
         grupos.forEach(g => {
             const ativo = g.dataset.tipo === tipo;
             g.classList.toggle('hidden', !ativo);
-            g.querySelectorAll('input, select').forEach(el => el.disabled = !ativo);
+            g.querySelectorAll('input, select, textarea').forEach(el => el.disabled = !ativo);
         });
     }
     if (select) {

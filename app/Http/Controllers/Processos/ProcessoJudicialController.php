@@ -7,23 +7,19 @@ use App\Http\Requests\AlterarSituacaoJuridicaRequest;
 use App\Http\Requests\ProcessoJudicialRequest;
 use App\Models\Cela;
 use App\Models\Crime;
-use App\Models\HistoricoSituacaoJuridica;
-use App\Models\Movimentacao;
 use App\Models\ProcessoJudicial;
 use App\Models\Recluso;
 use App\Models\SituacaoJuridica;
 use App\Services\PrisaoPreventivaCalculoService;
+use App\Services\ProcessoSituacaoService;
+use App\Support\Auditoria;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class ProcessoJudicialController extends Controller
 {
-    public function __construct(private PrisaoPreventivaCalculoService $calculoServicePP)
-    {
-    }
+    public function __construct(private PrisaoPreventivaCalculoService $calculoServicePP) {}
 
     public function index(Request $request): View
     {
@@ -34,7 +30,7 @@ class ProcessoJudicialController extends Controller
         if ($busca = $request->input('q')) {
             $query->where(function ($q) use ($busca) {
                 $q->where('numero_processo', 'like', "%{$busca}%")
-                  ->orWhereHas('recluso', fn ($r) => $r->where('nome_completo', 'like', "%{$busca}%"));
+                    ->orWhereHas('recluso', fn ($r) => $r->where('nome_completo', 'like', "%{$busca}%"));
             });
         }
 
@@ -48,6 +44,7 @@ class ProcessoJudicialController extends Controller
             if ($processo->prisaoPreventiva) {
                 $processo->calculoPP = $this->calculoServicePP->calcular($processo->prisaoPreventiva);
             }
+
             return $processo;
         });
 
@@ -88,7 +85,7 @@ class ProcessoJudicialController extends Controller
 
         $processo = ProcessoJudicial::create($dados);
 
-        \App\Support\Auditoria::registar('Criar Processo', 'processos_judiciais', $processo->id, "Registou o processo {$processo->numero_processo}.");
+        Auditoria::registar('Criar Processo', 'processos_judiciais', $processo->id, "Registou o processo {$processo->numero_processo}.");
 
         return redirect()->route('processos.show', $processo)->with('success', 'Processo judicial registado com sucesso.');
     }
@@ -105,7 +102,7 @@ class ProcessoJudicialController extends Controller
 
         // Celas compativeis com o sexo do recluso, em bloco Condenado (mesma
         // regra do CompatibilidadeAlocacaoService, aqui so para popular o dropdown).
-        $celasCondenado = Cela::whereHas('bloco', fn ($q) => $q->where('tipo_ocupacao', 'Condenado')->where('sexo', $processo->recluso->sexo))
+        $celasDisponiveis = Cela::whereHas('bloco', fn ($q) => $q->where('sexo', $processo->recluso->sexo))
             ->with('bloco')
             ->orderBy('numero')
             ->get();
@@ -114,7 +111,7 @@ class ProcessoJudicialController extends Controller
             ? $this->calculoServicePP->calcular($processo->prisaoPreventiva)
             : null;
 
-        return view('processos.show', compact('processo', 'situacoes', 'celasCondenado', 'transicoesPermitidas', 'calculoPrisaoPreventiva'));
+        return view('processos.show', compact('processo', 'situacoes', 'celasDisponiveis', 'transicoesPermitidas', 'calculoPrisaoPreventiva'));
     }
 
     public function alterarSituacao(AlterarSituacaoJuridicaRequest $request, ProcessoJudicial $processo): RedirectResponse
@@ -122,61 +119,8 @@ class ProcessoJudicialController extends Controller
         $this->authorize('alterarSituacao', $processo);
 
         $dados = $request->validated();
-        $recluso = $processo->recluso;
-        $situacaoAnteriorId = $processo->situacao_juridica_id;
         $novaSituacao = SituacaoJuridica::findOrFail($dados['nova_situacao_juridica_id']);
-        $celaAnterior = $recluso->cela;
-
-        DB::transaction(function () use ($processo, $recluso, $novaSituacao, $situacaoAnteriorId, $dados, $celaAnterior) {
-            // 1 e 2. Atualizar situacao do processo e do recluso.
-            $processo->update(['situacao_juridica_id' => $novaSituacao->id]);
-            $recluso->situacao_juridica_id = $novaSituacao->id;
-
-            // 5/6. Gerir a cela conforme a nova situacao.
-            if ($novaSituacao->nome === 'Libertado') {
-                $recluso->cela_id = null;
-            } elseif ($novaSituacao->nome === 'Condenado') {
-                $recluso->cela_id = $dados['cela_id'];
-            }
-
-            $recluso->save();
-
-            // 3. Historico de situacao juridica.
-            HistoricoSituacaoJuridica::create([
-                'recluso_id' => $recluso->id,
-                'processo_id' => $processo->id,
-                'situacao_anterior_id' => $situacaoAnteriorId,
-                'situacao_nova_id' => $novaSituacao->id,
-                'data_alteracao' => $dados['data_alteracao'],
-                'observacoes' => $dados['observacoes'] ?? null,
-            ]);
-
-            // 4. Movimentacao(oes).
-            Movimentacao::create([
-                'recluso_id' => $recluso->id,
-                'user_id' => Auth::id(),
-                'tipo' => $novaSituacao->nome === 'Libertado' ? 'Libertação' : 'Alteração Jurídica',
-                'descricao' => "Alteração de situação jurídica via processo {$processo->numero_processo}: {$novaSituacao->nome}.",
-                'origem' => $celaAnterior ? "{$celaAnterior->bloco->nome}-{$celaAnterior->numero}" : null,
-                'destino' => $novaSituacao->nome === 'Libertado' ? null : ($celaAnterior ? "{$celaAnterior->bloco->nome}-{$celaAnterior->numero}" : null),
-                'data_movimentacao' => $dados['data_alteracao'],
-            ]);
-
-            if ($novaSituacao->nome === 'Condenado' && (!$celaAnterior || $celaAnterior->id != $dados['cela_id'])) {
-                $novaCela = Cela::with('bloco')->find($dados['cela_id']);
-                Movimentacao::create([
-                    'recluso_id' => $recluso->id,
-                    'user_id' => Auth::id(),
-                    'tipo' => 'Transferência',
-                    'descricao' => 'Transferência de cela por alteração de situação jurídica (Preventivo → Condenado).',
-                    'origem' => $celaAnterior ? "{$celaAnterior->bloco->nome}-{$celaAnterior->numero}" : null,
-                    'destino' => "{$novaCela->bloco->nome}-{$novaCela->numero}",
-                    'data_movimentacao' => $dados['data_alteracao'],
-                ]);
-            }
-        });
-
-        \App\Support\Auditoria::registar('Alterar Situação Jurídica', 'processos_judiciais', $processo->id, "Alterou a situação jurídica do processo {$processo->numero_processo} para {$novaSituacao->nome}.");
+        app(ProcessoSituacaoService::class)->alterar($processo, $novaSituacao, $dados, $request->user());
 
         return redirect()->route('processos.show', $processo)
             ->with('success', "Situação jurídica alterada para {$novaSituacao->nome} com sucesso.");
@@ -215,7 +159,7 @@ class ProcessoJudicialController extends Controller
 
         $processo->update($dados);
 
-        \App\Support\Auditoria::registar('Editar Processo', 'processos_judiciais', $processo->id, "Atualizou o processo {$processo->numero_processo}.");
+        Auditoria::registar('Editar Processo', 'processos_judiciais', $processo->id, "Atualizou o processo {$processo->numero_processo}.");
 
         return redirect()->route('processos.show', $processo)->with('success', 'Processo atualizado com sucesso.');
     }
@@ -227,7 +171,7 @@ class ProcessoJudicialController extends Controller
         $numeroProcesso = $processo->numero_processo;
         $processo->delete();
 
-        \App\Support\Auditoria::registar('Eliminar Processo', 'processos_judiciais', $processo->id, "Eliminou o processo {$numeroProcesso}.");
+        Auditoria::registar('Eliminar Processo', 'processos_judiciais', $processo->id, "Eliminou o processo {$numeroProcesso}.");
 
         return redirect()->route('processos.index')->with('success', 'Processo eliminado com sucesso.');
     }
