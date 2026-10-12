@@ -1,12 +1,7 @@
 <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-navy-900 text-gray-200 flex flex-col transform -translate-x-full transition-transform duration-200 ease-in-out lg:sticky lg:h-dvh lg:translate-x-0 lg:shrink-0 lg:self-start">
     <div class="h-16 shrink-0 flex items-center gap-3 px-5 border-b border-white/10">
-        @if ($configuracaoInstituicao->logotipo)
-            <div class="h-9 w-9 rounded-full flex items-center justify-center overflow-hidden shrink-0">
-                <img src="{{ Storage::url($configuracaoInstituicao->logotipo) }}" class="h-full w-full object-contain">
-            </div>
-        @else
-            <div class="h-9 w-9 rounded-md bg-brand-600 flex items-center justify-center text-white font-semibold text-sm">SG</div>
-        @endif
+        <img src="{{ asset('images/sigep-login-logo.png') }}" alt="Logótipo do SIGEP"
+             class="shrink-0 object-contain" style="width: 38px; height: 44px;" width="38" height="44">
         <div>
             <p class="text-white font-medium leading-tight text-sm">SIGEP</p>
             <p class="text-[11px] text-gray-400 leading-tight">Sistema de Gestão Penal</p>
