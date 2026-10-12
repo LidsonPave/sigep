@@ -1,0 +1,528 @@
+{
+  "reclusos": [
+    {
+      "bi": "110695847123T",
+      "nome": "Armando Júlio Cossa",
+      "nascimento": "1985-05-14",
+      "sexo": "Masculino",
+      "situacao": "Preventivo",
+      "data_entrada": "2026-03-01",
+      "numero_processo": "1011/2026",
+      "pp": {
+        "data_inicio": "2026-03-01",
+        "categoria_especial": "nenhuma"
+      },
+      "crime": "Furto",
+      "foto_demo": "homem/032322e30e24ef3ffab4ffb9a898a9db.jpg"
+    },
+    {
+      "bi": "090583261847L",
+      "nome": "Fernando Alberto Nhaca",
+      "nascimento": "1978-09-22",
+      "sexo": "Masculino",
+      "situacao": "Preventivo",
+      "data_entrada": "2026-01-15",
+      "numero_processo": "1012/2026",
+      "pp": {
+        "data_inicio": "2026-01-15",
+        "categoria_especial": "terrorismo_violenta_organizada"
+      },
+      "crime": "Homicídio",
+      "foto_demo": "homem/0ece1185510b943031ab239b0c8899bb.jpg"
+    },
+    {
+      "bi": "051192734685M",
+      "nome": "Ivone Amélia Muianga",
+      "nascimento": "1994-02-10",
+      "sexo": "Feminino",
+      "situacao": "Preventivo",
+      "data_entrada": "2026-05-15",
+      "numero_processo": "1013/2026",
+      "pp": {
+        "data_inicio": "2026-05-15",
+        "categoria_especial": "nenhuma"
+      },
+      "crime": "Burla",
+      "foto_demo": "mulher/0c0c570b5674e7173a2eab5e92d4acf3.jpg"
+    },
+    {
+      "bi": "180290564738P",
+      "nome": "Domingos Paulo Sitoe",
+      "nascimento": "1990-11-03",
+      "sexo": "Masculino",
+      "situacao": "Preventivo",
+      "data_entrada": "2026-01-10",
+      "numero_processo": "1014/2026",
+      "pp": {
+        "data_inicio": "2026-01-10",
+        "data_deducao_acusacao": "2026-03-10",
+        "data_notificacao_acusacao": "2026-05-12",
+        "categoria_especial": "nenhuma"
+      },
+      "crime": "Tráfico de Drogas",
+      "foto_demo": "homem/1255c9b81d419924c7830b8c753edc82.jpg"
+    },
+    {
+      "bi": "240695183627F",
+      "nome": "Cremilda Isabel Tembe",
+      "nascimento": "1998-07-19",
+      "sexo": "Feminino",
+      "situacao": "Preventivo",
+      "data_entrada": "2026-08-20",
+      "numero_processo": "1015/2026",
+      "pp": {
+        "data_inicio": "2026-08-20",
+        "categoria_especial": "nenhuma"
+      },
+      "crime": "Corrupção",
+      "foto_demo": "mulher/1b640741e745aee560ad551aa9fefb70.jpg"
+    },
+    {
+      "bi": "090991472583J",
+      "nome": "Jaime Carlos Macuácua",
+      "nascimento": "1988-04-27",
+      "sexo": "Masculino",
+      "situacao": "Preventivo",
+      "data_entrada": "2026-06-01",
+      "numero_processo": "1016/2026",
+      "pp": {
+        "data_inicio": "2026-06-01",
+        "data_deducao_acusacao": "2026-07-01",
+        "data_notificacao_acusacao": "2026-08-01",
+        "categoria_especial": "nenhuma"
+      },
+      "crime": "Falsificação de Documentos",
+      "foto_demo": "homem/1f0106573662de00db2923f0df9a99da.jpg"
+    },
+    {
+      "bi": "220487659134N",
+      "nome": "Inácio Fernando Bila",
+      "nascimento": "1982-12-08",
+      "sexo": "Masculino",
+      "situacao": "Preventivo",
+      "data_entrada": "2026-04-01",
+      "numero_processo": "1017/2026",
+      "pp": {
+        "data_inicio": "2026-04-01",
+        "data_deducao_acusacao": "2026-05-01",
+        "data_notificacao_acusacao": "2026-06-01",
+        "data_despacho_pronuncia": "2026-07-01",
+        "categoria_especial": "nenhuma"
+      },
+      "crime": "Violação",
+      "foto_demo": "homem/21c45da1e979efe30f2cd41558aae381.jpg"
+    },
+    {
+      "bi": "011283746529K",
+      "nome": "Alberto João Matsinhe",
+      "nascimento": "1975-03-30",
+      "sexo": "Masculino",
+      "situacao": "Condenado",
+      "data_entrada": "2026-01-05",
+      "numero_processo": "1018/2026",
+      "pp": {
+        "data_inicio": "2026-01-05",
+        "data_deducao_acusacao": "2026-02-05",
+        "data_notificacao_acusacao": "2026-04-05",
+        "data_despacho_pronuncia": "2026-06-05",
+        "data_sentenca_1a_instancia": "2026-08-05",
+        "pena_fixada_meses": 24,
+        "em_recurso": true,
+        "categoria_especial": "nenhuma"
+      },
+      "crime": "Roubo",
+      "foto_demo": "homem/2ab15b24e6d3d748f0c0cdbec40a8d9d.jpg"
+    },
+    {
+      "bi": "140889235671R",
+      "nome": "Filomena Graça Manjate",
+      "nascimento": "1991-06-16",
+      "sexo": "Feminino",
+      "situacao": "Condenado",
+      "data_entrada": "2026-02-01",
+      "numero_processo": "1019/2026",
+      "crime": "Extorsão",
+      "foto_demo": "mulher/381ff21cea1dcdb606fa31e2f94c3b23.jpg"
+    },
+    {
+      "bi": "251094687312H",
+      "nome": "Paulo Domingos Wate",
+      "nascimento": "1996-10-05",
+      "sexo": "Masculino",
+      "situacao": "Libertado",
+      "data_entrada": "2026-01-20",
+      "numero_processo": "1020/2026",
+      "crime": "Difamação",
+      "foto_demo": "homem/34f9e5a7d096b0d593217351611487c5.jpg"
+    },
+    {
+      "bi": "900100000001A",
+      "nome": "Manuel Domingos Vilanculos",
+      "nascimento": "1971-02-02",
+      "sexo": "Masculino",
+      "situacao": "Preventivo",
+      "dias_entrada": 6,
+      "numero_processo": "1030/2026",
+      "crime": "Roubo",
+      "foto_demo": "homem/3a3b847e6e375fcbea3d95eaf935b946.jpg"
+    },
+    {
+      "bi": "900100000002A",
+      "nome": "Anselmo Bila Cumbe",
+      "nascimento": "1972-03-03",
+      "sexo": "Masculino",
+      "situacao": "Preventivo",
+      "dias_entrada": 7,
+      "numero_processo": "1031/2026",
+      "crime": "Ofensas Corporais",
+      "foto_demo": "homem/43338cc04373f94b5f8168b6860236aa.jpg"
+    },
+    {
+      "bi": "900100000003A",
+      "nome": "José Fernando Mondlane",
+      "nascimento": "1973-04-04",
+      "sexo": "Masculino",
+      "situacao": "Preventivo",
+      "dias_entrada": 8,
+      "numero_processo": "1032/2026",
+      "crime": "Violência Doméstica",
+      "foto_demo": "homem/43d57c36fb7b8deccc704dbbb787cf63.jpg"
+    },
+    {
+      "bi": "900100000004A",
+      "nome": "Feliciano Guambe Zavala",
+      "nascimento": "1974-05-05",
+      "sexo": "Masculino",
+      "situacao": "Preventivo",
+      "dias_entrada": 9,
+      "numero_processo": "1033/2026",
+      "crime": "Tráfico de Drogas",
+      "foto_demo": "homem/5059c9f0fd15f4655ea0363db6f9edcd.jpg"
+    },
+    {
+      "bi": "900100000005A",
+      "nome": "Miguel Henrique Nhampossa",
+      "nascimento": "1975-06-06",
+      "sexo": "Masculino",
+      "situacao": "Preventivo",
+      "dias_entrada": 10,
+      "numero_processo": "1034/2026",
+      "crime": "Posse Ilegal de Arma",
+      "foto_demo": "homem/50ba97f3628efeb286f1c15f482f9c49.jpg"
+    },
+    {
+      "bi": "900100000006A",
+      "nome": "Cármen Inácio Massinga",
+      "nascimento": "1976-07-07",
+      "sexo": "Feminino",
+      "situacao": "Preventivo",
+      "dias_entrada": 11,
+      "numero_processo": "1035/2026",
+      "crime": "Burla",
+      "foto_demo": "mulher/4375411819cf938fe9fd37bb049e68b5.jpg"
+    },
+    {
+      "bi": "900100000007A",
+      "nome": "Pedro João Tivane",
+      "nascimento": "1977-08-08",
+      "sexo": "Masculino",
+      "situacao": "Preventivo",
+      "dias_entrada": 12,
+      "numero_processo": "1036/2026",
+      "crime": "Corrupção",
+      "foto_demo": "homem/53736e3c2e8fcd1e06d2ae3dc45b57f3.jpg"
+    },
+    {
+      "bi": "900100000008A",
+      "nome": "Osvaldo Nhaca Timbe",
+      "nascimento": "1978-09-09",
+      "sexo": "Masculino",
+      "situacao": "Preventivo",
+      "dias_entrada": 13,
+      "numero_processo": "1037/2026",
+      "crime": "Falsificação de Documentos",
+      "foto_demo": "homem/59382d3bd180f5f388d3f63797e86167.jpg"
+    },
+    {
+      "bi": "900100000009A",
+      "nome": "Vasco Marcelino Sithole",
+      "nascimento": "1979-10-10",
+      "sexo": "Masculino",
+      "situacao": "Preventivo",
+      "dias_entrada": 14,
+      "numero_processo": "1038/2026",
+      "crime": "Extorsão",
+      "foto_demo": "homem/5a8a85748744890f4980fb8b1c668509.jpg"
+    },
+    {
+      "bi": "900100000010A",
+      "nome": "Ricardo Mondlane Save",
+      "nascimento": "1980-11-11",
+      "sexo": "Masculino",
+      "situacao": "Preventivo",
+      "dias_entrada": 15,
+      "numero_processo": "1039/2026",
+      "crime": "Furto",
+      "foto_demo": "homem/5f2111f43f14708560ec5a9755cab99e.jpg"
+    },
+    {
+      "bi": "900100000011A",
+      "nome": "Gil Osvaldo Chissano",
+      "nascimento": "1981-12-12",
+      "sexo": "Masculino",
+      "situacao": "Preventivo",
+      "dias_entrada": 16,
+      "numero_processo": "1040/2026",
+      "crime": "Roubo",
+      "foto_demo": "homem/614c226eede82666b4118d8cbbef0d03.jpg"
+    },
+    {
+      "bi": "900100000012A",
+      "nome": "Salomão Chissano Tembe",
+      "nascimento": "1982-01-13",
+      "sexo": "Masculino",
+      "situacao": "Preventivo",
+      "dias_entrada": 17,
+      "numero_processo": "1041/2026",
+      "crime": "Ofensas Corporais",
+      "foto_demo": "homem/691e69fb04f3fc49d2e6aadb8b263b69.jpg"
+    },
+    {
+      "bi": "900100000013A",
+      "nome": "Edson Quintino Guambe",
+      "nascimento": "1983-02-14",
+      "sexo": "Masculino",
+      "situacao": "Preventivo",
+      "dias_entrada": 18,
+      "numero_processo": "1042/2026",
+      "crime": "Violência Doméstica",
+      "foto_demo": "homem/7384fade4e043171546a6904190b3f81.jpg"
+    },
+    {
+      "bi": "900100000014A",
+      "nome": "Ussene Macuácua Nhampossa",
+      "nascimento": "1984-03-15",
+      "sexo": "Masculino",
+      "situacao": "Preventivo",
+      "dias_entrada": 19,
+      "numero_processo": "1043/2026",
+      "crime": "Tráfico de Drogas",
+      "foto_demo": "homem/81271d3dc583b4c4427693f217e66f77.jpg"
+    },
+    {
+      "bi": "900100000015A",
+      "nome": "Custódio Alberto Macamo",
+      "nascimento": "1985-04-16",
+      "sexo": "Masculino",
+      "situacao": "Condenado",
+      "dias_entrada": 25,
+      "numero_processo": "1044/2026",
+      "crime": "Posse Ilegal de Arma",
+      "foto_demo": "homem/887a034f30bc189ef174e7f11c1f16bb.jpg"
+    },
+    {
+      "bi": "900100000016A",
+      "nome": "Bernardo Uamba Sithole",
+      "nascimento": "1986-05-17",
+      "sexo": "Masculino",
+      "situacao": "Condenado",
+      "dias_entrada": 26,
+      "numero_processo": "1045/2026",
+      "crime": "Burla",
+      "foto_demo": "homem/8c382f515c52e8006d6fe38ec204b39f.jpg"
+    },
+    {
+      "bi": "900100000017A",
+      "nome": "Firmino Bento Simango",
+      "nascimento": "1987-06-18",
+      "sexo": "Masculino",
+      "situacao": "Condenado",
+      "dias_entrada": 27,
+      "numero_processo": "1046/2026",
+      "crime": "Corrupção",
+      "foto_demo": "homem/9a5e06bcc2a3e60c8fa6a3ae12a5b7ad.jpg"
+    },
+    {
+      "bi": "900100000018A",
+      "nome": "Casimiro Vilanculos Bento",
+      "nascimento": "1988-07-19",
+      "sexo": "Masculino",
+      "situacao": "Condenado",
+      "dias_entrada": 28,
+      "numero_processo": "1047/2026",
+      "crime": "Falsificação de Documentos",
+      "foto_demo": "homem/9bf48dd1ab5b8f4b52612aad973ca417.jpg"
+    },
+    {
+      "bi": "011283746529Y",
+      "nome": "Anastácio Filipe Muchanga",
+      "nascimento": "1989-08-20",
+      "sexo": "Masculino",
+      "situacao": "Condenado",
+      "dias_entrada": 29,
+      "numero_processo": "1048/2026",
+      "crime": "Extorsão",
+      "foto_demo": "homem/a0e7a247fc8f23ccbb3b8181622cec46.jpg"
+    },
+    {
+      "bi": "900100000020A",
+      "nome": "Belarmino Sumbana Bata",
+      "nascimento": "1990-09-21",
+      "sexo": "Masculino",
+      "situacao": "Condenado",
+      "dias_entrada": 30,
+      "numero_processo": "1049/2026",
+      "crime": "Furto",
+      "foto_demo": "homem/a7495888c6a65e8696d958619fd6ecbe.jpg"
+    },
+    {
+      "bi": "900100000021A",
+      "nome": "Conceição Chirindza Novela",
+      "nascimento": "1991-10-22",
+      "sexo": "Masculino",
+      "situacao": "Condenado",
+      "dias_entrada": 31,
+      "numero_processo": "1050/2026",
+      "crime": "Roubo",
+      "foto_demo": "homem/b4ea7a1313d946a017fbeeb931327ee9.jpg"
+    },
+    {
+      "bi": "900100000022A",
+      "nome": "Domiciano Zunguze Chivite",
+      "nascimento": "1992-11-23",
+      "sexo": "Masculino",
+      "situacao": "Condenado",
+      "dias_entrada": 32,
+      "numero_processo": "1051/2026",
+      "crime": "Ofensas Corporais",
+      "foto_demo": "homem/bbf00c00e1a6ca9d690bffe88daecb78.jpg"
+    },
+    {
+      "bi": "900100000023A",
+      "nome": "Emiliano Timana Machava",
+      "nascimento": "1993-12-24",
+      "sexo": "Masculino",
+      "situacao": "Condenado",
+      "dias_entrada": 33,
+      "numero_processo": "1052/2026",
+      "crime": "Violência Doméstica",
+      "foto_demo": "homem/c7dcecd99f64a1eacf5bbf49000a817d.jpg"
+    },
+    {
+      "bi": "900100000024A",
+      "nome": "Elói Machava Nhantumbo",
+      "nascimento": "1994-01-25",
+      "sexo": "Masculino",
+      "situacao": "Condenado",
+      "dias_entrada": 34,
+      "numero_processo": "1053/2026",
+      "crime": "Tráfico de Drogas",
+      "foto_demo": "homem/cb566c9b255ace9c5714fd38115bd303.jpg"
+    },
+    {
+      "bi": "900100000025A",
+      "nome": "Geraldo Chivambo Mabjaia",
+      "nascimento": "1970-02-26",
+      "sexo": "Masculino",
+      "situacao": "Condenado",
+      "dias_entrada": 35,
+      "numero_processo": "1054/2026",
+      "crime": "Posse Ilegal de Arma",
+      "foto_demo": "homem/d09ae2deb492aef88783671c9237af79.jpg"
+    },
+    {
+      "bi": "900100000026A",
+      "nome": "Fortunato Mabjaia Cuamba",
+      "nascimento": "1971-03-27",
+      "sexo": "Masculino",
+      "situacao": "Condenado",
+      "dias_entrada": 36,
+      "numero_processo": "1055/2026",
+      "crime": "Burla",
+      "foto_demo": "homem/d33506a432d918043e9be62a28253a56.jpg"
+    },
+    {
+      "bi": "900100000027A",
+      "nome": "Isaías Comé Mabote",
+      "nascimento": "1972-04-28",
+      "sexo": "Masculino",
+      "situacao": "Condenado",
+      "dias_entrada": 37,
+      "numero_processo": "1056/2026",
+      "crime": "Corrupção",
+      "foto_demo": "homem/e4bb3b1bf01b1fcbeba078ae89e4e42a.jpg"
+    },
+    {
+      "bi": "900100000028A",
+      "nome": "Gaspar Munguambe Guenha",
+      "nascimento": "1973-05-01",
+      "sexo": "Masculino",
+      "situacao": "Condenado",
+      "dias_entrada": 38,
+      "numero_processo": "1057/2026",
+      "crime": "Falsificação de Documentos",
+      "foto_demo": "homem/e708f52afad707ab66731ba5f23caed7.jpg"
+    },
+    {
+      "bi": "900100000029A",
+      "nome": "Leonardo Mahumane Nhantumbo",
+      "nascimento": "1974-06-02",
+      "sexo": "Masculino",
+      "situacao": "Condenado",
+      "dias_entrada": 39,
+      "numero_processo": "1058/2026",
+      "crime": "Extorsão",
+      "foto_demo": "homem/ebf9ef4301461d130f54bb7b947d82d5.jpg"
+    },
+    {
+      "bi": "900100000030A",
+      "nome": "Hilário Mabote Comé",
+      "nascimento": "1975-07-03",
+      "sexo": "Masculino",
+      "situacao": "Condenado",
+      "dias_entrada": 40,
+      "numero_processo": "1059/2026",
+      "crime": "Furto",
+      "foto_demo": "homem/eeb1767b35497769e872db3be933fe04.jpg"
+    },
+    {
+      "bi": "900100000031A",
+      "nome": "Nataniel Cuinica Machaieie",
+      "nascimento": "1976-08-04",
+      "sexo": "Masculino",
+      "situacao": "Condenado",
+      "dias_entrada": 41,
+      "numero_processo": "1060/2026",
+      "crime": "Roubo",
+      "foto_demo": "homem/f5ae1a02aa840d5dcb14304649104f4a.jpg"
+    },
+    {
+      "bi": "900100000032A",
+      "nome": "Ivan Mahumane Sitole",
+      "nascimento": "1977-09-05",
+      "sexo": "Masculino",
+      "situacao": "Condenado",
+      "dias_entrada": 42,
+      "numero_processo": "1061/2026",
+      "crime": "Ofensas Corporais",
+      "foto_demo": null
+    }
+  ],
+  "visitas_bis": [
+    "110695847123T",
+    "090583261847L",
+    "051192734685M",
+    "180290564738P",
+    "240695183627F",
+    "900100000001A",
+    "900100000002A",
+    "900100000003A",
+    "900100000004A",
+    "900100000005A",
+    "900100000006A",
+    "900100000007A",
+    "900100000008A",
+    "900100000009A",
+    "900100000010A"
+  ]
+}
