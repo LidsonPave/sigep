@@ -12,7 +12,7 @@
                 <div class="nome-instituicao">
                     {{ $configuracao->nome_instituicao }}{{ $configuracao->sigla ? ' (' . $configuracao->sigla . ')' : '' }}
                 </div>
-                <div class="info-instituicao">SIGEP — Sistema de Gestão Penal</div>
+                <div class="info-instituicao">SIGEP — Sistema de Gestão Penitenciária</div>
                 @if ($configuracao->endereco || $configuracao->telefone || $configuracao->email)
                     <div class="info-instituicao">
                         {{ $configuracao->endereco }}
@@ -30,7 +30,7 @@
         <tr>
             <td>
                 <div class="titulo-relatorio">{{ $tituloRelatorio }}</div>
-                <div class="subtitulo-relatorio">SIGEP — Sistema de Gestão Penal</div>
+                <div class="subtitulo-relatorio">SIGEP — Sistema de Gestão Penitenciária</div>
             </td>
         </tr>
     </table>

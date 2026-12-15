@@ -2,7 +2,7 @@
     <table class="rodape-tabela">
         <tr>
             <td>
-                <strong>SIGEP — Sistema de Gestão Penal</strong><br>
+                <strong>SIGEP — Sistema de Gestão Penitenciária</strong><br>
                 {{ $configuracao->nome_instituicao }}
                 @if ($configuracao->endereco) &middot; {{ $configuracao->endereco }} @endif
             </td>

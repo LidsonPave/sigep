@@ -35,6 +35,31 @@
         </div>
     @endif
 
+    {{-- Separação por sexo: respeita a situação e a pesquisa actuais --}}
+    @php
+        $base = \App\Models\Recluso::query()
+            ->when(request('q'), fn ($query, $busca) => $query->where(fn ($w) => $w
+                ->where('nome_completo', 'like', "%{$busca}%")
+                ->orWhere('bi', 'like', "%{$busca}%")))
+            ->when(request('situacao_juridica_id'), fn ($query, $id) => $query->where('situacao_juridica_id', $id));
+
+        $abas = [
+            '' => ['Todos', (clone $base)->count()],
+            'Masculino' => ['Homens', (clone $base)->where('sexo', 'Masculino')->count()],
+            'Feminino' => ['Mulheres', (clone $base)->where('sexo', 'Feminino')->count()],
+        ];
+    @endphp
+    <div class="grid grid-cols-3 gap-1 rounded-xl border border-gray-200 bg-white p-1 sm:inline-grid sm:w-auto">
+        @foreach ($abas as $valor => [$rotulo, $total])
+            @php $activa = (string) request('sexo') === (string) $valor; @endphp
+            <a href="{{ route('reclusos.index', array_filter(['q' => request('q'), 'situacao_juridica_id' => request('situacao_juridica_id'), 'sexo' => $valor])) }}"
+               class="flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors {{ $activa ? 'bg-brand-600 text-white' : 'text-gray-600 hover:bg-gray-100' }}">
+                <span>{{ $rotulo }}</span>
+                <span class="rounded-full px-2 py-0.5 text-xs {{ $activa ? 'bg-white/20' : 'bg-gray-100 text-gray-500' }}">{{ $total }}</span>
+            </a>
+        @endforeach
+    </div>
+
     <div class="bg-white rounded-xl border border-gray-200 p-4">
         <form method="GET" action="{{ route('reclusos.index') }}" class="flex flex-col sm:flex-row gap-3">
             <div class="relative flex-1">
@@ -50,12 +75,7 @@
                     </option>
                 @endforeach
             </select>
-            <select name="sexo" class="rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
-                <option value="">Todos os sexos</option>
-                @foreach (['Masculino', 'Feminino'] as $opcaoSexo)
-                    <option value="{{ $opcaoSexo }}" {{ request('sexo') === $opcaoSexo ? 'selected' : '' }}>{{ $opcaoSexo }}</option>
-                @endforeach
-            </select>
+            <input type="hidden" name="sexo" value="{{ request('sexo') }}">
             <button type="submit" class="inline-flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-4 py-2.5 rounded-lg transition-colors min-h-[44px]">
                 <i data-lucide="filter" class="h-4 w-4"></i>
                 Filtrar
