@@ -53,8 +53,17 @@ class DemonstracaoSeederTest extends TestCase
         return $estado;
     }
 
+    private function exigirFotografiasDemo(): void
+    {
+        // As fotografias de demonstracao nao fazem parte do repositorio publico.
+        if (count(glob(database_path('demo/fotografias/*/*.jpg')) ?: []) === 0) {
+            $this->markTestSkipped('Fotografias de demonstração ausentes (não versionadas no repositório público).');
+        }
+    }
+
     public function test_preenche_42_reclusos_com_fotografias_do_sexo_certo_e_celas_compativeis(): void
     {
+        $this->exigirFotografiasDemo();
         $this->preparar();
 
         $this->preencher();
@@ -105,6 +114,7 @@ class DemonstracaoSeederTest extends TestCase
 
     public function test_carmen_existente_recebe_fotografia_feminina_sem_mudar_os_seus_dados(): void
     {
+        $this->exigirFotografiasDemo();
         $this->preparar();
         $recluso = $this->registoAnterior(['bi' => '900100000006A', 'nome_completo' => 'Cármen Inácio Massinga', 'sexo' => 'Feminino', 'observacoes' => 'Conservar os dados actuais']);
         $antes = $recluso->fresh()->getAttributes();
@@ -128,6 +138,7 @@ class DemonstracaoSeederTest extends TestCase
 
     public function test_reutiliza_anastacio_e_processo_1048_sem_criar_outro_recluso(): void
     {
+        $this->exigirFotografiasDemo();
         $this->preparar();
         $recluso = $this->registoAnterior(['bi' => '011283746529Y', 'nome_completo' => 'Anastácio Filipe Muchanga', 'observacoes' => 'Registo existente a conservar']);
         $processo = ProcessoJudicial::create([
@@ -156,6 +167,7 @@ class DemonstracaoSeederTest extends TestCase
 
     public function test_preserva_registo_alheio_e_fotografia_ja_colocada(): void
     {
+        $this->exigirFotografiasDemo();
         $this->preparar();
         $outro = $this->registoAnterior(['fotografia' => 'reclusos/anterior.jpg', 'observacoes' => 'Informação a conservar']);
         Storage::disk('public')->put('reclusos/anterior.jpg', 'Fotografia anterior');
@@ -227,6 +239,7 @@ class DemonstracaoSeederTest extends TestCase
 
     public function test_conflito_de_fotografia_anula_insercoes_e_remove_so_ficheiros_novos(): void
     {
+        $this->exigirFotografiasDemo();
         $this->preparar();
         $caminho = 'reclusos/demo/051192734685M.jpg';
         Storage::disk('public')->put($caminho, 'Ficheiro preexistente a conservar');

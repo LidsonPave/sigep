@@ -83,7 +83,9 @@ class DemonstracaoSeeder extends Seeder
             if ($caso['foto_demo']) {
                 $pasta = $caso['sexo'] === 'Masculino' ? 'homem/' : 'mulher/';
                 $origem = database_path('demo/fotografias/'.$caso['foto_demo']);
-                if (! str_starts_with($caso['foto_demo'], $pasta) || str_contains($caso['foto_demo'], '..') || ! is_file($origem) || ! is_readable($origem) || (getimagesize($origem)['mime'] ?? null) !== 'image/jpeg') {
+                // As fotografias de demonstracao nao fazem parte do repositorio publico: se o ficheiro
+                // nao existir, o recluso e criado sem fotografia.
+                if (is_file($origem) && (! str_starts_with($caso['foto_demo'], $pasta) || str_contains($caso['foto_demo'], '..') || ! is_readable($origem) || (getimagesize($origem)['mime'] ?? null) !== 'image/jpeg')) {
                     throw new RuntimeException('A fotografia de demonstração está em falta, é inválida ou não corresponde à pasta indicada para o sexo.');
                 }
             }
@@ -192,6 +194,9 @@ class DemonstracaoSeeder extends Seeder
             return;
         }
         $origem = database_path('demo/fotografias/'.$caso['foto_demo']);
+        if (! is_file($origem)) {
+            return;
+        }
         $caminho = 'reclusos/demo/'.$caso['bi'].'.jpg';
         $conteudo = file_get_contents($origem);
         $disk = Storage::disk('public');

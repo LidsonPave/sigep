@@ -18,11 +18,18 @@ class AdminUserSeeder extends Seeder
             return;
         }
 
+        $senha = config('sigep.admin_password');
+
+        if (blank($senha) || strlen($senha) < 12) {
+            $this->command->error('Defina SIGEP_ADMIN_PASSWORD no ficheiro .env (minimo 12 caracteres) e volte a correr o seeder.');
+            return;
+        }
+
         User::firstOrCreate(
             ['email' => 'admin@sigep.local'],
             [
                 'name' => 'Administrador SIGEP',
-                'password' => Hash::make('sigep_admin_2026'),
+                'password' => Hash::make($senha),
                 'role_id' => $adminRole->id,
                 'status' => 'ativo',
                 'email_verified_at' => now(),

@@ -1,58 +1,83 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SIGEP — Sistema de Gestão Penitenciária
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplicação web para apoiar a gestão de um estabelecimento penitenciário, com destaque para o **controlo dos prazos da prisão preventiva**. Foi desenvolvida no âmbito da monografia de Licenciatura em Engenharia Informática, tendo como caso de estudo um estabelecimento penitenciário provincial em Moçambique.
 
-## About Laravel
+> Todos os dados de demonstração incluídos neste repositório são fictícios.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Funcionalidades
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Reclusos:** registo, consulta e edição, com fotografia, situação jurídica e cela.
+- **Processos judiciais:** acompanhamento de cada processo, crime e histórico de alterações da situação jurídica (Preventivo, Condenado, Libertado).
+- **Prisão preventiva:** início do acompanhamento, registo de acontecimentos processuais (acusação, pronúncia, excepcional complexidade, sentença, recurso) e cálculo automático da fase e do prazo, com base no artigo 256.º do Código de Processo Penal (Lei n.º 18/2020).
+- **Alertas de prazos:** processos vencidos, próximos do vencimento e sem prazo legal definido, com verificação periódica enquanto a sessão está aberta.
+- **Blocos e celas:** gestão de alojamento, com validação por sexo, situação jurídica e capacidade.
+- **Visitas e movimentações:** registo de visitantes, visitas e transferências.
+- **Relatórios** em PDF.
+- **Utilizadores, auditoria e configurações** da instituição.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Perfis de acesso
 
-## Learning Laravel
+| Perfil | Acesso |
+| --- | --- |
+| Administrador | Acesso total, incluindo utilizadores, auditoria, configurações e eliminações lógicas |
+| Director | Consulta de todos os módulos e relatórios |
+| Agente Prisional | Operação diária: reclusos, processos, prisão preventiva, celas, visitas e movimentações |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Nada é eliminado fisicamente: as eliminações são lógicas (*soft deletes*) e restritas ao Administrador.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Tecnologias
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- PHP 8.3 ou superior e Laravel 13
+- MySQL / MariaDB
+- Blade, Tailwind CSS 4 e Vite
+- DomPDF para os relatórios
 
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Instalação
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/LidsonPave/sigep.git
+cd sigep
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Edite o ficheiro `.env`:
 
-## Contributing
+- configure a ligação à base de dados (`DB_*`);
+- defina `SIGEP_ADMIN_PASSWORD` com a senha do administrador inicial (mínimo 12 caracteres). Esta senha **não** está no código.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Depois:
 
-## Code of Conduct
+```bash
+php artisan migrate --seed
+npm run build
+php artisan serve
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Abra `http://127.0.0.1:8000/login` e entre com `admin@sigep.local` e a senha definida em `SIGEP_ADMIN_PASSWORD`. Altere a senha depois do primeiro acesso, em Utilizadores.
 
-## Security Vulnerabilities
+> Algumas bibliotecas de interface (ícones, gráficos e selecção de datas) são carregadas por CDN, pelo que é necessária ligação à internet.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### Dados de demonstração (opcional)
 
-## License
+```bash
+php artisan db:seed --class=DemonstracaoSeeder
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Cria reclusos, processos, visitas e alojamentos fictícios, sem fotografias.
+
+### Testes
+
+```bash
+php artisan test
+```
+
+## Documentação
+
+As decisões de negócio tomadas durante o desenvolvimento estão em [`docs/DECISOES_APROVADAS.md`](docs/DECISOES_APROVADAS.md).
+
+## Autor
+
+Lidson Pave — [@LidsonPave](https://github.com/LidsonPave)
